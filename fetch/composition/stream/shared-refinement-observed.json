@@ -1,0 +1,100 @@
+{
+  "local": {
+    "totalQueries": 74,
+    "readers": {
+      "remaining": {
+        "result": {
+          "path": "refine",
+          "status": "proved",
+          "failure": null,
+          "hits": 0
+        },
+        "queries": 30,
+        "shared": []
+      },
+      "pendingOne": {
+        "result": {
+          "path": "refine",
+          "status": "proved",
+          "failure": null,
+          "hits": 0
+        },
+        "queries": 30,
+        "shared": []
+      },
+      "finalise": {
+        "result": {
+          "path": "refine",
+          "status": "counterexample",
+          "failure": "early",
+          "hits": 0
+        },
+        "queries": 14,
+        "shared": []
+      }
+    }
+  },
+  "shared": {
+    "totalQueries": 48,
+    "readers": {
+      "remaining": {
+        "result": {
+          "path": "refine",
+          "status": "proved",
+          "failure": null,
+          "hits": 0
+        },
+        "queries": 30,
+        "shared": []
+      },
+      "pendingOne": {
+        "result": {
+          "path": "refine",
+          "status": "proved",
+          "failure": null,
+          "hits": 0
+        },
+        "queries": 5,
+        "shared": [
+          "relation.base.premise",
+          "relation.base.goal",
+          "relation.step.premise",
+          "relation.finalOutput",
+          "relation.firstComplete",
+          "relation.perCopy",
+          "relation.early",
+          "relation.late",
+          "relation.base.premise",
+          "relation.base.goal",
+          "relation.step.premise",
+          "relation.finalOutput",
+          "relation.firstComplete",
+          "relation.perCopy",
+          "relation.early",
+          "relation.late",
+          "relation.base.premise",
+          "relation.base.goal",
+          "relation.step.premise",
+          "relation.coverage.goal",
+          "relation.finalOutput",
+          "relation.firstComplete",
+          "relation.perCopy",
+          "relation.early",
+          "relation.late"
+        ]
+      },
+      "finalise": {
+        "result": {
+          "path": "refine",
+          "status": "counterexample",
+          "failure": "early",
+          "hits": 0
+        },
+        "queries": 13,
+        "shared": [
+          "relation.base.premise"
+        ]
+      }
+    }
+  }
+}

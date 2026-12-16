@@ -361,3 +361,9 @@ Next, which obligations actually depend on the reader's implementation? Compare 
 [Composition-scoped sharing](fetch/composition/README.md#which-obligations-can-two-readers-share) reduced the three-reader comparison from 44 solver calls to 38. The second exact reader required one fresh preservation query. Reversing the reader order preserved the total. The remaining-bytes reader still needed 30 calls for routing and refinement.
 
 Next, can the refinement path separate common predicate questions from implementation-specific transitions? Compare two readers that both need the weaker completion invariant, with a faulty reader as a control.
+
+## Can refinement share implementation-independent questions?
+
+[Shared refinement](fetch/composition/README.md#can-different-counters-share-a-weaker-invariant) reduced the two weaker readers and an early-completion control from 74 to 48 solver calls. The second valid reader needed five fresh queries, all containing its compiled counter update. The control still failed when run first or last.
+
+Next, can equivalent relations with different predicate orderings share a canonical representation? Check that normalisation preserves distinctions between early and late completion.

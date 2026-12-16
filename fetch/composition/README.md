@@ -669,3 +669,20 @@ Consider the initial state. If the offset and counter are both zero, does the co
 The second exact reader reuses six answers. Three establish that the base, step and exit premises are satisfiable. Three rule out a violation of initialisation, final count and the consumer comparison. The one fresh query checks preservation with the second reader's own IL. Reversing the order moves the saving to the other exact reader. The remaining-bytes reader needs a different invariant and goes through refinement as before.
 
 Answers live only for this comparison. The obligation label, expected answer and full SMT query must match, including model, bounds and assumptions. Inconclusive and unexpected results stay out of the cache. A faulty reader still fails its own preservation check after a good reader has populated the shared entries. These counts cover solver calls on saved evidence, with no timing claim.
+
+## Can different counters share a weaker invariant?
+
+Run `python3 fetch/composition/shared_refinement.py` to reproduce the [refinement comparison](stream/shared-refinement-observed.json). The first reader reports the remaining bytes during a partial copy. The second reports one. After copying two of eight bytes, their counters are six and one respectively. Both agree that the slice is incomplete. SingleCopy only needs that decision and a correct final count.
+
+| Reader | Local solver calls | Shared solver calls | Outcome |
+| --- | ---: | ---: | --- |
+| remaining | 30 | 30 | Proved |
+| pendingOne | 30 | 5 | Proved |
+| finalise | 14 | 13 | Early completion |
+| Total | 74 | 48 | Same decisions |
+
+The first two readers reach the same abstract relations. For each of three predicate sets, Plane can reuse the initial-state checks, the step premise, three contract classifications and two abstract mismatch checks. A deletion trial drops the counter entirely, so its coverage-only preservation question also transfers. All five remaining solver queries contain the second reader's extracted update.
+
+An abstract mismatch can be possible even when no execution produces it. Each reader still has to establish its own transitions and check any suspected first-copy failure against its own code. The faulty finalise reader shared only the initial-state premise. It still reported eight bytes after copying two.
+
+Only definitive answers to identical questions are eligible. Classification questions can reuse either satisfiable or unsatisfiable results. The cache publishes each reader's entries after its search, so repetitions inside that search cannot inflate the measured cross-reader saving. The comparison uses the saved eight-byte fixtures and counts solver launches, including routing. It does not measure elapsed speed.

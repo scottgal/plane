@@ -1,4 +1,5 @@
 """Use an exact routing query once more in the same reader's induction proof."""
+from contextlib import nullcontext
 import json
 from unittest.mock import patch
 
@@ -45,7 +46,8 @@ def verify(row,methods,entry,bounds,records,*,reuse,common=None):
         # A failed step can be unreachable. Only refinement can reject the
         # reader here. With no hint fall back to the default search.
         catalog = [r for r in records if 'count == length' in r['predicates']] if prediction == 'sat' else []
-        result = attempt(catalog,row,methods,entry,bounds)
+        with common.reader() if common is not None else nullcontext():
+            result = attempt(catalog,row,methods,entry,bounds,common=common)
         return dict(path='refine',status=result['status'],failure=result.get('failure'),hits=0)
 
     proof = prove_counter(row['copySite'],bounds,query=route.verify if reuse else ask,common=common)

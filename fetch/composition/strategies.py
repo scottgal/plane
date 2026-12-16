@@ -53,7 +53,7 @@ def learn(report):
     return records
 
 
-def attempt(records,row,methods,entry,bounds):
+def attempt(records,row,methods,entry,bounds,*,common=None):
     key = scope(methods,entry,bounds)
     sample, = [r for r in row['replays'] if r['plan'] == [6,4094]]
     site = row['copySite']
@@ -67,7 +67,7 @@ def attempt(records,row,methods,entry,bounds):
                default=None)
     stats = dict(analyses=0)
     proof = refine(site,methods,entry,bounds,sample,initial=best['predicates'] if best else None,
-                   stats=stats)
+                   stats=stats,common=common)
     return dict(target=row['binary'],source=best['source'] if best else None,
                 analyses=stats['analyses'],rounds=len(proof['trace']),status=proof['status'],
                 retained=proof.get('retained'),failure=proof.get('kind'))

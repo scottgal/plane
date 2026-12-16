@@ -1,4 +1,5 @@
 """Induction over the extracted counter transition, conditional on the overlap helpers."""
+from contextlib import contextmanager
 import json
 import subprocess
 
@@ -62,7 +63,22 @@ class CommonObligations:
 
     def __init__(self):
         self._answers = {}
+        self._writes = self._answers
         self.hits = []
+
+    @contextmanager
+    def reader(self):
+        # Delay publication so repeated queries inside one refinement do
+        # not inflate the measured savings between readers.
+        pending = {}
+        if self._writes is not self._answers:
+            raise ValueError('Nested reader')
+        self._writes = pending
+        try:
+            yield self
+            self._answers.update(pending)
+        finally:
+            self._writes = self._answers
 
     def check(self,label,expected,*conditions):
         key = (label,expected,query_text(*conditions))
@@ -70,8 +86,9 @@ class CommonObligations:
             self.hits.append(label)
             return self._answers[key]
         result = ask(*conditions)
-        if result == expected and result in ('sat','unsat'):
-            self._answers[key] = result
+        # For classification queries either definite answer is informative.
+        if result in ('sat','unsat') and expected in (None,result):
+            self._writes[key] = result
         return result
 
 

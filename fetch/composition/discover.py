@@ -49,7 +49,7 @@ def discover(site,bounds,sample):
 DOMAIN = '(and (= start 4092) (= end 4100) (<= 0 offset 10485760) (<= (- 2147483648) copied 2147483647))'
 
 
-def close(update,states,universe,relation):
+def close(update,states,universe,relation,*,common=None):
     states = set(states)
     seed = sorted(states)
     domain = DOMAIN
@@ -73,10 +73,25 @@ def close(update,states,universe,relation):
         states.update(additions)
 
     # Validate the resulting disjunction independently of the search.
-    for given,goal in [('(and (= offset 0) (= copied 0))',before),
-                       (f'(and {before} {guard})',relation(states,'next',after))]:
-        if ask(domain,given) != 'sat' or ask(domain,given,f'(not {goal})') != 'unsat':
-            return dict(status='unknown')
+    def shared(label,expected,*conditions):
+        if common is None:
+            return ask(*conditions)
+        return common.check('relation.'+label,expected,*conditions)
+
+    base = '(and (= offset 0) (= copied 0))'
+    step = f'(and {before} {guard})'
+    # A trial that drops the count predicate may depend only on coverage.
+    # Keep every preservation query containing the actual update local.
+    post = relation(states,'next',after)
+    if (shared('base.premise','sat',domain,base) != 'sat'
+            or shared('base.goal','unsat',domain,base,f'(not {before})') != 'unsat'
+            or shared('step.premise','sat',domain,step) != 'sat'):
+        return dict(status='unknown')
+    conditions = (domain,step,f'(not {post})')
+    preserved = (ask(*conditions) if after in post else
+                 shared('coverage.goal','unsat',*conditions))
+    if preserved != 'unsat':
+        return dict(status='unknown')
 
     # Every exposed count is a post-step observation. The completion
     # equivalence at every step suffices for a test on the first step.
@@ -88,7 +103,7 @@ def close(update,states,universe,relation):
     }
     guarantees = []
     for key,goal in goals.items():
-        result = ask(domain,before,f'(not {goal})')
+        result = shared(key,None,domain,before,f'(not {goal})')
         if result == 'unsat':
             guarantees.append(key)
         elif result != 'sat':

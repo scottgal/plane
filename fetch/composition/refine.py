@@ -14,7 +14,7 @@ def mismatch(kind,position,count):
     return f'(and (>= {position} end) (distinct {count} (- end start)))'
 
 
-def refine(site,methods,entry,bounds,sample,*,initial=None,stats=None):
+def refine(site,methods,entry,bounds,sample,*,initial=None,stats=None,common=None):
     trace = []
     unknown = dict(status='unknown',trace=trace)
     if bounds != [4092,4100] or infer(methods,entry)['required'] != 'firstComplete':
@@ -41,13 +41,15 @@ def refine(site,methods,entry,bounds,sample,*,initial=None,stats=None):
             if stats is not None:
                 stats['analyses'] = stats.get('analyses',0)+1
             vocab = Vocabulary(terms,omit=skip)
-            proof = close(update,vocab.sample(sample,8),vocab.states,vocab.relation)
+            proof = close(update,vocab.sample(sample,8),vocab.states,vocab.relation,common=common)
             if proof['status'] != 'inductive':
                 return None
             relation = vocab.relation(proof['states'],'offset','copied')
             possible = []
             for kind in ('early','late'):
-                status = ask(DOMAIN,'(> offset start)',relation,mismatch(kind,'offset','copied'))
+                conditions = (DOMAIN,'(> offset start)',relation,mismatch(kind,'offset','copied'))
+                status = (ask(*conditions) if common is None else
+                          common.check('relation.'+kind,None,*conditions))
                 if status == 'sat':
                     possible.append(kind)
                 elif status != 'unsat':
