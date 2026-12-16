@@ -59,3 +59,30 @@ Each answer is 1 for collision, 0 for allowed or ? to leave the choice open. [Th
 The new edit survives 00? but drops out for 000. Matching a finite signature filters candidates. Only the separate unsatisfiable disagreement check establishes equivalence of strict and noSeparation within this model. Unsupported source stays out of retrieval. Solver uncertainty is recorded separately. A new candidate can require another question and the order of candidates can affect the examples, so each answer string belongs to its particular report.
 
 This is a small controlled experiment. All alternatives are edits to one predicate. Pairwise comparison can require quadratic work. The caller still decides which answers are desirable.
+
+## Can we extend the index without asking everything again?
+
+Run from research/intervals after the Release build. The first command adds the Y edit to the saved four-candidate index and carries forward the caller's two decisions. The second searches the extended fixture after the caller answers the new question.
+
+```sh
+python3 discover.py --incremental 00
+python3 discover.py --extend 000
+python3 verify_incremental.py
+```
+
+The first returns `00? strict noSeparation otherAxis`. The caller has only answered the two X examples. The second returns `strict noSeparation`. The question mark is important. A new observation needs an answer from the recipe or caller.
+
+For each saved question we evaluate only the added predicate. We group candidates by the resulting answers, skip previous equivalence results and check remaining pairs within each group. A new example goes to every supported predicate. We transfer caller choices by all twelve named input values, so moving a question or reordering JSON fields preserves the answer. A missing previous question raises an error.
+
+[Measured on this fixture](verify_incremental.py), both paths produced identical extended reports.
+
+| Work | Full rebuild | Add Y edit |
+|---|---:|---:|
+| Pair comparisons sent to Z3 | 4 | 1 |
+| Candidate answers computed by Z3 | 15 | 7 |
+| Z3 processes | 10 | 5 |
+| check-sat commands | 25 | 12 |
+
+Repeating the update with the same candidates used zero solver calls. Source extraction and compiled replay still run for the whole fixture. These are work counts for one tiny example, with no claim about elapsed time or larger corpora.
+
+This assumes a trusted local report. We check the original file digest and fingerprints of the extracted predicates and input bounds. A changed or removed indexed model requires rebuilding. Replaying all answers catches a stale Boolean. This does not independently re-prove the saved equivalence records.

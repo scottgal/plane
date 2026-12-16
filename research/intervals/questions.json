@@ -1,5 +1,11 @@
 {
   "sourceHash": "E19218EBBC54F74AF6455C1DDF51440C60B3426C4DBA6074C639706EEF0D9201",
+  "fingerprints": {
+    "strict": "68437bda6c31c6b035817f4d58105774b97959c5861be678b29fc80404c6c0ba",
+    "noSeparation": "3e5f65b91c966bc16a899a584ccc3e4957812c852eb4068f31c1ca1b2f287456",
+    "inclusive": "4074a165b06a2dee1605e66aee038f3bebecc39ddc9622f28b415ae026c8afa0",
+    "oneSided": "e7a9340b2d31f2ff0e75d4352be5672792fbccc6edb1e7aecf3ec3718790043b"
+  },
   "unsupported": [
     "narrowAddition"
   ],

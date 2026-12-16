@@ -421,3 +421,9 @@ Next, can a solver supply a concrete distinguishing placement for a mixed row an
 [Pairwise discovery](intervals/README.md#can-the-candidates-supply-the-questions) derived two distinguishing inputs from four supported predicates using only integer input bounds. Compiled replay confirmed the predictions. A new Y-axis edit agreed with the original on both inputs. Rebuilding with that edit produced a third question which separated them. Saved answers are useful retrieval filters scoped to a report.
 
 Next, can we reuse the existing questions when adding a candidate, checking only unresolved neighbours and carrying previous answers forward by input identity?
+
+## Can we extend the behavioural index?
+
+[Incremental discovery](intervals/README.md#can-we-extend-the-index-without-asking-everything-again) reproduced the full report for five supported models with one new pair comparison instead of four. Eight existing cells carried forward. A caller's answers follow the input values, leaving the new question open. Full compiled replay remains in place.
+
+Next, can we invalidate only the affected evidence when an existing predicate changes, including a previous equivalence that no longer holds?
