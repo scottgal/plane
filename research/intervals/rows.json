@@ -1,0 +1,22 @@
+{
+  "strict": {
+    "gap": false,
+    "touch": false,
+    "overlap": true
+  },
+  "noSeparation": {
+    "gap": false,
+    "touch": false,
+    "overlap": true
+  },
+  "inclusive": {
+    "gap": false,
+    "touch": true,
+    "overlap": true
+  },
+  "oneSided": {
+    "gap": false,
+    "touch": "both",
+    "overlap": true
+  }
+}

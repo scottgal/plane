@@ -4,6 +4,21 @@ Plane is a research experiment in finding, combining and verifying existing sour
 
 Run the examples below from this directory. From the repository root, run `cd research` first. Relative paths to other repositories assume they sit alongside Plane. The frozen protocol in SPIKE-01.md retains the original layout.
 
+## Can two kitchen cupboards touch?
+
+[Four small models](intervals/index.py) of collision detection use integer endpoints on one axis. Each cupboard has positive width. Build [the table](intervals/rows.json) with Z3, then search it with Python alone. The commands below start in research/.
+
+```sh
+cd intervals
+python3 index.py build > rows.json
+python3 index.py allow < rows.json
+python3 index.py reject < rows.json
+python3 -m unittest
+cd ..
+```
+
+Allowing contact selects strict and noSeparation. Rejecting contact selects inclusive. The oneSided comparison changes its answer when you swap the cupboards, so neither query accepts it. These are hand-written mathematical models. The [three-axis experiment](overlap.smt2) separately checks the packing rule with bounded origins and dimensions.
+
 ## Try a capability search
 
 The [download experiment](fetch/composition/README.md#does-it-matter-when-the-consumer-looks) asks which implementations can satisfy a given caller. One caller cares whether the first read got everything. Another also needs accurate progress throughout the download. Run both offline searches with Python 3 and Z3 on your path.

@@ -403,3 +403,9 @@ Next, can a recipe distinguish two callers that both inspect the second sample b
 [The missing-sample experiment](fetch/composition/README.md#what-if-the-second-sample-never-arrives) selected different compiled callers for withhold and useFirst. Both accept the same seven readers. The caller's own behaviour is part of the recipe.
 
 Next, can we characterise a computation before we know which decision a caller will require?
+
+## Can we index both answers before a customer chooses a rule?
+
+[Interval search](intervals/index.py) asks Z3 whether each of four one-dimensional models can return true and whether it can return false for a gap, contact and positive overlap. [Saved answers](intervals/rows.json) distinguish a directional mistake that passes the original three cube examples. The models are hand translations. No code extraction is implied.
+
+Next, can we keep that distinction when extracting the comparisons from source automatically?
