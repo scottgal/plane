@@ -575,3 +575,9 @@ Next, can a policy identify when the previous block has stopped predicting the n
 [Guarded search](intervals/README.md#when-should-plane-stop-trusting-the-previous-block) continued scoring forecasts while temporarily using the frozen shortcut. On fresh alternating inputs it cut switches from 46 to 2 and reduced median time from 1,026 to 974 ns per import. After the workload settled, resuming took three blocks. Ordinary adaptation had the better recovery median. These synthetic results leave the default selector unchanged.
 
 Next, how much does the fallback matter? Hold the pause rule fixed and compare frozen prefix and dictionary fallbacks on streams that settle into opposite workloads.
+
+## Does averaging two blocks improve the fallback?
+
+[Fallback selection](intervals/README.md#which-search-should-run-while-forecasts-are-unreliable) used the preceding 64 completed imports to choose a search during a pause. It tracked a change in the mix, but won only two of six synthetic streams by median time. Two clients making identical search choices differed by up to 56 ns per import in the two matching cases. These timings give insufficient evidence to adopt pooling.
+
+Next, can we isolate the cost of the choices? Replay recorded decisions through one compiled search loop, include identical traces under different labels to estimate timing variation, and measure the cost of making the decisions separately.

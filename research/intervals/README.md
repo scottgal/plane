@@ -812,3 +812,31 @@ python3 guarded.py --emit "$folder/app"
 printf 'A\tB\tB\tA\nA\tB\n' | dotnet run -c Release --project "$folder/app"
 python3 -m unittest verify_guarded
 ```
+
+## Which search should run while forecasts are unreliable?
+
+A run of alternating blocks can make the last block a bad predictor even when the overall mix stays steady. [This experiment](fallback.py) keeps the same pause and recovery decisions in three clients. While paused, one always uses the nine-check prefix, one always uses the dictionary, and one counts shortcut opportunities across the previous two complete blocks. The earlier break-even estimate of 19.98% gives a threshold of 13 hits in 64 imports for choosing the prefix.
+
+For 48 blocks, every other block has zero hits. The intervening blocks contain eight hits (rare), 24 (frequent), or eight for the first half and 24 for the second (changing). Each history then branches into 12 blocks of either zero or 24 hits. The paired clients must agree on their choice for the first block after the split, before seeing its contents.
+
+Local median ns per import over the **whole stream**, including recovery. Three runs per stream, each with 11 timed passes. The last column counts only paused blocks.
+
+| History and ending | Prefix | Dictionary | Pooled | Pooled choices, prefix / dictionary |
+| --- | ---: | ---: | ---: | ---: |
+| Rare, low | 1385 | 1408 | 1352 | 0 / 47 |
+| Rare, high | 1138 | 1142 | 1128 | 3 / 45 |
+| Frequent, low | 1075 | 1100 | 1089 | 45 / 2 |
+| Frequent, high | 836 | 912 | 875 | 48 / 0 |
+| Changing, low | 1397 | 1339 | 1340 | 24 / 23 |
+| Changing, high | 1069 | 1094 | 1083 | 27 / 21 |
+
+The pooled client switched searches during a pause when the mix changed. Its timing advantage is inconclusive. On rare-low it made exactly the dictionary client's choices, yet their medians differed by 56 ns. On frequent-high it matched the prefix client's choices and ran 39 ns slower. Separate compiled methods, bookkeeping and run variation can affect these comparisons. Keep the selector experimental.
+
+The [saved evidence](performance/fallback.json) includes all runs and the decisions before each block. For example, `D!PDP` means the forecast was dictionary, switching was paused, and the three clients used prefix, dictionary and prefix respectively. The harness checks all three answers against the generated inputs. The pooled CLI also passed 4,144 behavioural examples.
+
+```sh
+folder=$(mktemp -d)
+python3 fallback.py > "$folder/fresh.json"
+python3 fallback.py --emit "$folder/app"
+python3 -m unittest verify_fallback
+```

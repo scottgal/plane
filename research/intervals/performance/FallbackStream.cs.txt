@@ -1,0 +1,19 @@
+var prefix = new Guarded();
+var dictionary = new DictionaryGuard();
+var pooled = new PooledGuard();
+var trace = new List<string>();
+for (int k = 0; k < inputs.Count; k++)
+{
+    if (prefix.Forecast != dictionary.Forecast || prefix.Forecast != pooled.Forecast ||
+        prefix.Paused != dictionary.Paused || prefix.Paused != pooled.Paused)
+        throw new Exception($"Different forecast or pause at {k}");
+    if (k % 32 == 0)
+        trace.Add((prefix.Forecast ? "P" : "D") + (prefix.Paused ? "!" : ".") +
+                  (prefix.UsePrefix ? "P" : "D") + (dictionary.UsePrefix ? "P" : "D") +
+                  (pooled.UsePrefix ? "P" : "D"));
+    if (prefix.Find(inputs[k]) != expected[k] || dictionary.Find(inputs[k]) != expected[k] ||
+        pooled.Find(inputs[k]) != expected[k])
+        throw new Exception($"Wrong duplicate at {k}");
+}
+
+var order = new[] { "prefix", "dictionary", "pooled" };
