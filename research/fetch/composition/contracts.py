@@ -47,10 +47,10 @@ def violation(bounds,contract,count):
     errors = []
     for j in range(1,count+1):
         last = end if j == count else f'p{j}'
-        if contract == 'firstComplete' and j == 1:
+        if (contract == 'firstComplete' and j == 1) or (contract == 'secondComplete' and j == 2):
             # The parent only tests equality. Compare that Boolean in both
             # directions, while retaining the final release obligation below.
-            errors.append(f'(xor (= c1 {end-start}) (>= p1 {end}))')
+            errors.append(f'(xor (= c{j} {end-start}) (>= p{j} {end}))')
         if contract == 'perCopy' or j == count:
             errors.append(f'(distinct c{j} (- {last} {start}))')
     return '(or '+' '.join(errors)+')'
@@ -104,7 +104,7 @@ def check(site,bounds,contract):
 
 
 def search(site,bounds,target,premise):
-    if bounds != [4092,4100] or target not in CONTRACTS:
+    if bounds != [4092,4100] or target not in (*CONTRACTS,'secondComplete'):
         return dict(status='unknown')
     try:
         update = transition(site) if premise is None else None

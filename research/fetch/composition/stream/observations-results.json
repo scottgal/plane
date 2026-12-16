@@ -1,0 +1,103 @@
+{
+  "queries": {
+    "First": {
+      "status": "resolved",
+      "positions": [
+        "first"
+      ],
+      "matches": [
+        "accumulate",
+        "completionOnly",
+        "direct",
+        "laterEarly",
+        "pendingOne",
+        "position",
+        "remaining"
+      ]
+    },
+    "Second": {
+      "status": "resolved",
+      "positions": [
+        "second"
+      ],
+      "matches": [
+        "accumulate",
+        "completionOnly",
+        "direct",
+        "finalise",
+        "pendingOne",
+        "position",
+        "remaining"
+      ]
+    },
+    "Last": {
+      "status": "resolved",
+      "positions": [
+        "last"
+      ],
+      "matches": [
+        "accumulate",
+        "completionOnly",
+        "direct",
+        "finalise",
+        "laterEarly",
+        "pendingOne",
+        "position",
+        "remaining"
+      ]
+    },
+    "First+Second": {
+      "status": "resolved",
+      "positions": [
+        "first",
+        "second"
+      ],
+      "matches": [
+        "accumulate",
+        "completionOnly",
+        "direct",
+        "pendingOne",
+        "position",
+        "remaining"
+      ]
+    }
+  },
+  "secondChecks": {
+    "finalise": {
+      "status": "proved",
+      "maxCopies": 8
+    },
+    "completionOnly": {
+      "status": "proved",
+      "maxCopies": 8
+    },
+    "direct": {
+      "status": "proved",
+      "maxCopies": 8
+    },
+    "accumulate": {
+      "status": "proved",
+      "maxCopies": 8
+    },
+    "position": {
+      "status": "proved",
+      "maxCopies": 8
+    },
+    "remaining": {
+      "status": "proved",
+      "maxCopies": 8
+    },
+    "pendingOne": {
+      "status": "proved",
+      "maxCopies": 8
+    },
+    "laterEarly": {
+      "status": "counterexample",
+      "plan": [
+        4093,
+        1,
+        6
+      ]
+    }
+  }
+}

@@ -762,3 +762,22 @@ The last schedule reproduces the bounded solver's counterexample to exact histor
 The new index stores two masks. One summarises the first overlapping read, starting with a zero counter. The other covers the entire history as before. SingleCopy needs the completion comparison on the first mask and final delivery accounting on the second. History still requires exact counts throughout.
 
 SingleCopy now retrieves seven of nine readers, up from six on the same corpus. History and the shared request still return three. All matches agree with the independent bounded checks. Lookup still needs no solver calls after indexing. The extra first-read checks run when building this experimental index for the fixed eight-byte interval.
+
+## Can we tell which sample a caller uses?
+
+Run `sh fetch/composition/run.sh --observations` to rebuild the [three C# callers](stream/Observations.cs.txt) and inspect their [compiled branches and outputs](stream/observations-il.json). Run `python3 fetch/composition/observations.py First Second` for a joint request or omit the names for the [comparison](stream/observations-results.json).
+
+Each caller returns a payload only if a particular reported count equals the payload length. Plane recognises three compiled access patterns. First reads index zero. Second checks that the array has at least two entries before reading index one. Last subtracts one from the array length. The fixture always supplies a nonempty history. With only one entry, Second withholds the payload. An unguarded second access remains unresolved.
+
+| Caller | Matching readers out of nine |
+| --- | ---: |
+| First | 7 |
+| Second | 7 |
+| Last | 8 |
+| First and Second | 6 |
+
+The two sets of seven differ. On a split of two bytes followed by six, finalise can report eight immediately. Its second decision is correct. On a split of one, one and six, laterEarly reports one, eight and eight. Its first decision is correct and its second is premature. Neither implementation satisfies both consumers.
+
+Every match still requires a correct final count. The first decision uses the earlier first-overlap mask. For the second, Z3 checks the comparison at copy two whenever that copy exists, across one to eight overlapping copies. The last comparison follows from the final count. The index stores these results for subsequent lookups.
+
+The compiled callers ran on recorded histories and a few synthetic controls. A separate test interpreted the extracted updates for all 128 ordered partitions of eight bytes with one prefix convention. That test covers the eight final-count candidates. The solver also considers other legal read boundaries. This recogniser is specific to the reviewed IL shapes and the eight-byte fixture.

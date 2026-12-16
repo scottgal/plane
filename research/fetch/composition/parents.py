@@ -172,14 +172,18 @@ def choose_shared(methods, entries, recipe, rows, *, derive=False):
 
 
 def compile_parents(root,sdk,role):
-    work = root/('parents-'+role)
-    work.mkdir()
-    shutil.copy(FETCH/'Fetch.csproj',work/'Fetch.csproj')
     source = (SOURCE/'Parents.cs.txt').read_text()
     marker = 'Report(Reading input) => Download(input);'
     if source.count(marker) != 1:
         raise ValueError('Expected one Report fixture')
-    (work/'Program.cs').write_text(source.replace(marker,marker.replace('Download',role)))
+    return compile_source(root,sdk,role,source.replace(marker,marker.replace('Download',role)))
+
+
+def compile_source(root,sdk,role,source):
+    work = root/('parents-'+role)
+    work.mkdir()
+    shutil.copy(FETCH/'Fetch.csproj',work/'Fetch.csproj')
+    (work/'Program.cs').write_text(source)
     subprocess.run([sdk,'build',work/'Fetch.csproj','-c','Release','-warnaserror',
                     '-p:NativeClient=true','-p:PublishAot=false','-o',work/'out'],
                    stdout=sys.stderr,check=True,timeout=90)

@@ -5,8 +5,12 @@ cd "$(dirname "$0")/../.."
 dotnet build Plane.csproj -c Release -warnaserror >&2
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-if [ "${1:-}" = "--progress" ]; then
+if [ "${1:-}" = "--progress" ] || [ "${1:-}" = "--observations" ]; then
     dotnet tool install ilspycmd --version 10.1.0.8386 --tool-path "$tmp/tools" >&2
+    if [ "$1" = "--observations" ]; then
+        python3 fetch/composition/observations.py --build "$tmp" "$sdk"
+        exit
+    fi
     python3 fetch/composition/progress.py "$sdk" "$tmp/tools/ilspycmd"
     exit
 fi

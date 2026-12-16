@@ -391,3 +391,9 @@ Next, can a reader satisfy the first-copy decision while violating the stronger 
 [First-observation retrieval](fetch/composition/README.md#does-it-matter-when-the-consumer-looks) reproduced a false exclusion. Two readers shared the same overall relation, but only one could report completion early on the first copy. Separating the first observation recovered the ninth reader for SingleCopy while excluding it from History and the combined request.
 
 Next, can the compiled consumer tell us which observation to index? Compare consumers of the first, last and second samples, including histories too short to contain a second sample.
+
+## Can compiled callers tell us which sample matters?
+
+[Observation extraction](fetch/composition/README.md#can-we-tell-which-sample-a-caller-uses) recognised first, guarded second and last accesses. Seven implementations satisfy each of the first two callers separately, but only six satisfy both. A single-sample history caused the guarded caller to withhold the result, and an unguarded second access stayed unresolved.
+
+Next, can a recipe distinguish two callers that both inspect the second sample but make different decisions when it is missing?

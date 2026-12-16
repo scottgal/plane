@@ -1,0 +1,29 @@
+// Read a nonempty history of progress samples for the eight-byte fixture.
+while (Console.ReadLine() is { } line)
+{
+    var input = new Reading(new byte[8], Array.ConvertAll(line.Split(','), int.Parse));
+    Console.WriteLine($"{Parents.First(input) != null} {Parents.Second(input) != null} {Parents.Last(input) != null}");
+}
+
+sealed class Reading(byte[] data, int[] counts)
+{
+    public readonly byte[] Data = data;
+    public readonly int[] Counts = counts;
+}
+
+static class Parents
+{
+    public static Reading? First(Reading input) =>
+        input.Counts[0] == input.Data.Length ? Payload(input) : null;
+
+    public static Reading? Second(Reading input)
+    {
+        if (input.Counts.Length < 2) return null;
+        return input.Counts[1] == input.Data.Length ? Payload(input) : null;
+    }
+
+    public static Reading? Last(Reading input) =>
+        input.Counts[^1] == input.Data.Length ? Payload(input) : null;
+
+    static Reading Payload(Reading input) => new(input.Data, null!);
+}
