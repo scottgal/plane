@@ -385,3 +385,9 @@ Next, can a consumer query the corpus by the weakest guarantee it needs and retr
 [Capability retrieval](fetch/composition/README.md#can-the-consumer-retrieve-stronger-guarantees) grouped eight readers into four classes using the inductive relations. The compiled consumers retrieved seven, six and three candidates for progressively stricter guarantees. The results matched the independent bounded checks. No solver calls were needed after indexing.
 
 Next, can a reader satisfy the first-copy decision while violating the stronger all-step invariant? Construct a later false completion, then test whether separating the first observation from later progress recovers a missed candidate.
+
+## Can a consumer observe only part of a history?
+
+[First-observation retrieval](fetch/composition/README.md#does-it-matter-when-the-consumer-looks) reproduced a false exclusion. Two readers shared the same overall relation, but only one could report completion early on the first copy. Separating the first observation recovered the ninth reader for SingleCopy while excluding it from History and the combined request.
+
+Next, can the compiled consumer tell us which observation to index? Compare consumers of the first, last and second samples, including histories too short to contain a second sample.

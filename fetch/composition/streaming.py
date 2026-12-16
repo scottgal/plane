@@ -46,17 +46,19 @@ def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, 
     shutil.copy(FETCH/'Fetch.csproj', work/'Fetch.csproj')
     shutil.copy(SOURCE/'Program.cs.txt', work/'Program.cs')
     code = render(source, recipe)
-    if mutation in COPY_VARIANTS or mutation in ('finalise','completionOnly','pendingOne',*TRANSFER_VARIANTS):
+    if mutation in COPY_VARIANTS or mutation in ('finalise','completionOnly','pendingOne','laterEarly',*TRANSFER_VARIANTS):
         # Modify the actual copy and its accounting independently.
         source, length, dest = 'Source(first, offset)', 'last - first', 'Destination(first, last)'
         marker = f'buffer.AsSpan({source}, {length})'
         limit = 4094 if mutation in ('rewriteCopy','rewriteCount') else 4095
         setup = (f'int delta;\n                if (size == 4094) delta = size - {limit};\n'
                  '                else delta = 0;\n                ')
-        if mutation in ('catchUp','finalise'):
+        if mutation in ('catchUp','finalise','laterEarly'):
             setup = setup.replace('else delta = 0;', 'else delta = first - Start - copied;')
-        if mutation == 'finalise':
+        if mutation in ('finalise','laterEarly'):
             setup = setup.replace('size - 4095', 'End - Start - copied - (last - first)')
+        if mutation == 'laterEarly':
+            setup = setup.replace('size == 4094', 'offset == 4093')
         if mutation == 'accumulate':
             setup = setup.replace('size == 4094) delta = size - 4095', 'last == End) delta = last - End')
         if mutation == 'position':
@@ -73,7 +75,7 @@ def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, 
             source += ' + delta'
         if mutation in ('shortCopy','matchedShort','rewriteCopy'):
             length += ' + delta'
-        if mutation in COUNT_VARIANTS or mutation in ('finalise','completionOnly','pendingOne',*TRANSFER_VARIANTS):
+        if mutation in COUNT_VARIANTS or mutation in ('finalise','completionOnly','pendingOne','laterEarly',*TRANSFER_VARIANTS):
             code = code.replace('copied += last - first;', 'copied += last - first + delta;')
         if mutation == 'rewriteCopy':
             code = code.replace(f'result.AsSpan({dest})',f'result.AsSpan({dest} + delta)')

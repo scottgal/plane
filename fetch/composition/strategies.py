@@ -11,7 +11,7 @@ from refine import refine
 from streaming import compile_reader, replay_plan
 
 
-def build(root,sdk,core,variant='pendingOne'):
+def build(root,sdk,core,variant='pendingOne',*,extra_plans=()):
     recipe = json.loads((SOURCE/'contracts.json').read_text())
     work = root/variant
     cmd,binary = compile_reader(work,sdk,'Streamed',recipe,mutation=variant)
@@ -19,7 +19,7 @@ def build(root,sdk,core,variant='pendingOne'):
     site = inspect_copy(root,cmd[-1])
     proofs = prove(root,cmd[-1],core)
     replays = []
-    for i,plan in enumerate([[6,4094],[4093,7],[4094,6]]):
+    for i,plan in enumerate([[6,4094],[4093,7],[4094,6],*extra_plans]):
         trial = replay_plan(work,cmd,recipe,plan,i)
         observed = replay_plan(work,twin,recipe,plan,f'probe-{i}',observe=True)
         steps = observed.pop('steps')

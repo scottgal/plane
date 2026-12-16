@@ -742,3 +742,23 @@ For instance, SingleCopy admits the three exact readers as well as completionOnl
 The index builder checks the saved IL updates and uses the full three-comparison vocabulary for every reader. It groups the eight readers into four classes without consulting saved contract verdicts. The comparison then checks the matches against the independently bounded results. For the earlier transfer fixtures the interval comes from the shared recipe. Rebuilding the index invokes Z3. Once built, queries use the compiled parent projections and set inclusion alone.
 
 The tests compare all 1,024 ordered class pairs with Z3, including the logical empty-set case that retrieval excludes. These are sufficient accounting guarantees for the eight-byte model. The first-copy query uses the stronger all-step completion invariant, so a reader could be missed if it reports the first copy correctly but later reports completion early. Candidate selection still needs the other recipe checks, including resources and runtime behaviour.
+
+## Does it matter when the consumer looks?
+
+Run `sh fetch/composition/run.sh --phases` to build the [ninth reader and replay both parents](stream/later-early.json). Run `python3 fetch/composition/phases.py SingleCopy` to query the saved fixtures. Add `History` to require both parents or omit arguments for the [nine-reader comparison](stream/phases-observed.json).
+
+The original index combined every observation into one relation. Two readers, finalise and laterEarly, fall into the same class. Both can report completion early. Only finalise can do it on the first overlapping read.
+
+The new fixture deliberately reports eight whenever a read starts at offset 4,093. The slice starts at 4,092, so this branch can only run after at least one byte has been copied. On other reads the reader reconstructs progress from the current position.
+
+| Read sizes | Actual coverage | Reported history | SingleCopy |
+| --- | --- | --- | --- |
+| 6, 4094 | 8 | 8 | Returns bytes |
+| 4093, 1, 1, 5 | 1, 2, 3, 8 | 1, 8, 3, 8 | Withholds |
+| 4093, 6, 1 | 1, 7, 8 | 1, 8, 8 | Withholds |
+
+The last schedule reproduces the bounded solver's counterexample to exact history. The compiled parents consumed the payload and diagnostic samples through the replay adapter. SingleCopy correctly withheld the split reads. History exposed the incorrect intermediate count.
+
+The new index stores two masks. One summarises the first overlapping read, starting with a zero counter. The other covers the entire history as before. SingleCopy needs the completion comparison on the first mask and final delivery accounting on the second. History still requires exact counts throughout.
+
+SingleCopy now retrieves seven of nine readers, up from six on the same corpus. History and the shared request still return three. All matches agree with the independent bounded checks. Lookup still needs no solver calls after indexing. The extra first-read checks run when building this experimental index for the fixed eight-byte interval.

@@ -13,8 +13,12 @@ fi
 dotnet tool install DotNetProve --version 0.1.6 --tool-path "$tmp/tools" >&2
 core=$("$sdk" --list-runtimes | awk '/^Microsoft.NETCore.App 11[.]/ {v=$2; sub(/^.* \[/,""); sub(/]$/,""); print $0 "/" v "/System.Private.CoreLib.dll"}' | tail -1)
 test -f "$core"
-if [ "${1:-}" = "--predict" ] || [ "${1:-}" = "--strategies" ] || [ "${1:-}" = "--contracts" ] || [ "${1:-}" = "--parents" ]; then
+if [ "${1:-}" = "--phases" ] || [ "${1:-}" = "--predict" ] || [ "${1:-}" = "--strategies" ] || [ "${1:-}" = "--contracts" ] || [ "${1:-}" = "--parents" ]; then
     dotnet tool install ilspycmd --version 10.1.0.8386 --tool-path "$tmp/tools" >&2
+    if [ "$1" = "--phases" ]; then
+        python3 fetch/composition/phases.py --build "$tmp" "$sdk" "$core"
+        exit
+    fi
     python3 "fetch/composition/${1#--}.py" "$tmp" "$sdk" "$core"
     exit
 fi

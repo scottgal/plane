@@ -1,0 +1,116 @@
+{
+  "classes": [
+    {
+      "first": 27,
+      "history": 31,
+      "readers": [
+        "catchUp"
+      ]
+    },
+    {
+      "first": 28,
+      "history": 28,
+      "readers": [
+        "finalise"
+      ]
+    },
+    {
+      "first": 17,
+      "history": 25,
+      "readers": [
+        "completionOnly"
+      ]
+    },
+    {
+      "first": 24,
+      "history": 24,
+      "readers": [
+        "direct",
+        "accumulate",
+        "position"
+      ]
+    },
+    {
+      "first": 25,
+      "history": 25,
+      "readers": [
+        "remaining",
+        "pendingOne"
+      ]
+    },
+    {
+      "first": 24,
+      "history": 28,
+      "readers": [
+        "laterEarly"
+      ]
+    }
+  ],
+  "queries": {
+    "Download": {
+      "previous": [
+        "accumulate",
+        "completionOnly",
+        "direct",
+        "finalise",
+        "laterEarly",
+        "pendingOne",
+        "position",
+        "remaining"
+      ],
+      "matches": [
+        "accumulate",
+        "completionOnly",
+        "direct",
+        "finalise",
+        "laterEarly",
+        "pendingOne",
+        "position",
+        "remaining"
+      ]
+    },
+    "SingleCopy": {
+      "previous": [
+        "accumulate",
+        "completionOnly",
+        "direct",
+        "pendingOne",
+        "position",
+        "remaining"
+      ],
+      "matches": [
+        "accumulate",
+        "completionOnly",
+        "direct",
+        "laterEarly",
+        "pendingOne",
+        "position",
+        "remaining"
+      ]
+    },
+    "History": {
+      "previous": [
+        "accumulate",
+        "direct",
+        "position"
+      ],
+      "matches": [
+        "accumulate",
+        "direct",
+        "position"
+      ]
+    },
+    "SingleCopy+History": {
+      "previous": [
+        "accumulate",
+        "direct",
+        "position"
+      ],
+      "matches": [
+        "accumulate",
+        "direct",
+        "position"
+      ]
+    }
+  }
+}
