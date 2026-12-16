@@ -1,6 +1,6 @@
 # Which bit of code did the test exercise?
 
-Living research spec · 16 December 2026 · Publication boundary spike complete
+Living research spec · 16 December 2026 · Reader outcome spike complete
 
 [Original question and frozen protocol](SPIKE-01.md) · [Results and counterexamples](RESULTS.md)
 
@@ -44,3 +44,10 @@ The same generated reader produced six visible bytes on both successful paths. D
 [The source analysis](web/PUBLICATION.md) found the private-buffer handoff in LucidRAG. The Python experiment selected two of eight callers, withheld judgement on dynamic lookup and exercised one assembled solution over loopback HTTP. A normal return carrying False and a thrown exception need separate obligations. Neither a byte limit nor a local buffer establishes both properties.
 
 The reader's outcome summary was still supplied by hand. Can we derive that summary from the reader itself? Compare a reader that returns False on oversize with one that throws before publishing the offending chunk. Hold the adapters fixed, predict which compositions still qualify, and reject unsupported paths. Keep the distinction between a rejection and an interrupted read even if both use exceptions.
+
+
+## Reader outcome review
+
+[Three readers and eight callers](web/EFFECTS.md) showed why a composition needs both an output policy and a signal contract. Plane inferred the size-rejection and success signals from the Python loop. Interruption and sink behaviour remain assumptions. The simplest generated handler worked when the incoming stream could fail only with OSError. An iterator ValueError was misclassified as a size rejection. Keep that negative example even though the current recipe excludes it.
+
+Can we recover the distinction at the point where the reader detects oversize? Try a dedicated rejection type or a tagged result. Hold the acceptance criteria fixed. Inject the same exception type from both the input and the size check, and require that an unrelated input error survives. Reject any candidate that relies on exception message text.

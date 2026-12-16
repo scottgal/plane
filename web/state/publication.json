@@ -27,6 +27,19 @@
       "success": "visible",
       "rejected": "withheld",
       "interrupted": "withheld"
+    },
+    "signals": {
+      "success": "return True",
+      "rejected": "return False",
+      "interrupted": "raise OSError"
+    },
+    "domain": {
+      "maxChunk": 8192,
+      "limit": 10485760,
+      "iteratorErrors": [
+        "OSError"
+      ],
+      "sink": "infallible-bytearray"
     }
   },
   "readerSha256": "048ac5171ac0e9ba213db65fc57955d933417542df83d068e5be876a22cbc020",

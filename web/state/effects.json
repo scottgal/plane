@@ -1,0 +1,309 @@
+{
+  "callersSha256": "5eb9a8d00f00be92cb264df1cc8d188c510ccf6c4698efd9aedba2a868a7b607",
+  "readers": {
+    "boolean": {
+      "statement": "return False",
+      "readerSha256": "048ac5171ac0e9ba213db65fc57955d933417542df83d068e5be876a22cbc020",
+      "summary": {
+        "max_chunk": 8192,
+        "limit": 10485760,
+        "success": "return True",
+        "rejected": "return False"
+      },
+      "events": {
+        "success": {
+          "signal": "return True",
+          "wrote": true
+        },
+        "rejected": {
+          "signal": "return False",
+          "wrote": true
+        },
+        "interrupted": {
+          "signal": "raise OSError",
+          "wrote": true
+        },
+        "empty": {
+          "signal": "return True",
+          "wrote": false
+        },
+        "early_interrupt": {
+          "signal": "raise OSError",
+          "wrote": false
+        }
+      },
+      "publicationOnly": [
+        "second",
+        "sixth"
+      ],
+      "compatible": [
+        "second",
+        "sixth"
+      ],
+      "bridged": [],
+      "observedBytes": {
+        "first": {
+          "success": 6,
+          "rejected": 10485760,
+          "interrupted": 3,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "second": {
+          "success": 6,
+          "rejected": 0,
+          "interrupted": 0,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "third": {
+          "success": 6,
+          "rejected": 10485760,
+          "interrupted": 0,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "fourth": {
+          "success": 6,
+          "rejected": 10485760,
+          "interrupted": 3,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "fifth": {
+          "success": 6,
+          "rejected": 10485760,
+          "interrupted": 3,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "sixth": {
+          "success": 6,
+          "rejected": 0,
+          "interrupted": 0,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "seventh": {
+          "success": 6,
+          "rejected": 0,
+          "interrupted": 3,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "eighth": {
+          "success": 6,
+          "rejected": 10485760,
+          "interrupted": 3,
+          "empty": 0,
+          "early_interrupt": 0
+        }
+      }
+    },
+    "distinct": {
+      "statement": "raise ValueError(\"limit\")",
+      "readerSha256": "3ff27d296acd29ba71e1e6ffd1feafe16b2feedc5862ec56836b3fc07c9e33d8",
+      "summary": {
+        "max_chunk": 8192,
+        "limit": 10485760,
+        "success": "return True",
+        "rejected": "raise ValueError"
+      },
+      "events": {
+        "success": {
+          "signal": "return True",
+          "wrote": true
+        },
+        "rejected": {
+          "signal": "raise ValueError",
+          "wrote": true
+        },
+        "interrupted": {
+          "signal": "raise OSError",
+          "wrote": true
+        },
+        "empty": {
+          "signal": "return True",
+          "wrote": false
+        },
+        "early_interrupt": {
+          "signal": "raise OSError",
+          "wrote": false
+        }
+      },
+      "publicationOnly": [
+        "second",
+        "third",
+        "sixth"
+      ],
+      "compatible": [],
+      "bridged": [
+        "second",
+        "third",
+        "sixth"
+      ],
+      "observedBytes": {
+        "first": {
+          "success": 6,
+          "rejected": 10485760,
+          "interrupted": 3,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "second": {
+          "success": 6,
+          "rejected": 0,
+          "interrupted": 0,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "third": {
+          "success": 6,
+          "rejected": 0,
+          "interrupted": 0,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "fourth": {
+          "success": 6,
+          "rejected": 10485760,
+          "interrupted": 3,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "fifth": {
+          "success": 6,
+          "rejected": 10485760,
+          "interrupted": 3,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "sixth": {
+          "success": 6,
+          "rejected": 0,
+          "interrupted": 0,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "seventh": {
+          "success": 6,
+          "rejected": 0,
+          "interrupted": 3,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "eighth": {
+          "success": 6,
+          "rejected": 10485760,
+          "interrupted": 3,
+          "empty": 0,
+          "early_interrupt": 0
+        }
+      }
+    },
+    "shared": {
+      "statement": "raise OSError(\"limit\")",
+      "readerSha256": "5b388b08b58863ed95a3684cc0e7772673140a65a6e23a20ee0a5c26c278a09d",
+      "summary": {
+        "max_chunk": 8192,
+        "limit": 10485760,
+        "success": "return True",
+        "rejected": "raise OSError"
+      },
+      "events": {
+        "success": {
+          "signal": "return True",
+          "wrote": true
+        },
+        "rejected": {
+          "signal": "raise OSError",
+          "wrote": true
+        },
+        "interrupted": {
+          "signal": "raise OSError",
+          "wrote": true
+        },
+        "empty": {
+          "signal": "return True",
+          "wrote": false
+        },
+        "early_interrupt": {
+          "signal": "raise OSError",
+          "wrote": false
+        }
+      },
+      "publicationOnly": [
+        "second",
+        "third",
+        "sixth"
+      ],
+      "compatible": [],
+      "bridged": [],
+      "observedBytes": {
+        "first": {
+          "success": 6,
+          "rejected": 10485760,
+          "interrupted": 3,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "second": {
+          "success": 6,
+          "rejected": 0,
+          "interrupted": 0,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "third": {
+          "success": 6,
+          "rejected": 0,
+          "interrupted": 0,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "fourth": {
+          "success": 6,
+          "rejected": 10485760,
+          "interrupted": 3,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "fifth": {
+          "success": 6,
+          "rejected": 10485760,
+          "interrupted": 3,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "sixth": {
+          "success": 6,
+          "rejected": 0,
+          "interrupted": 0,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "seventh": {
+          "success": 6,
+          "rejected": 10485760,
+          "interrupted": 3,
+          "empty": 0,
+          "early_interrupt": 0
+        },
+        "eighth": {
+          "success": 6,
+          "rejected": 10485760,
+          "interrupted": 3,
+          "empty": 0,
+          "early_interrupt": 0
+        }
+      }
+    }
+  },
+  "counterexample": {
+    "cause": "iterator raised ValueError after a valid chunk",
+    "observed": "returned False instead of propagating error",
+    "eligibleWithWiderDomain": false
+  },
+  "matched": 105,
+  "unknown": 15
+}

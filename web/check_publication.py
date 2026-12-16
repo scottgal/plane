@@ -8,7 +8,8 @@ import tempfile
 import subprocess
 from pathlib import Path
 from callers import first, second, third, fourth, fifth, sixth, seventh, eighth
-from publication import predict, select
+from publication import predict, select, compatible
+from reader_effects import infer
 
 def chunks(case):
     if case=='success':
@@ -83,14 +84,15 @@ def main(folder,sourceFile):
     recipe=json.loads(Path(__file__).with_name('publication.recipe.json').read_text())
     assert recipe['reader']=='original.py'
     readerPath=folder/recipe['reader']
-    reader=runpy.run_path(str(readerPath))['copy_checked']
+    summary=infer(readerPath.read_text())
     source=Path(__file__).with_name('callers.py').read_text()
     parsed=ast.parse(source)
     funcs=[first,second,third,fourth,fifth,sixth,seventh,eighth]
-    predictions={fn.name:predict(fn) for fn in parsed.body if isinstance(fn,ast.FunctionDef)}
-    selected=select(predictions,recipe['publicBytes'])
+    predictions={fn.name:predict(fn,summary) for fn in parsed.body if isinstance(fn,ast.FunctionDef)}
+    selected=compatible(parsed,summary,recipe)
     assert selected==['second','sixth']
     assert select(predictions,dict.fromkeys(recipe['publicBytes'],'visible'))==['first','fourth','fifth']
+    reader=runpy.run_path(str(readerPath))['copy_checked']
     # Build only the shortest matching adapter with the same generated reader.
     choices=[n for n in parsed.body if isinstance(n,ast.FunctionDef) and n.name in selected]
     adapter=min((ast.get_source_segment(source,n) for n in choices),key=len)
@@ -105,7 +107,7 @@ def main(folder,sourceFile):
     check_http(isolated['read_checked'])
     # Renaming locals cannot change an alias relationship.
     renamed=ast.parse(source.replace('pending','temp42').replace('output','dest7'))
-    assert predictions=={fn.name:predict(fn) for fn in renamed.body if isinstance(fn,ast.FunctionDef)}
+    assert predictions=={fn.name:predict(fn,summary) for fn in renamed.body if isinstance(fn,ast.FunctionDef)}
     report={'handoff':check_handoff(sourceFile),'selected':selected,'assembled':entry,
             'solutionSha256':hashlib.sha256(solution.encode()).hexdigest(),
             'recipe':recipe,

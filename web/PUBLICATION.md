@@ -1,5 +1,7 @@
 # Can Plane find the publication boundary?
 
+[Deriving reader outcomes and testing generated glue](EFFECTS.md)
+
 A recipe asks for the verified size check and one more property. If a read fails after returning some bytes, the caller's output must remain unchanged. [The previous experiment](STATE.md) supplied the publication policy by hand. This spike asks which parts we can infer.
 
 ## Follow the handoff in LucidRAG

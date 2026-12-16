@@ -1,7 +1,6 @@
 """Static effect analysis for a small grammar of three-argument reader adapters.
 
-The reader contract says at least one nonempty write precedes each modelled
-outcome. Input and output are distinct. Only caller statements are interpreted.
+Reader effects come from reader_effects.py. Input and output are distinct.
 """
 import ast
 from dataclasses import dataclass
@@ -9,7 +8,7 @@ from dataclasses import dataclass
 class Unknown(Exception):
     pass
 
-class Interrupted(Exception):
+class Raised(Exception):
     pass
 
 class Returned(Exception):
@@ -34,6 +33,7 @@ class Effects:
         self.env=dict(zip((a.arg for a in fn.args.args),(READER, CHUNKS, self.public)))
         self.outcome=outcome
         self.used=False
+        self.active_error=None
 
     def expr(self,node):
         if isinstance(node,ast.Name):
@@ -58,10 +58,12 @@ class Effects:
                 if self.used:
                     raise Unknown
                 self.used=True
-                self.buffers[args[1].target.slot]=True
-                if self.outcome=='interrupted':
-                    raise Interrupted
-                return self.outcome=='success'
+                self.buffers[args[1].target.slot] |= self.outcome.wrote
+                if self.outcome.signal.startswith('raise '):
+                    raise Raised(self.outcome.signal)
+                if self.outcome.signal not in ('return True','return False'):
+                    raise Unknown
+                return self.outcome.signal=='return True'
             if isinstance(target,Extend) and len(args)==1 and isinstance(args[0],Buffer):
                 self.buffers[target.target.slot] |= self.buffers[args[0].slot]
                 return None
@@ -80,51 +82,65 @@ class Effects:
             elif isinstance(stmt,ast.Expr):
                 self.expr(stmt.value)
             elif isinstance(stmt,ast.Return):
-                if stmt.value is not None:
-                    self.expr(stmt.value)
-                raise Returned
+                value=self.expr(stmt.value) if stmt.value is not None else None
+                if type(value) is not bool:
+                    raise Unknown
+                raise Returned('return '+str(value))
             elif isinstance(stmt,ast.If):
                 self.block(stmt.body if self.condition(stmt.test) else stmt.orelse)
             elif isinstance(stmt,ast.Try):
                 if stmt.handlers and (len(stmt.handlers)!=1 or stmt.handlers[0].name or
                         not isinstance(stmt.handlers[0].type,ast.Name) or
-                        stmt.handlers[0].type.id!='OSError' or 'OSError' in self.env):
+                        stmt.handlers[0].type.id not in ('OSError','ValueError') or stmt.handlers[0].type.id in self.env):
                     raise Unknown
                 # Unknown is an analysis failure, never a Python control-flow exit
                 # that a return in finally can override.
                 try:
                     try:
                         self.block(stmt.body)
-                    except Interrupted:
-                        if not stmt.handlers:
+                    except Raised as error:
+                        if not stmt.handlers or str(error)!='raise '+stmt.handlers[0].type.id:
                             raise
-                        self.block(stmt.handlers[0].body)
+                        previous=self.active_error
+                        self.active_error=error
+                        try:
+                            self.block(stmt.handlers[0].body)
+                        finally:
+                            self.active_error=previous
                     else:
                         self.block(stmt.orelse)
-                except (Interrupted, Returned):
+                except (Raised, Returned):
                     self.block(stmt.finalbody)
                     raise
                 self.block(stmt.finalbody)
             elif isinstance(stmt,ast.Raise) and stmt.exc is None:
-                raise Interrupted
+                if self.active_error is None:
+                    raise Unknown
+                raise self.active_error
             else:
                 raise Unknown
 
-def predict(fn):
-    result={}
-    for event in ('success','rejected','interrupted'):
+def trace(fn, exit_effect):
+    if exit_effect is None:
+        return 'unknown','unknown'
+    try:
+        analysis=Effects(fn,exit_effect)
         try:
-            analysis=Effects(fn,event)
-            try:
-                analysis.block(fn.body)
-            except (Interrupted,Returned):
-                pass
+            analysis.block(fn.body)
+        except (Raised,Returned) as completed:
             if not analysis.used:
                 raise Unknown
-            result[event]='visible' if analysis.buffers[0] else 'withheld'
-        except Unknown:
-            result[event]='unknown'
-    return result
+            return ('visible' if analysis.buffers[0] else 'withheld'),str(completed)
+    except Unknown:
+        pass
+    return 'unknown','unknown'
+
+
+def predict(fn,summary):
+    outcomes=summary.events() if summary else {}
+    return {event:trace(fn,outcomes.get(event))[0]
+            for event in ('success','rejected','interrupted')}
+
 
 def select(predictions, required):
     """No automatic admission on missing or unresolved evidence."""
@@ -132,3 +148,19 @@ def select(predictions, required):
         raise ValueError('expected a policy for every reader exit')
     return [name for name, facts in predictions.items()
             if all(facts.get(event)==value for event,value in required.items())]
+
+
+def compatible(module,summary,recipe):
+    required=recipe['publicBytes']
+    signals=recipe['signals']
+    if set(signals)!=set(required) or not set(signals.values())<={
+            'return True','return False','raise ValueError','raise OSError'}:
+        raise ValueError('expected a signal for each outcome')
+    if not summary or recipe.get('domain')!=dict(maxChunk=summary.max_chunk,limit=summary.limit,
+            iteratorErrors=['OSError'],sink='infallible-bytearray'):
+        return []
+    fns={fn.name:fn for fn in module.body if isinstance(fn,ast.FunctionDef)}
+    candidates=select({name:predict(fn,summary) for name,fn in fns.items()},required)
+    events=summary.events()
+    return [name for name in candidates
+            if all(trace(fns[name],events[key])[1]==value for key,value in signals.items())]
