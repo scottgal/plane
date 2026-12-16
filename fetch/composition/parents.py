@@ -115,29 +115,53 @@ def choose(methods, entry, recipe, rows):
     return dict(**inference,selected=selected)
 
 
-def run(root,sdk,core):
-    work = root/'parents'
+def choose_shared(methods, entries, recipe, rows):
+    parents = {entry:infer(methods,entry) for entry in entries}
+    demands = {parent['required'] for parent in parents.values()}
+    eligible = []
+    if demands and None not in demands:
+        for name in recipe['preference']:
+            row = rows.get(name)
+            if row and row.get('binary') and all(
+                    select_contract(recipe,{name:row},key) == name for key in sorted(demands)):
+                eligible.append(name)
+    selected = eligible[0] if eligible else None
+    return dict(parents=parents,eligible=eligible,selected=selected,
+                binary=rows[selected]['binary'] if selected else None)
+
+
+def compile_parents(root,sdk,role):
+    work = root/('parents-'+role)
     work.mkdir()
     shutil.copy(FETCH/'Fetch.csproj',work/'Fetch.csproj')
-    shutil.copy(SOURCE/'Parents.cs.txt',work/'Program.cs')
+    source = (SOURCE/'Parents.cs.txt').read_text()
+    marker = 'Report(Reading input) => Download(input);'
+    if source.count(marker) != 1:
+        raise ValueError('Expected one Report fixture')
+    (work/'Program.cs').write_text(source.replace(marker,marker.replace('Download',role)))
     subprocess.run([sdk,'build',work/'Fetch.csproj','-c','Release','-warnaserror',
                     '-p:NativeClient=true','-p:PublishAot=false','-o',work/'out'],
                    stdout=sys.stderr,check=True,timeout=90)
     dll = work/'out/plane-fetch.dll'
     text = subprocess.check_output([root/'tools/ilspycmd','--disable-updatecheck','-il','-t',
                                     'Parents',dll],text=True,timeout=30)
-    methods = projections(text)
+    return dll,projections(text)
+
+
+def run(root,sdk,core):
+    dll,methods = compile_parents(root,sdk,'Download')
     entries = ['Download','History','SingleCopy','EitherWay','Unsupported']
     children = run_children(root,sdk,core)
     rows,recipe = children['candidates'],children['recipe']
     decisions = {entry:choose(methods,entry,recipe,rows) for entry in entries}
 
-    def consume(entry, child):
+    def consume(entry, child, assembly=dll, oracle=None):
+        oracle = oracle or entry
         results = []
         for replay in rows[child]['replays']:
             counts = [step['counter'] for step in replay['steps']]
             data, samples = subprocess.check_output(
-                [sdk,dll,entry,replay['actual'],','.join(map(str,counts))],
+                [sdk,assembly,entry,replay['actual'],','.join(map(str,counts))],
                 text=True,timeout=20).splitlines()
             total = 0
             expected = []
@@ -147,9 +171,9 @@ def run(root,sdk,core):
             # The independent oracle uses actual span lengths, never the
             # reader's reported count or the inferred requirement.
             payload = replay['expected']
-            if entry == 'SingleCopy' and expected[0] != len(bytes.fromhex(payload)):
+            if oracle == 'SingleCopy' and expected[0] != len(bytes.fromhex(payload)):
                 payload = 'withheld'
-            history = ','.join(map(str,expected)) if entry == 'History' else '-'
+            history = ','.join(map(str,expected)) if oracle == 'History' else '-'
             results.append(dict(plan=replay['plan'],data=data,counts=samples,
                                 correct=data == payload and samples == history))
         return results
@@ -166,7 +190,28 @@ def run(root,sdk,core):
         raise ValueError('Expected a visible count difference')
     if all(r['correct'] for r in control) or all(r['correct'] for r in indirect):
         raise ValueError('Missing observable progress difference')
-    return dict(parentBinary=digest(dll.read_bytes()),methods=methods,decisions=decisions,
+    shared = []
+    previous = None
+    for role in ('Download','EitherWay','History','Unsupported'):
+        assembly,current = (dll,methods) if role == 'Download' else compile_parents(root,sdk,role)
+        if any(current[k] != ops for k,ops in methods.items() if k != 'Report'):
+            raise ValueError('Unexpected change outside Report')
+        state = choose_shared(current,['SingleCopy','Report'],recipe,rows)
+        state.update(role=role,parentBinary=digest(assembly.read_bytes()),reportIL=current['Report'],
+                     previous=previous,previousEligible=previous in state['eligible'] if previous else None)
+        child = state['selected']
+        if child:
+            state['outputs'] = {entry:consume(entry,child,assembly,oracle)
+                                for entry,oracle in [('SingleCopy','SingleCopy'),('Report',role)]}
+            if not all(r['correct'] for group in state['outputs'].values() for r in group):
+                raise ValueError(state)
+        if role == 'History' and previous:
+            state['staleReport'] = consume('Report',previous,assembly,role)
+            if all(r['correct'] for r in state['staleReport']):
+                raise ValueError('Expected stale selection to fail')
+        shared.append(state)
+        previous = child
+    return dict(parentBinary=digest(dll.read_bytes()),methods=methods,decisions=decisions,shared=shared,
                 historyWithFinalise=control,singleCopyWithFinalise=indirect,
                 historyWithCompletionOnly=coarse,children=children)
 

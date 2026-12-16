@@ -3,6 +3,7 @@ if (args is not [var operation, var hex, var counts]) return 2;
 var reading = new Reading(Convert.FromHexString(hex), Array.ConvertAll(counts.Split(','), int.Parse));
 var receipt = operation switch
 {
+    "Report" => Parents.Report(reading),
     "Download" => Parents.Download(reading),
     "History" => Parents.History(reading),
     "SingleCopy" => Parents.SingleCopy(reading),
@@ -28,6 +29,7 @@ sealed class Reading(byte[] data, int[]? counts)
 
 static class Parents
 {
+    public static Reading Report(Reading input) => Download(input);
     public static Reading Download(Reading input) => Payload(Forward(input));
     public static Reading History(Reading input) => Forward(input);
     public static Reading? SingleCopy(Reading input) => Decide(Forward(input));

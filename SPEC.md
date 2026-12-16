@@ -295,3 +295,9 @@ Next, can the child establish just the predicate the parent relies on? Check whe
 [First-completion replay](fetch/composition/README.md#how-much-progress-information-is-enough) separated the truth of the first completion decision from exact counts. The completionOnly reader qualified for SingleCopy while failing History. The bounded check still requires final delivery and rules out both premature and missed completion.
 
 Next, can two parents sharing one child combine their requirements and invalidate the selection when one begins exposing a history?
+
+## Can two parents share a reader?
+
+[Shared selection replay](fetch/composition/README.md#can-two-parents-share-a-reader) rebuilt Report four ways alongside an unchanged SingleCopy. A redundant branch kept completionOnly eligible. Exposing the history required direct. Replaying the old selection gave the right bytes and the wrong progress. An unknown projection stopped selection. Evidence split across two readers could satisfy each parent separately while leaving no shared choice.
+
+Next, can Plane establish a missing obligation by proving an implication between contracts for the same reader and assumptions? Try deriving firstComplete from perCopy and finding a counterexample in the reverse direction.

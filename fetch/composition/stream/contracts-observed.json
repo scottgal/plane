@@ -19,7 +19,7 @@
   },
   "candidates": {
     "catchUp": {
-      "binary": "25f286f25c6a43a9a2ff27abf430719a55aae70a2ee063ba4de470ecffa4a02b",
+      "binary": "934b1ef706a7b9f354b9dbba4a414b33f7240c0a0cc4dce9cf1a50ecfcf23131",
       "copySite": {
         "matches": false,
         "flowMatches": false,
@@ -97,7 +97,7 @@
           ]
         }
       },
-      "probeBinary": "a78eee19824247e46b3a0ff6b4600a30bcdd80ebba979bd09d205e9cd3ed8ddf",
+      "probeBinary": "317a6e29ab4a45b12a0ae6ddc1efc355ebd7b6fb2dff76a58c788b501567f1f8",
       "replays": [
         {
           "plan": [
@@ -211,7 +211,7 @@
       ]
     },
     "finalise": {
-      "binary": "70a8d3d07f8a1e928ebc564f52ee81c17daf0252e494d558787c1cc154034a3f",
+      "binary": "5b5119914d7dd5efaa48994a3ef0106162c4cf5e68351c1992cc7809eb2188ed",
       "copySite": {
         "matches": false,
         "flowMatches": false,
@@ -286,7 +286,7 @@
           ]
         }
       },
-      "probeBinary": "9ca67a2ca346d3e03cf2679cf382b00e53b8d8c62bfe1ffe5def4c8c805043a7",
+      "probeBinary": "e5e5c8a44ab13f58d863de3e3c928cc9643564c860451bf69a365e55a0471bc2",
       "replays": [
         {
           "plan": [
@@ -400,7 +400,7 @@
       ]
     },
     "completionOnly": {
-      "binary": "68d3eed2a5032add92b0b57da50a5f50475da071b376114351d4db0aeb68921b",
+      "binary": "968156c68d485a200c449d43512786fab96501a59f00bfc6c71634c67b8d5bba",
       "copySite": {
         "matches": false,
         "flowMatches": false,
@@ -472,7 +472,7 @@
           ]
         }
       },
-      "probeBinary": "6a8daf0d3e0564270eaa841dd667e49ab44cc34806d873612fcb06f013110c2f",
+      "probeBinary": "72ef7d3c1638e5281ff232fde82957fd0074a370aacfa32a004ef87c9757a1c5",
       "replays": [
         {
           "plan": [
@@ -586,7 +586,7 @@
       ]
     },
     "direct": {
-      "binary": "f839678b5e57435b667dfc24277f15ece6e5952d81dd99cf85003364175c02fb",
+      "binary": "564b3e388620e63bebbfc403aa03f798ef9643de8d485abbfa671423add86f21",
       "copySite": {
         "matches": true,
         "flowMatches": true,
@@ -650,7 +650,7 @@
           "maxCopies": 8
         }
       },
-      "probeBinary": "50f33251b0b729a674c64f5779581e9ef25bffaea5145bbc3ac2be2d289dbfcf",
+      "probeBinary": "26d746309f831d8f9fd797466082d64d4b39de564d09d095418e02709f48f0ff",
       "replays": [
         {
           "plan": [

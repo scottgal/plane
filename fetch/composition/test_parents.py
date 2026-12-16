@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from parents import SOURCE, choose, infer
+from parents import SOURCE, choose, choose_shared, infer
 
 
 class ParentTests(unittest.TestCase):
@@ -121,3 +121,43 @@ class ParentTests(unittest.TestCase):
         self.methods['Decide'] = [op.replace('Parents::Payload','Parents::Forward')
                                   for op in self.methods['Decide']]
         self.assertEqual(infer(self.methods,'SingleCopy')['required'],'perCopy')
+
+    def test_shared_reselection_from_compiled_revisions(self):
+        states = self.report['shared']
+        self.assertEqual([s['role'] for s in states],['Download','EitherWay','History','Unsupported'])
+        self.assertEqual(len({s['parentBinary'] for s in states}),4)
+        self.assertEqual([s['selected'] for s in states],['completionOnly','completionOnly','direct',None])
+        self.assertEqual([s['previousEligible'] for s in states],[None,True,False,False])
+        for state in states:
+            methods = dict(self.methods,Report=state['reportIL'])
+            result = choose_shared(methods,['Report','SingleCopy'],self.recipe,self.rows)
+            self.assertEqual(result,{key:state[key] for key in result})
+            if result['selected'] is None:
+                self.assertNotIn('outputs',state)
+                continue
+            self.assertEqual(set(state['outputs']),{'Report','SingleCopy'})
+            for outputs in state['outputs'].values():
+                self.assertEqual(len(outputs),3)
+                self.assertTrue(all(r['correct'] for r in outputs))
+        def split(outputs):
+            return next(r for r in outputs if r['plan'] == [4094,6])
+        stale = split(states[2]['staleReport'])
+        fresh = split(states[2]['outputs']['Report'])
+        self.assertEqual(stale['data'],fresh['data'])
+        self.assertEqual((stale['counts'],fresh['counts']),('0,8','2,8'))
+        self.assertFalse(stale['correct'])
+
+    def test_each_requirement_needs_evidence_on_the_same_child(self):
+        entries = ['History','SingleCopy']
+        del self.rows['direct']['contracts']['firstComplete']
+        for entry in entries:
+            self.assertIsNotNone(choose(self.methods,entry,self.recipe,self.rows)['selected'])
+        self.assertEqual(choose_shared(self.methods,entries,self.recipe,self.rows)['eligible'],[])
+
+    def test_shared_rechecks_evidence_and_refuses_missing_parents(self):
+        entries = ['SingleCopy','Report']
+        self.rows['completionOnly']['allocatedBytes'][0] = self.recipe['maxAllocatedBytes']+1
+        self.assertEqual(choose_shared(self.methods,entries,self.recipe,self.rows)['selected'],'direct')
+        del self.rows['direct']['binary']
+        for group in [entries,[],['Report','Missing']]:
+            self.assertIsNone(choose_shared(self.methods,group,self.recipe,self.rows)['selected'])

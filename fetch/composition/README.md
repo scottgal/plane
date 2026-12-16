@@ -486,3 +486,18 @@ The [solver](contracts.py) searches for either kind of disagreement. With reads 
 The completionOnly fixture leaves its count at zero until the last requested byte has been copied. When the two copies cover one and seven bytes, it reports zero then eight. SingleCopy correctly withholds the result. History would show zero where its user expects one. The same child can therefore satisfy the decision and fail the history requirement.
 
 The [parent replay](stream/parents-observed.json) checks both consumers against the same observations. Returning a history on either branch still requires perCopy. If completionOnly is unavailable, direct also proves firstComplete. This experiment derives the requirement for one recognised comparison in the fixed eight-byte fixture.
+
+## Can two parents share a reader?
+
+Run `sh fetch/composition/run.sh --parents` and inspect `shared` in the [replay](stream/parents-observed.json). SingleCopy only publishes a slice if the first copy completed it. Report changes between builds. The selector reads the compiled bodies of both parents each time. It checks every distinct requirement against the same reader record, then takes the first qualifying reader in recipe order.
+
+| Report implementation | What Report exposes | Eligible readers in order |
+| --- | --- | --- |
+| Download | Final bytes | completionOnly, direct |
+| EitherWay | Same bytes on either branch | completionOnly, direct |
+| History | Bytes and every count | direct |
+| Unsupported | Unrecognised transformation | None established |
+
+Changing Report to EitherWay adds a conditional without changing the selection. Changing it to History makes the old choice observably wrong. For reads of 4,094 and 6 bytes, the requested slice starts at offset 4,092. Two bytes are copied before the second read. The stale Report replay shows `0,8` while the replacement shows `2,8`. SingleCopy withholds the bytes in both cases.
+
+The parents run separately against the same recorded payload and diagnostic samples on three schedules. This tests a shared implementation choice for a fixed eight-byte slice. Concurrent access to a live reader and interference between callers remain open. The selector requires explicit evidence for each requested contract, even when a stronger property might imply another.
