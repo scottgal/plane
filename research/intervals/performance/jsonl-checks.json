@@ -1,0 +1,42 @@
+{
+  "format": "jsonl",
+  "checks": {
+    "parse": {
+      "sourceHash": "1f1f669837ea30af4a27b2a22dd6943a0b25d2378008a939a39adfd7d5ff2d14",
+      "casesHash": "90a59ab8aa5cbc59db18d00172d11c945277a25d77b9cc1c7d4970ce384b484e",
+      "comparisons": 4144,
+      "dependencies": {}
+    },
+    "format": {
+      "sourceHash": "0fe956c01b463b17930dbae32a3edabeec1fc877793f6d124028f80b72560d2c",
+      "casesHash": "1911974002424432b7debe2118e3bffec972c8070b8e712cc0d36aac2edd77de",
+      "comparisons": 194,
+      "dependencies": {
+        "format": "jsonl"
+      }
+    },
+    "prefix9": {
+      "sourceHash": "98733001692caaa0b7fe8be04423de809147389fbc0c627169330f7f64f31943",
+      "casesHash": "0c2dea9f2eaa618f8d5e698bf974860b7bd091ea35a3d45b06ead79372d9a9e1",
+      "comparisons": 4144,
+      "dependencies": {
+        "searchQualification": "2b6535875009b1de1654c0dc39db900116a4cb97d4a29e2bd67f46b29c637274",
+        "searchClient": "9db436a02842d517b26cf0209b2d41e1e18c064b8bd8829d7f54cc6915900d1e",
+        "parse": "93ecc5faebdf94e56e08accae26d2350d78279cc4aed35527bb5ffcf3d6a9f44",
+        "format": "04d9cbceae8d0f7dc87fb753a089e17eb6813032795da97af87e1df118b0564f"
+      }
+    },
+    "dictionary": {
+      "sourceHash": "e6e9585b83b365f1e142c8d8ffbb5756f7fae9d8565db81b0c7ed3d443ac4108",
+      "casesHash": "0c2dea9f2eaa618f8d5e698bf974860b7bd091ea35a3d45b06ead79372d9a9e1",
+      "comparisons": 4144,
+      "dependencies": {
+        "searchQualification": "2b6535875009b1de1654c0dc39db900116a4cb97d4a29e2bd67f46b29c637274",
+        "searchClient": "4af06bf7151b5b28123ead1f1df2473fc8a380517cd5968a6988f62ccf270f2f",
+        "parse": "93ecc5faebdf94e56e08accae26d2350d78279cc4aed35527bb5ffcf3d6a9f44",
+        "format": "04d9cbceae8d0f7dc87fb753a089e17eb6813032795da97af87e1df118b0564f"
+      }
+    }
+  },
+  "digest": "a7f6d8a61983cda909a82c124b5db64076da49bcaf81981eb664662c38b8e034"
+}

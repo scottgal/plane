@@ -24,6 +24,9 @@ def children(goal):
 
 def visit(goal,path,build):
     if goal['capability'] == 'firstDuplicate':
+        if 'outputFormat' in goal:
+            import recheck
+            return recheck.select(goal)
         if 'performanceScope' in goal:
             scope = goal['performanceScope']
             if isinstance(scope,dict) and scope.get('surface')=='importLine':
@@ -75,8 +78,12 @@ def visit(goal,path,build):
     return dict(node,route='composed',**client,**evidence),files
 
 
-def resolve(text,path=catalogue.DEFAULT,*,build=False,performance_scope=None):
+def resolve(text,path=catalogue.DEFAULT,*,build=False,performance_scope=None,output_format=None):
     goal = prompt.parse(text)
+    if output_format is not None:
+        if goal['capability']!='firstDuplicate':
+            raise ValueError('Output format requires duplicate search')
+        goal['outputFormat'] = output_format
     if performance_scope is not None:
         if goal['capability']!='firstDuplicate':
             raise ValueError('Performance scope requires duplicate search')
@@ -91,6 +98,7 @@ if __name__ == '__main__':
     parser.add_argument('--catalogue',type=Path,default=catalogue.DEFAULT)
     parser.add_argument('--build',action='store_true',help='allow proof checks, generation and catalogue updates')
     parser.add_argument('--performance-scope',type=Path,help='JSON workload and target environment for paired ranking')
+    parser.add_argument('--output-format',choices=['compact','jsonl'],help='Use separately checked import components')
     parser.add_argument('--emit',type=Path)
     args = parser.parse_args()
     try:
@@ -99,7 +107,8 @@ if __name__ == '__main__':
             scope = json.loads(args.performance_scope.read_text())
             if not isinstance(scope,dict):
                 raise ValueError('Expected a performance scope object')
-        result,files = resolve(args.request,args.catalogue,build=args.build,performance_scope=scope)
+        result,files = resolve(args.request,args.catalogue,build=args.build,performance_scope=scope,
+                               output_format=args.output_format)
     except (OSError,ValueError) as error:
         parser.error(str(error))
     print(json.dumps(result,indent=2))

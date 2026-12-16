@@ -605,3 +605,9 @@ Next, can a parent recipe reuse a child's behavioural evidence while requiring f
 [Import composition](intervals/README.md#does-the-fastest-search-make-the-fastest-import) binds a tested search to parsing and formatting, then independently checks both assembled clients. The search-only result preferred the prefix on early duplicates. The parent saw 45 qualifying rounds but also a 3.30% median difference between identical calls in one run, triggering the existing noise veto. Neither workload justified changing the default. Missing parent timing evidence leaves both qualified choices available.
 
 Next, can we localise rechecking after an edit? Change the required output format, keep search and parsing fixed, and test which checks can be reused and which composition evidence must be rebuilt.
+
+## Can we recheck only what changed?
+
+[Selective reverification](intervals/README.md#what-needs-checking-when-only-the-output-changes) establishes a separate parser check, then changes compact text to JSON Lines. The existing parser and search evidence carried over. The formatter required 194 checks and each of its two callers required 4,144. An unchanged second request reused every check. Neither split client inherited the previous import timings.
+
+Next, can a change to just one search implementation leave its sibling's evidence intact? The two searches still share a qualification digest, so a single change can currently invalidate both.

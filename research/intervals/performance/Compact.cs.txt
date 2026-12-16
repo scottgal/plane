@@ -1,0 +1,8 @@
+internal static class FormatLine
+{
+    internal static string Render(bool valid, (int,int)? found)
+    {
+        if (!valid) return "invalid";
+        return found is { } pair ? $"{pair.Item1},{pair.Item2}" : "unique";
+    }
+}

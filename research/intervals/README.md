@@ -950,3 +950,32 @@ python3 -m unittest verify_import_line
 ```
 
 The last two experiments use the checked-in child evidence. Measurement also checks the saved composition qualification before running. This spike covers one level of composition and two synthetic workloads.
+
+## What needs checking when only the output changes?
+
+A caller now wants JSON Lines. For the input `A<TAB>B<TAB>B<TAB>A`, the old answer was `0,3`. The new answer is `{"status":"duplicate","first":0,"second":3}`. Both use the same zero-based pair. A unique list returns `{"status":"unique"}` and a line with an empty field returns `{"status":"invalid"}`.
+
+The previous import method had no separate parser evidence. We first split parsing and formatting into their own C# files and established a [compact baseline](performance/compact-checks.json). Then we gave [the checker](recheck.py) only that baseline and the new requirement.
+
+| Check | Compact to JSON Lines | Why |
+| --- | --- | --- |
+| Parser | Reuse 4,144 cases | Source, test harness and expected fields match |
+| Both searches | Reuse existing qualification | The same search sources and contract are still required |
+| Formatter | Run 194 cases | A different output contract changes the expected strings |
+| Both assembled CLIs | Run 4,144 cases each | Both depend on the revised formatter |
+
+The [JSON Lines record](performance/jsonl-checks.json) binds each parent to its source, test cases and child evidence. Changing only the parser test harness makes both parents due for review even if their emitted source is identical. Changing only the code connecting the components leaves the parser and formatter checks reusable. A deliberately substituted compact formatter failed its standalone JSON check before either parent ran.
+
+Try a dry run, perform the outstanding checks and replay the new record offline.
+
+```sh
+folder=$(mktemp -d)
+python3 recheck.py compact --check > "$folder/base.json"
+python3 recheck.py jsonl --prior "$folder/base.json"
+python3 recheck.py jsonl --prior "$folder/base.json" --check > "$folder/new.json"
+python3 recheck.py jsonl --prior "$folder/new.json" --emit "$folder/app"
+printf 'A\tB\tB\tA\nA\tB\nA\tA\t\n' | dotnet run -c Release --project "$folder/app"
+python3 -m unittest verify_recheck
+```
+
+The recipe resolver also accepts `--output-format compact` or `--output-format jsonl` for the unbudgeted exact-text request. It checks the saved records before emission and defaults to the dictionary. The split clients have no timings of their own. The spike trusts locally produced test records and requires an existing search qualification. It cannot regenerate changed search evidence itself.

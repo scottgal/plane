@@ -1,0 +1,9 @@
+#nullable enable
+internal static class ParseLine
+{
+    internal static string[]? Read(string line)
+    {
+        var values = line.Length == 0 ? Array.Empty<string>() : line.Split('\t');
+        return values.Any(value => value.Length == 0) ? null : values;
+    }
+}

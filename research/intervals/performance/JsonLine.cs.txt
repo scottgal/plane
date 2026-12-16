@@ -1,0 +1,10 @@
+internal static class FormatLine
+{
+    internal static string Render(bool valid, (int,int)? found)
+    {
+        if (!valid) return """{"status":"invalid"}""";
+        return found is { } pair
+            ? $$"""{"status":"duplicate","first":{{pair.Item1}},"second":{{pair.Item2}}}"""
+            : """{"status":"unique"}""";
+    }
+}
