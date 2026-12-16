@@ -121,3 +121,7 @@ This establishes one working use of a recognised capability with a hand-written 
 ## Native client review
 
 [Plane Fetch on .NET 11 NativeAOT](fetch/README.md#net-11-nativeaot) ran the same publication cases as both managed builds. The compiled artefact matters. Record its hash, target, runtime and observed behaviour separately from the IL proof. A small one-request client showed a lower process-to-result time on osx-arm64. The same generated source and fixture passed on [Windows x64](fetch/README.md#windows-x64), including a second live refresh with unchanged content. The Windows proof build passed all four IL checks. Neither run establishes native equivalence for arbitrary inputs.
+
+## Can the budget change the solution?
+
+[The native staging trial](fetch/trial/README.md) selects a measured executable from two generated widths. The allocation delta repeated. The speed ranking reversed. Next, interleave candidates on the same workloads and try short, asynchronous reads before using timing to rank them. Keep a failed contract disqualifying regardless of cost.

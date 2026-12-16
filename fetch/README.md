@@ -56,3 +56,7 @@ pwsh -NoProfile -File fetch/prove.ps1
 ```
 
 [Ten launches per build](win-x64.json) on a Ryzen 9 9950X gave a median 25.6 ms native and 87.1 ms managed for the same one-document loopback task. Both passed the publication suite. The unsigned 4,885,504-byte executable published both live HTTPS documents and reported both unchanged on a second run. All four IL checks passed against .NET 11.0.1 CoreLib. Compare builds within each host because the hardware and runtime patches differ.
+
+### Can a recipe select a native build?
+
+[Replay the buffer experiment](trial/README.md) to see which generated fetch client fits a staging allocation budget and how to export the measured binary.

@@ -1,0 +1,24 @@
+using System.Diagnostics;
+using System.Security.Cryptography;
+
+var payload = new byte[1024 * 1024];
+new Random(42).NextBytes(payload);
+var expected = Convert.ToHexStringLower(SHA256.HashData(payload));
+using var source = new MemoryStream(payload);
+using var sink = new MemoryStream(payload.Length);
+for (var i = 0; i < 35; i++)
+{
+    source.Position = 0;
+    sink.SetLength(0);
+    var before = GC.GetAllocatedBytesForCurrentThread();
+    var start = Stopwatch.GetTimestamp();
+    var task = Download.StageAsync(source, sink, CancellationToken.None);
+    if (!task.IsCompletedSuccessfully) throw new InvalidOperationException("Expected synchronous fixture");
+    var result = task.Result;
+    var elapsed = Stopwatch.GetElapsedTime(start);
+    var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+    if (!result.Complete || result.Bytes != payload.Length || result.Digest != expected ||
+        !sink.GetBuffer().AsSpan(0, (int)sink.Length).SequenceEqual(payload))
+        throw new InvalidDataException("Staging mismatch");
+    if (i >= 5) Console.WriteLine($"{allocated} {elapsed.Ticks * 100}");
+}

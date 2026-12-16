@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-if (args is not ["specialise", _, _] && (args.Length != 1 || args[0] is not ("contract" or "generate" or "repair" or "guided" or "transfer" or "steps" or "render" or "roundtrip" or "emit" or "emit-il" or "emit-fetch" or "test")))
+if (args is not ["emit-fetch", _] && args is not ["specialise", _, _] && (args.Length != 1 || args[0] is not ("contract" or "generate" or "repair" or "guided" or "transfer" or "steps" or "render" or "roundtrip" or "emit" or "emit-il" or "emit-fetch" or "test")))
     throw new ArgumentException("Run from Plane root with contract, generate, repair, guided, transfer, steps, render, roundtrip, emit, emit-il, emit-fetch, test or specialise FILE METHOD");
 
 var recipe = JsonNode.Parse(File.ReadAllText("web/publication.recipe.json"))!;
@@ -48,6 +48,9 @@ if (args is ["specialise", var file, var method])
 }
 if (args[0] == "emit-fetch")
 {
+    var width = args.Length == 1 ? cap : int.Parse(args[1]);
+    if (width <= 0 || width > cap)
+        throw new ArgumentOutOfRangeException(nameof(width));
     var reader = StagedReader.Read(StagedReader.Snapshot("steps-response"));
     if (reader?.Limit != limit || !JsonNode.DeepEquals(StagedReader.Transfers(), ExtractStrategy()))
         throw new InvalidDataException("Staging policy drift");
@@ -58,7 +61,7 @@ if (args[0] == "emit-fetch")
         static class Download
         {
             public const int Limit = {{reader.Limit}};
-            public const int Width = {{cap}};
+            public const int Width = {{width}};
             public static bool Reject(int count, int length) => count + length > Limit;
 
             public static bool CanPublish(bool eof, int count, long declared, bool digestMatches) =>
