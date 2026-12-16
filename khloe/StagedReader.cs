@@ -5,16 +5,25 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 // One recognised family. A match identifies the strategy, leaving one free parameter.
 sealed record StagedReader(int Limit)
 {
+    // These effects are common to the two exact shapes recognised below.
+    public static System.Text.Json.Nodes.JsonObject Transfers() => new()
+    {
+        ["chunkDestination"] = "private byte buffer",
+        ["onSuccess"] = "append",
+        ["onRejection"] = "discard",
+        ["onInterruption"] = "discard"
+    };
+
     public static string Snapshot(string name) => string.Join("\n",
         File.ReadLines($"khloe/{name}.txt").Where(line => !line.StartsWith("```")));
 
-    public string Emit() => $$"""
+    public string Emit(bool clearOnReject = false) => $$"""
         public static bool ReadChecked(IEnumerable<byte[]> input, List<byte> sink)
         {
             List<byte> buffer = new List<byte>();
             foreach (var part in input)
             {
-                if (buffer.Count + part.Length > {{Limit}}) { return false; }
+                if (buffer.Count + part.Length > {{Limit}}) { {{(clearOnReject ? "buffer.Clear(); " : "")}}return false; }
                 buffer.AddRange(part);
             }
             sink.AddRange(buffer);
@@ -58,6 +67,8 @@ sealed record StagedReader(int Limit)
         var candidate = Inspect(source);
         if (candidate is null) return null;
         var reader = new StagedReader(candidate.Value.Limit);
-        return candidate.Value.Slots == Inspect(reader.Emit())?.Slots ? reader : null;
+        // Only the fresh, unaliased buffer may be cleared immediately before rejection.
+        if (candidate.Value.Slots == Inspect(reader.Emit())?.Slots) return reader;
+        return candidate.Value.Slots == Inspect(reader.Emit(clearOnReject: true))?.Slots ? reader : null;
     }
 }

@@ -1,0 +1,7 @@
+pending = new empty list of bytes
+for each chunk in chunks:
+    if pending.Count + chunk.Length > 10485760:
+        discard pending, then return false
+    append chunk to pending
+on interruption: discard pending, then propagate the same exception
+on normal completion: append pending to output, then return true

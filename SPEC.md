@@ -79,3 +79,7 @@ We chose that prefix because we knew the fault. Can Plane derive useful probes f
 [Khloe](khloe/README.md) tested a missing C# implementation. Supplying a staging strategy moved one local model from 8/72 to 72/72. A deterministic emitter achieved the same result. Normalisation recovered the inclusive boundary under renaming and equivalent guard syntax. The maximum incoming chunk size stayed external.
 
 Can we extract the staging strategy from a different existing implementation and supply it as a reusable decision about state? Keep the same independent probes. Require a changed publication policy to change the recovered contract or stop recognition.
+
+## Transfer review
+
+[Two adapters agreed on a strategy](khloe/README.md#can-plane-recover-the-staging-decision). The local model ignored the compact strategy but passed 72/72 with ordered steps. The loop template contributed algorithmic knowledge. Can we find other cases across the owner's repositories where tests and implementation suggest the same strategy? Index without executing projects and keep discovery separate from verification.

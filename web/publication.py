@@ -33,6 +33,7 @@ class Effects:
         self.env=dict(zip((a.arg for a in fn.args.args),(READER, CHUNKS, self.public)))
         self.outcome=outcome
         self.used=False
+        self.transfers=[]
         self.active_error=None
 
     def expr(self,node):
@@ -58,6 +59,7 @@ class Effects:
                 if self.used:
                     raise Unknown
                 self.used=True
+                self.transfers.append(("reader", args[1].target.slot))
                 self.buffers[args[1].target.slot] |= self.outcome.wrote
                 if self.outcome.signal.startswith('raise '):
                     raise Raised(self.outcome.signal)
@@ -65,6 +67,7 @@ class Effects:
                     raise Unknown
                 return self.outcome.signal=='return True'
             if isinstance(target,Extend) and len(args)==1 and isinstance(args[0],Buffer):
+                self.transfers.append((args[0].slot, target.target.slot))
                 self.buffers[target.target.slot] |= self.buffers[args[0].slot]
                 return None
         raise Unknown

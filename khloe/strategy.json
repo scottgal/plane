@@ -1,0 +1,59 @@
+{
+  "readerHash": "048ac5171ac0e9ba213db65fc57955d933417542df83d068e5be876a22cbc020",
+  "callersHash": "5eb9a8d00f00be92cb264df1cc8d188c510ccf6c4698efd9aedba2a868a7b607",
+  "strategies": {
+    "first": {
+      "chunkDestination": "output",
+      "onSuccess": "direct",
+      "onRejection": "direct",
+      "onInterruption": "direct"
+    },
+    "second": {
+      "chunkDestination": "private byte buffer",
+      "onSuccess": "append",
+      "onRejection": "discard",
+      "onInterruption": "discard"
+    },
+    "third": {
+      "chunkDestination": "private byte buffer",
+      "onSuccess": "append",
+      "onRejection": "append",
+      "onInterruption": "discard"
+    },
+    "fourth": {
+      "chunkDestination": "private byte buffer",
+      "onSuccess": "append",
+      "onRejection": "append",
+      "onInterruption": "append"
+    },
+    "fifth": {
+      "chunkDestination": "output",
+      "onSuccess": "direct",
+      "onRejection": "direct",
+      "onInterruption": "direct"
+    },
+    "sixth": {
+      "chunkDestination": "private byte buffer",
+      "onSuccess": "append",
+      "onRejection": "discard",
+      "onInterruption": "discard"
+    },
+    "seventh": {
+      "chunkDestination": "private byte buffer",
+      "onSuccess": "append",
+      "onRejection": "discard",
+      "onInterruption": "append"
+    },
+    "eighth": null
+  },
+  "eligible": [
+    "second",
+    "sixth"
+  ],
+  "selected": {
+    "chunkDestination": "private byte buffer",
+    "onSuccess": "append",
+    "onRejection": "discard",
+    "onInterruption": "discard"
+  }
+}

@@ -3,8 +3,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-if (args.Length != 1 || args[0] is not ("contract" or "generate" or "repair" or "guided" or "roundtrip" or "emit" or "test"))
-    throw new ArgumentException("Run from Plane root with contract, generate, repair, guided, roundtrip, emit or test");
+if (args.Length != 1 || args[0] is not ("contract" or "generate" or "repair" or "guided" or "transfer" or "steps" or "render" or "roundtrip" or "emit" or "test"))
+    throw new ArgumentException("Run from Plane root with contract, generate, repair, guided, transfer, steps, render, roundtrip, emit or test");
 
 var recipe = JsonNode.Parse(File.ReadAllText("web/publication.recipe.json"))!;
 var expected = JsonNode.Parse("""
@@ -51,6 +51,13 @@ if (args[0] == "roundtrip")
     var requested = new StagedReader(limit);
     var generated = StagedReader.Snapshot("guided");
     var recovered = StagedReader.Read(generated);
+    var transferred = StagedReader.Snapshot("steps-response");
+    var actual = StagedReader.Read(transferred);
+    if (actual != requested || !JsonNode.DeepEquals(StagedReader.Transfers(), ExtractStrategy()) ||
+        StagedReader.Read(transferred.Replace("pending.Clear()", "output.Clear()")) != null ||
+        StagedReader.Read(transferred.Replace("pending.Clear()", "output.AddRange(pending)")) != null ||
+        StagedReader.Read(StagedReader.Snapshot("transferred")) != null)
+        throw new InvalidDataException("Unexpected transfer recognition");
     if (recovered != requested || !Decisions(recovered.Limit).SequenceEqual(rows) ||
         StagedReader.Read(recovered.Emit()) != recovered ||
         StagedReader.Read(generated.Replace("privateList", "temp").Replace("chunk", "segment")) != recovered ||
@@ -61,7 +68,7 @@ if (args[0] == "roundtrip")
         StagedReader.Read(StagedReader.Snapshot("second")) != null)
         throw new InvalidDataException("Unexpected normalisation");
     Console.WriteLine(JsonSerializer.Serialize(new {
-        recovered, assumedMaxChunk = cap, decisions = Decisions(recovered.Limit)
+        recovered, transfers = StagedReader.Transfers(), assumedMaxChunk = cap, decisions = Decisions(recovered.Limit)
     }, new JsonSerializerOptions { WriteIndented = true }));
     return;
 }
@@ -95,6 +102,22 @@ if (args[0] == "repair")
         "\nCorrect the method. Return only the method.";
 }
 if (args[0] == "guided") prompt += "\n" + File.ReadAllText("khloe/state.txt");
+if (args[0] is "transfer" or "steps" or "render")
+{
+    var strategy = ExtractStrategy();
+    if (args[0] == "transfer")
+        prompt += "\nRecovered state transitions:\n" + strategy.ToJsonString();
+    else
+    {
+        var steps = Render(strategy, limit);
+        if (args[0] == "render")
+        {
+            Console.WriteLine(steps);
+            return;
+        }
+        prompt += "\nTranslate these steps into the method:\n" + steps;
+    }
+}
 using var client = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
 using var response = await client.PostAsJsonAsync("http://127.0.0.1:11434/api/generate",
     new { model = "qwen2.5-coder:3b", prompt, stream = false, options = new { temperature = 0, seed = 42, num_predict = 600 } });
@@ -125,6 +148,41 @@ bool Partition(Rule[] rules)
     if (solver.ExitCode != 0 || answer is not ("sat" or "unsat"))
         throw new InvalidOperationException(answer);
     return answer == "unsat";
+}
+
+static JsonObject ExtractStrategy()
+{
+    using var extraction = Process.Start(new ProcessStartInfo("python3", "web/strategy.py") {
+        RedirectStandardOutput = true, UseShellExecute = false
+    })!;
+    var report = extraction.StandardOutput.ReadToEnd();
+    extraction.WaitForExit();
+    if (extraction.ExitCode != 0 || JsonNode.Parse(report)?["selected"] is not JsonObject strategy)
+        throw new InvalidDataException("No unique compatible strategy");
+    return strategy;
+}
+
+static string Render(JsonObject strategy, int limit)
+{
+    var staged = strategy["chunkDestination"]!.GetValue<string>() switch {
+        "private byte buffer" => true, "output" => false, _ => throw new InvalidDataException()
+    };
+    string ActionFor(string key) => strategy[key]!.GetValue<string>() switch {
+        "append" when staged => "append pending to output, then ",
+        "discard" when staged => "discard pending, then ",
+        "direct" when !staged => "",
+        _ => throw new InvalidDataException("Unknown transfer")
+    };
+    var target = staged ? "pending" : "output";
+    return $"""
+        { (staged ? "pending = new empty list of bytes" : "count = 0") }
+        for each chunk in chunks:
+            if {(staged ? "pending.Count" : "count")} + chunk.Length > {limit}:
+                {ActionFor("onRejection")}return false
+            append chunk to {target}{(staged ? "" : " and increment count by chunk.Length")}
+        on interruption: {ActionFor("onInterruption")}propagate the same exception
+        on normal completion: {ActionFor("onSuccess")}return true
+        """;
 }
 
 record Rule(int Event, int Min, int Max, string Action)

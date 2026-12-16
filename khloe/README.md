@@ -31,3 +31,11 @@ Run `dotnet run --project khloe -- generate`, `repair` or `guided` from the repo
 ## Related work
 
 [Microsoft Spec#](https://www.microsoft.com/en-us/research/project/spec/) explores contracts and verification around C#. [CS-FV](https://www.nuget.org/packages/CsFv.SmtGen/12.22.0) describes a Roslyn and SMT approach worth testing on these examples. We haven't evaluated its coverage of iterators or exceptional exits. [Stanford's Clover](https://sail.stanford.edu/blog/clover/) checks consistency between code, specifications and documentation in several directions. Our deliberately small experiment asks which facts survive a round trip through one normal form.
+
+## Can Plane recover the staging decision?
+
+Run `python3 web/strategy.py` to follow the destination of each write in eight existing Python adapters. Two distinct control flows (conditional commit and early return) have the same transfer policy. Both buffer privately, publish on success and discard on either failure. Dynamic dispatch remains unresolved. A recipe asking only for visible prefixes on both failures leaves direct writes and publication in a finally block ambiguous. In that case we abstain.
+
+Using the original contract and local model settings, `dotnet run --project khloe -- transfer` supplied just the extracted strategy as JSON. The [answer](transferred.txt) was byte-identical to the first failure, 8/72. The `steps` command renders the transfers into a hand-written loop template first. The [ordered steps](steps.txt) supplied the running count and comparison in addition to the transfer decisions. That [answer](steps-response.txt) passed 72/72. This comparison changes the level of detail as well as the format. One run cannot isolate the effect of JSON.
+
+The response cleared its private buffer on rejection. We extended the recogniser after seeing it to allow that exact operation on the fresh local buffer. Clearing the caller's output or publishing on rejection still fails recognition. The replay compares recovered C# transfers with fresh Python analysis. It checks the supported templates only. No source or earlier answer is included in the two transfer prompts.
