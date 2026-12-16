@@ -5,6 +5,7 @@ from pathlib import Path
 
 import catalogue
 import booking_list
+import references
 import prompt
 import rooms
 import shifts
@@ -19,6 +20,8 @@ def children(goal):
 
 
 def visit(goal,path,build):
+    if goal['capability'] == 'firstDuplicate':
+        return references.resolve(goal,path,build)
     if goal['capability'] == 'firstConflict':
         return booking_list.resolve(goal,path,build,visit)
     if goal['capability'] not in ('sameRoomConflict','extendEndpoints') or goal['gridMinutes'] != 5:

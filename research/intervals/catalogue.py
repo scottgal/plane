@@ -51,6 +51,17 @@ def save(path, entries, *, parents=None):
         validate(entry)
     if parents is None:
         parents = read_data(path).get('parents',{}) if path.exists() else {}
+    _write(path,entries,parents)
+
+
+def save_parent(path,key,record):
+    saved = read_data(path)
+    parents = saved.get('parents',{})
+    parents[key] = record
+    _write(path,saved['entries'],parents)
+
+
+def _write(path,entries,parents):
     data = dict(entries=entries)
     if parents:
         data['parents'] = parents

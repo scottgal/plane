@@ -1,0 +1,14 @@
+// One tab-separated list per line. Spaces are part of a reference.
+while (Console.ReadLine() is { } line)
+{
+    var values = line.Length == 0 ? Array.Empty<string>() : line.Split('\t');
+    if (values.Any(value => value.Length == 0))
+    {
+        Console.WriteLine("invalid");
+        continue;
+    }
+    var found = PairCursor.Find(values.Length, (i, j) => Equal(values[i], values[j]));
+    Console.WriteLine(found is { } pair ? $"{pair.Item1},{pair.Item2}" : "unique");
+}
+
+static bool Equal(string left, string right) => COMPARISON;

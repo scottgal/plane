@@ -471,10 +471,11 @@ The first call reports `reverified`. The compiled proof covers the existing sour
 
 > Check room booking conflicts over 7 days with 15 minutes between bookings in 5-minute slots.
 
-The [prompt grammar](prompt.py) recognises a pair decision and a list search. Supply a window, minimum gap and grid in any order, exactly once. A week means seven elapsed 24-hour days. Unrecognised clauses, duplicate requirements and values that would require rounding stop resolution. The grammar fixes half-open intervals and the five-minute grid.
+The [prompt grammar](prompt.py) recognises booking requests and an exact-text duplicate search. For bookings supply a window, minimum gap and grid in any order, exactly once. A week means seven elapsed 24-hour days. Unrecognised clauses, duplicate requirements and values that would require rounding stop resolution. The grammar fixes half-open intervals and the five-minute grid.
 
 ```text
-request  ::= intent clause+ ["."]
+request  ::= (intent clause+ | duplicates) ["."]
+duplicates ::= "find the first duplicate reference pair in input order using exact text"
 intent   ::= ("check" | "detect") ("room booking conflicts" | "room clashes")
            | "find the first conflicting room booking pair in input order"
 clause   ::= ("over" | "for") duration
@@ -575,3 +576,34 @@ python3 -m unittest verify_cursor verify_list
 ```
 
 Previously built parent records lack cursor evidence. Use a fresh copy of the original pair catalogue when repeating the list experiment.
+
+## Can another domain use the same cursor?
+
+> Find the first duplicate reference pair in input order using exact text.
+
+Suppose an invoice import contains `A, B, B, A`. The first duplicate encountered while reading left to right is B. Our contract instead asks for the lowest first index, breaking ties on the second. That makes the answer `0,3` for A. A change to the meaning of “first” would change which cursor we could reuse.
+
+Both the booking and [reference](references.py) recipes request zero-based lexicographic pair order. They emit byte-identical `PairCursor.cs` and link to the same [compiled transition evidence](rooms/cursor.json). The new application needs just three files, the cursor, a console entry point and its project file. It can build from an empty pair catalogue.
+
+The new question is when two references count as equal.
+
+| Candidate | Counterexample | Required result |
+| --- | --- | --- |
+| Ignore case | `A` and `a` | Unique |
+| Trim before comparing | `A` and `A` followed by a space | Unique |
+| Exact ordinal comparison | Passed 3,913 cases | Tested |
+
+The reference oracle groups equal text and selects the smallest pair of positions. It covers every list of length zero through five over five example strings, plus seven targeted cases. The evidence for equality and the console is experimental. Only the cursor's transition proof carries over.
+
+Run from this directory with Python and .NET 10. No solver is needed. Each input line is a tab-separated list. A blank line contains no references. An empty field in a nonempty list invalidates the line.
+
+```sh
+folder=$(mktemp -d)
+python3 -c 'from pathlib import Path; import catalogue,sys; catalogue.save(Path(sys.argv[1]),[])' "$folder/local.json"
+request='Find the first duplicate reference pair in input order using exact text'
+python3 compose.py "$request" --catalogue "$folder/local.json" --build
+python3 compose.py "$request" --catalogue "$folder/local.json" --emit "$folder/app"
+printf 'A\tB\tB\tA\n001\t1\nA\ta\nA\tA\t\n' | dotnet run -c Release --project "$folder/app"
+```
+
+Expect `0,3`, `unique`, `unique` and `invalid`. The cursor may compare every pair. Reusing a verified traversal leaves the question of whether it is efficient enough for a large import open.

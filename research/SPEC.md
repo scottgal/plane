@@ -533,3 +533,9 @@ Next, can we verify the traversal separately from the pair decision? Given an ar
 [Pair traversal](intervals/README.md#can-we-check-the-traversal-independently-of-the-booking-rule) now has five compiled transition checks independent of the callback. Progress alone accepted a change that skips pairs on lists of six or more. The no-skip obligation refuted it and the prover replayed the failure. The driver passed all 1,100 answer patterns for zero to five items. The list recipe retains separate references to the cursor evidence and the child decision proof.
 
 Next, can another list recipe retrieve this cursor unchanged for a different predicate and preserve the same proof identity? A duplicate-reference search would exercise the boundary without involving time or room IDs.
+
+## Can two unrelated applications share the same verified computation?
+
+[Duplicate reference search](intervals/README.md#can-another-domain-use-the-same-cursor) reused the booking cursor byte for byte with the same proof identity. Starting with an empty pair catalogue, the new parent rejected case folding and trimming and passed 3,913 comparisons with an independent grouping oracle. Its own evidence remains testing. No booking implementation appears in its emitted source tree.
+
+Next, can a performance requirement change which recipe wins? Compare the pair cursor with a dictionary that preserves the smallest first index. Use `A, B, B, A` to reject an early return on the first repeated value, then measure time and allocation across duplicate positions and list sizes.

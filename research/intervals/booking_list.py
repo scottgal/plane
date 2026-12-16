@@ -1,9 +1,6 @@
 """Select a traversal around a resolved pair recipe and test the emitted console."""
 from datetime import datetime, timedelta, timezone
 from itertools import combinations, product
-from pathlib import Path
-import subprocess
-import tempfile
 
 import catalogue
 import cursor
@@ -18,11 +15,11 @@ LOOPS = {
 }
 
 
-def assemble(files, traversal):
+def assemble(files, traversal, goal):
     evidence = None
     body = LOOPS[traversal]
     if traversal == 'firstIndexFirst':
-        source, evidence = cursor.load(files['Rooms.csproj'])
+        source, evidence = cursor.resolve(goal,files['Rooms.csproj'])
         files = {**files,'PairCursor.cs':source}
         body += '\n    return found is { } pair ? $"{pair.Item1},{pair.Item2}" : "free";'
     else:
@@ -67,24 +64,6 @@ def cases(pair):
             yield row(items),expected(items)
 
 
-def compare(files, examples):
-    with tempfile.TemporaryDirectory() as folder:
-        root = Path(folder).resolve()
-        rooms.write_client(files,root)
-        subprocess.run(['dotnet','build','-c','Release','-p:NuGetAudit=false'],cwd=root,
-                       stdout=subprocess.DEVNULL,check=True,timeout=90)
-        run = subprocess.run(['dotnet','bin/Release/net10.0/Rooms.dll',ORIGIN.isoformat()],
-                             input=''.join(line+'\n' for line,_ in examples),cwd=root,
-                             text=True,capture_output=True,check=True,timeout=30)
-    answers = run.stdout.splitlines()
-    if len(answers) != len(examples):
-        raise ValueError('Unexpected list response count')
-    for index, ((_,expected),actual) in enumerate(zip(examples,answers)):
-        if actual != expected:
-            return dict(case=index,expected=expected,actual=actual)
-    return None
-
-
 def resolve(goal,path,build,visit):
     key = rooms.stamp(goal)
     pair = goal['pair']
@@ -106,7 +85,7 @@ def resolve(goal,path,build,visit):
             child['proofHash'] = entry['proofHash']
         if child['clientHash'] != record['childHash']:
             raise ValueError('Changed pair dependency')
-        client, evidence = assemble(files,record['traversal'])
+        client, evidence = assemble(files,record['traversal'],goal)
         if (not evidence or record.get('cursorEvidence') != evidence
                 or record['childProof'] != child.get('proofHash',child['adapterProof'])
                 or rooms.stamp(client) != record['clientHash']
@@ -121,8 +100,8 @@ def resolve(goal,path,build,visit):
     examples = list(cases(pair))
     rejected = {}
     for name in LOOPS:
-        client, evidence = assemble(files,name)
-        failure = compare(client,examples)
+        client, evidence = assemble(files,name,goal)
+        failure = cursor.compare(client,examples,ORIGIN.isoformat())
         if failure:
             rejected[name] = failure
             continue
@@ -134,9 +113,6 @@ def resolve(goal,path,build,visit):
                       childProof=child.get('proofHash',child['adapterProof']),
                       clientHash=rooms.stamp(client),examplesHash=rooms.stamp(examples),
                       comparisons=len(examples),evidence='tested',rejected=rejected)
-        saved = catalogue.read_data(path)
-        parents = saved.get('parents',{})
-        parents[key] = record
-        catalogue.save(path,saved['entries'],parents=parents)
+        catalogue.save_parent(path,key,record)
         return dict(node,route='composed',**record),client
     raise ValueError(rejected)

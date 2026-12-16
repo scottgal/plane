@@ -44,5 +44,34 @@ def load(project):
     return files['PairCursor.cs'],rooms.stamp(record)
 
 
+def resolve(goal,project):
+    if goal['order'] != 'lexicographic' or goal['indexBase'] != 0:
+        raise ValueError('Cursor requires zero-based lexicographic pair order')
+    return load(project)
+
+
+def compare(files, examples, *args):
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder).resolve()
+        rooms.write_client(files,root)
+        subprocess.run(['dotnet','build','-c','Release','-p:NuGetAudit=false'],cwd=root,
+                       stdout=subprocess.DEVNULL,check=True,timeout=90)
+        project, = (Path(name) for name in files if name.endswith('.csproj'))
+        run = subprocess.run(['dotnet','bin/Release/net10.0/'+project.stem+'.dll',*args],
+                             input=''.join(line+'\n' for line,_ in examples),cwd=root,
+                             text=True,capture_output=True,check=True,timeout=30)
+    answers = run.stdout.splitlines()
+    if len(answers) != len(examples):
+        raise ValueError('Unexpected list response count')
+    for index, ((_,expected),actual) in enumerate(zip(examples,answers)):
+        if actual != expected:
+            return dict(case=index,expected=expected,actual=actual)
+    return None
+
+
+def project():
+    return (rooms.ROOMS/'Cursor.csproj.txt').read_text()
+
+
 if __name__ == '__main__':
-    print(json.dumps(prove(inputs(rooms.load()['entry']['project'])),indent=2))
+    print(json.dumps(prove(inputs(project())),indent=2))

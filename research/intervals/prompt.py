@@ -1,4 +1,4 @@
-"""Compile a controlled room-booking request into a canonical recipe."""
+"""Compile a controlled pair or list request into a canonical recipe."""
 import re
 
 import turnaround
@@ -6,6 +6,7 @@ import turnaround
 # Literal grammar terminals. A clause consumes one duration, including its unit.
 INTENT = r'(?:check|detect) (?:room booking conflicts|room clashes)'
 LIST_INTENT = 'find the first conflicting room booking pair in input order'
+REFERENCE_INTENT = 'find the first duplicate reference pair in input order using exact text'
 DURATION = r'([0-9]{1,7}) (minutes?|hours?|days?|weeks?)'
 CLAUSES = {
     'window': rf'(?:over|for) {DURATION}',
@@ -17,9 +18,12 @@ MINUTES = {'minute':1,'hour':60,'day':1440,'week':10080}
 
 def parse(text):
     remaining = ' '.join(text.lower().split()).removesuffix('.')
+    if remaining == REFERENCE_INTENT:
+        return dict(capability='firstDuplicate',order='lexicographic',indexBase=0,
+                    invalid='rejectEmptyField',pair=dict(capability='equalText',comparison='ordinal'))
     start = re.match(r'(?:'+INTENT+'|'+LIST_INTENT+r')(?= |$)',remaining)
     if not start:
-        raise ValueError('Expected a room booking conflict request')
+        raise ValueError('Expected room conflicts or duplicate references with explicit order and comparison')
     remaining = remaining[start.end():].strip()
     values = {}
     while remaining:
