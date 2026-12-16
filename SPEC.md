@@ -65,3 +65,9 @@ The next question is whether we can make this decision before generating the alt
 [Eight controlled lookups](web/REUSE.md) selected existing implementations or abstained. Widening the iterator error set removed the earlier bridge. The selected assembly stayed the same. The lookup needs the rejected alternatives as evidence that the requirement mattered.
 
 The catalogue still trusts its own measurements. Can we invalidate just the obligations affected by a changed assumption? Change the checker, reader or sink independently and record which checks have to run again. Compare against a full rerun. Keep an unknown dependency conservative.
+
+## Selective refresh review
+
+[All 12 incremental comparisons](web/REFRESH.md) matched clean measurements. Adding a second prefix exposed a false positive in a deliberately faulty reader. Only the ValueError group needed rechecking. The original OSError-only recipe remained answerable throughout.
+
+We chose that prefix because we knew the fault. Can Plane derive useful probes from the code or tests without seeing the faulty implementations? Freeze the probes first. Compare their ability to distinguish held-out readers against the current examples at the same execution budget. Retain a counterexample for each newly rejected candidate.

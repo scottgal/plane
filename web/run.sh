@@ -32,3 +32,4 @@ python3 web/check_publication.py "$work/state" "$work/src/Mostlylucid.DocSummari
 python3 web/check_effects.py "$work/state"
 python3 web/check_origin.py "$work/state"
 python3 web/check_retrieval.py "$work/state"
+python3 web/check_refresh.py "$work/state"

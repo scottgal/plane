@@ -1,0 +1,100 @@
+{
+  "unchanged": {
+    "rerun": [],
+    "matchesClean": true
+  },
+  "checkerRevision": {
+    "rerun": [
+      "success",
+      "rejected",
+      "OSError",
+      "ValueError"
+    ],
+    "matchesClean": true
+  },
+  "runtimeRevision": {
+    "rerun": [
+      "shape",
+      "success",
+      "rejected",
+      "OSError",
+      "ValueError"
+    ],
+    "matchesClean": true
+  },
+  "listSink": {
+    "rerun": [
+      "success",
+      "rejected",
+      "OSError",
+      "ValueError"
+    ],
+    "matchesClean": true
+  },
+  "lostMeasurement": {
+    "rerun": [
+      "rejected"
+    ],
+    "matchesClean": true
+  },
+  "unknownGroup": {
+    "rerun": [
+      "shape",
+      "success",
+      "rejected",
+      "OSError",
+      "ValueError"
+    ],
+    "matchesClean": true
+  },
+  "laterFault/assembled.py": {
+    "rerun": [
+      "ValueError"
+    ],
+    "matchesClean": true
+  },
+  "laterFault/origin_site.py": {
+    "rerun": [
+      "ValueError"
+    ],
+    "matchesClean": true
+  },
+  "laterFault/origin_boundary.py": {
+    "rerun": [
+      "ValueError"
+    ],
+    "matchesClean": true
+  },
+  "laterFault/bridged.py": {
+    "rerun": [
+      "ValueError"
+    ],
+    "matchesClean": true
+  },
+  "modifiedSource": {
+    "rerun": [
+      "shape",
+      "success",
+      "rejected",
+      "OSError",
+      "ValueError"
+    ],
+    "matchesClean": true
+  },
+  "mutantLaterFault": {
+    "rerun": [
+      "ValueError"
+    ],
+    "matchesClean": true
+  },
+  "mutantVerdicts": {
+    "shortPrefix": [],
+    "beforeRefresh": [
+      "ValueError.identity: stale",
+      "ValueError.bytes: stale"
+    ],
+    "afterRefresh": [
+      "ValueError.identity: mismatch"
+    ]
+  }
+}

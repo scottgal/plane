@@ -15,6 +15,13 @@
       "OSError.bytes": "withheld",
       "ValueError.identity": true,
       "ValueError.bytes": "withheld"
+    },
+    "stamps": {
+      "shape": "4ee0ffdd02fa02e0c63d5689ecf6b17fdedd68c3401c9f1e9716045ea46e1953",
+      "success": "96fb210f0ed7d70ea46639d786fc58becb4202429dbfc9d266dfead51d40cede",
+      "rejected": "322752e223698d1b3b289179734c246a54dc3d0c62aab4d2665260d6104ef923",
+      "OSError": "57961109449b697a912c23d88d3ee560cb30492ed329c72beb84783ffaa3651f",
+      "ValueError": "adfbb00cb8ba097464373e5bcd02d431ed71f9c407b5ace227976e4330854011"
     }
   },
   "origin_site.py": {
@@ -33,6 +40,13 @@
       "OSError.bytes": "withheld",
       "ValueError.identity": true,
       "ValueError.bytes": "withheld"
+    },
+    "stamps": {
+      "shape": "65e6b26bdb9d54c16d47052d3522300a8b53e76ca4787bc2f75c4bade4ff1331",
+      "success": "e8e565006134d9fb6ea54afc11f3ea6d7ef827ca64904710baca1c7eb488745d",
+      "rejected": "7fbaa49845aeefb55b575d5f58238368be2d361d284b8cccd55646b5ffc269c7",
+      "OSError": "a9fa60dc80aed8b23ae2a6ee28c1529674989a275b9b12a69e7460aa9fd9b04c",
+      "ValueError": "80f01ba81661b5c0ed7f7d5f2404092d9b0e047025d03ecf9986ef425edb2fe1"
     }
   },
   "origin_boundary.py": {
@@ -51,6 +65,13 @@
       "OSError.bytes": "withheld",
       "ValueError.identity": true,
       "ValueError.bytes": "withheld"
+    },
+    "stamps": {
+      "shape": "699b70dae50d341c9fb006c5005b23b45b7b34cd9467362741c3d659f654f338",
+      "success": "71bab3b5169d551e01e6fec147e5697c6445bc50da033dae12389a39a2960edf",
+      "rejected": "678ca9db62f6a19431fae100e5131521012b4550fead63c8a6bfd5df7bcbb3c9",
+      "OSError": "ef3febc3575625967a1e59f0c82cf4bee8e0ec59c3a2d7e8d9515e28b309124b",
+      "ValueError": "467a9b12f273911e4648844d88ec40e7bbd27ed9cdfdc463ee26640fb9722df8"
     }
   },
   "bridged.py": {
@@ -69,6 +90,13 @@
       "OSError.bytes": "withheld",
       "ValueError.identity": false,
       "ValueError.bytes": "withheld"
+    },
+    "stamps": {
+      "shape": "6bb1dbd836fb5326562917ff9446cc3a5a419739dcf61caae8b4fd78b10d43b6",
+      "success": "4e3d1042f4d945dcbfdba8dc9c603287fb86b9cf25a22168ef7caa9e48b2997d",
+      "rejected": "7d0e1dbda41ec6f375acc03ad623520a9d94f428c5dceb6e0b435ca3933ab9b2",
+      "OSError": "60af9d835b09e76e9225f40e666e1f1d7a8a3626fc2fb4063b02bed767c42ffc",
+      "ValueError": "b499f24bcaeca70b9802a458a5dfc883e01a9511834178b03a6466ad99c85feb"
     }
   }
 }

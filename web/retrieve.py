@@ -1,12 +1,8 @@
 """Offline selection from local evidence. Lookup reads files but executes no candidates."""
 import argparse
-import hashlib
+from evidence import GROUPS, digest, environment, pending, stamps
 import json
 from pathlib import Path
-
-
-def digest(data):
-    return hashlib.sha256(data).hexdigest()
 
 
 def requirements(recipe):
@@ -35,7 +31,8 @@ def requirements(recipe):
     return expected
 
 
-def lookup(folder,recipe,records):
+def lookup(folder,recipe,records,env=None):
+    env = environment() if env is None else env
     expected=requirements(recipe)
     reasons={}
     eligible=[]
@@ -51,9 +48,15 @@ def lookup(folder,recipe,records):
             if digest(source)!=record['hash']:
                 failures.append('source drift')
             else:
+                stale = pending(record, stamps(record['hash'], env), include_missing=False)
+                invalid = {k for group in stale for k in GROUPS[group]}
+                if env['sink'] != 'bytearray':
+                    failures.append('incompatible sink')
                 for key,value in expected.items():
                     if key not in record['facts']:
                         failures.append(key+': unknown')
+                    elif key in invalid:
+                        failures.append(key+': stale')
                     elif record['facts'][key]!=value:
                         failures.append(key+': mismatch')
         if not failures:

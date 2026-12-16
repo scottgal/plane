@@ -1,4 +1,5 @@
 """Index trusted local solutions once. Score recipe variations without executing them."""
+import argparse
 import ast
 from copy import deepcopy
 import json
@@ -6,53 +7,66 @@ import shutil
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from check_origin import load, body, LIMIT
+from evidence import GROUPS, environment, pending, stamps, digest
+from measure import load, measure
+
 from reader_effects import infer
-from retrieve import lookup, digest
+from retrieve import lookup
 
-HERE=Path(__file__).parent
+HERE = Path(__file__).parent
+LIMIT = 10 * 1024 * 1024
 
 
-def probe(reader,size,error=None):
-    output=bytearray()
-    try:
-        result=reader(body(size,error),output)
-        assert type(result) is bool
-        signal='return '+str(result)
-    except (OSError,ValueError) as exc:
-        signal='raise '+type(exc).__name__
-        identity=exc is error
-    else:
-        identity=False
-    if signal=='return True':
-        assert output==bytes(size)
-    return signal, 'visible' if output else 'withheld', identity
+def refresh(path, previous, env):
+    if not __debug__:
+        raise RuntimeError('run without -O')
+    source = path.read_bytes()
+    revision = digest(source)
+    current = stamps(revision, env)
+    todo = pending(previous, current)
+    facts = {}
+    entry = None
+    for group, keys in GROUPS.items():
+        if group not in todo:
+            facts.update({key: previous['facts'][key] for key in keys})
+            continue
+        if group == 'shape':
+            text = source.decode()
+            fn, = [n for n in ast.parse(text).body
+                   if isinstance(n, ast.FunctionDef) and n.name == 'copy_checked']
+            original = ast.get_source_segment(text, fn)
+            summary = infer(original)
+            assert summary and summary.max_chunk == 8192 and 0 < summary.limit <= LIMIT
+            values = digest(original.encode()), summary.limit, summary.max_chunk
+        else:
+            if entry is None:
+                entry = load(source)
+            values = measure(entry, group, facts['limit'], env)
+        assert len(keys) == len(values)
+        facts.update(zip(keys, values))
+    return dict(hash=revision, facts=facts, stamps=current), todo
 
 
 def index(path):
-    source=path.read_text()
-    fn,=[n for n in ast.parse(source).body if isinstance(n,ast.FunctionDef) and n.name=='copy_checked']
-    original=ast.get_source_segment(source,fn)
-    summary=infer(original)
-    assert summary and summary.max_chunk==8192 and 0<summary.limit<=LIMIT
-    entry=load(source)
-    facts={'readerSha256':digest(original.encode()),'limit':summary.limit,'maxChunk':summary.max_chunk}
-    for name,size,fault in [('success',summary.limit,None),('rejected',summary.limit+1,None),
-                            ('interrupted',3,OSError('limit'))]:
-        signal,visibility,_=probe(entry,size,fault)
-        facts[name+'.signal']=signal
-        facts[name+'.bytes']=visibility
-    for kind in (OSError,ValueError):
-        _,visibility,identity=probe(entry,3,kind('limit'))
-        facts[kind.__name__+'.identity']=identity
-        facts[kind.__name__+'.bytes']=visibility
-    return dict(hash=digest(path.read_bytes()),facts=facts)
+    return refresh(path, {}, environment())[0]
 
 
-def main(folder):
+def main(folder, incremental=False):
     recipe=json.loads((HERE/'publication.recipe.json').read_text())
     files=['assembled.py','origin_site.py','origin_boundary.py','bridged.py']
-    records={name:index(folder/name) for name in files}
+    catalogue = folder / 'catalogue.json'
+    previous = json.loads(catalogue.read_text()) if incremental and catalogue.exists() else {}
+    records = {}
+    env = environment()
+    for name in files:
+        path = folder / name
+        if path.is_symlink():
+            raise ValueError('unexpected fixture symlink')
+        records[name], rerun = refresh(path, previous.get(name, {}), env)
+        print(name, 'rerun', rerun)
+    if incremental:
+        catalogue.write_text(json.dumps(records, indent=2) + '\n')
+        return
     report={}
     with TemporaryDirectory() as tmp:
         root=Path(tmp)
@@ -94,4 +108,8 @@ def main(folder):
 if __name__=='__main__':
     if not __debug__:
         sys.exit('run without -O')
-    main(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('folder', type=Path)
+    parser.add_argument('--refresh', action='store_true', help='only rerun stale fixture checks')
+    args = parser.parse_args()
+    main(args.folder, args.refresh)
