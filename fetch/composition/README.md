@@ -547,3 +547,22 @@ Each premise must have a satisfying example. The step failed for three variants.
 The direct update passed for all nonempty slices with nonnegative signed 32-bit endpoints and accepted offsets. The last legal increment can reach 2,147,483,647. Relaxing the guards in a synthetic control lets the same update report -2,147,483,648 on the next byte.
 
 This is a conditional proof of the counter expression. It assumes the modelled overlap helpers, initialisation, stream behaviour and offset guard. The compiled fixture still has an eight-byte destination and a 10 MiB input limit. This experiment does not generalise the compiled allocation, helper proofs, payload correctness or release behaviour. It leaves selection unchanged.
+
+## Can Plane discover a weaker invariant?
+
+Run `python3 fetch/composition/discover.py` for the [discovery replay](stream/discovery-observed.json). On reads of 4,093 then 7 bytes, direct, finalise and catchUp all report one byte followed by eight. From that example alone they look interchangeable.
+
+The experiment supplies three questions about the eight-byte slice. Has the stream covered the slice? Does the counter say eight? Does the counter agree with the number of bytes covered? There are five consistent combinations of answers. Plane starts with the initial state and the combinations observed on one schedule.
+
+For each missing combination Z3 asks whether one accepted read from any included state could produce it, using the counter update extracted from IL. Plane adds possible successors until the set stops growing. It checks initialisation and preservation again, then asks which consumer obligations follow from the resulting relation. An added state can be an artefact of grouping many concrete states together. Only a replay establishes an observed discrepancy.
+
+| Reader | Strongest accounting guarantee established |
+| --- | --- |
+| direct | Every count is exact |
+| completionOnly | The count equals eight exactly when the slice is complete |
+| finalise | Once the slice is complete the count is eight |
+| catchUp | None of the three |
+
+SingleCopy can use completionOnly. History needs direct. When the only example is a full copy, the solver still discovers that completionOnly can misreport partial progress. Two other schedules check the result after inference.
+
+This is predicate abstraction over three hand-chosen comparisons. The harness uses the fixed slice, the 10 MiB reader limit and the signed counter model. Its compatibility list covers accounting alone. The existing selector continues to check the other obligations separately.

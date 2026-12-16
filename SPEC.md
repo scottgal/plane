@@ -319,3 +319,9 @@ Next, can an inductive step over the reader's compiled counter update prove exac
 [Counter induction](fetch/composition/README.md#does-the-compiled-counter-stay-exact-after-every-read) proved the extracted direct update preserves exact coverage across any number of accepted reads within signed 32-bit bounds. Three alternative updates failed and had matching first-overlap discrepancies in a fresh fixture replay. A synthetic step beyond the signed limit demonstrated wraparound.
 
 Next, can Plane infer the weaker invariant that completionOnly preserves and use it to justify a decision without demanding exact intermediate counts?
+
+## Can Plane discover a weaker invariant?
+
+[Predicate discovery](fetch/composition/README.md#can-plane-discover-a-weaker-invariant) started with one sample and closed the observed states under each compiled update. It recovered completionOnly's decision guarantee even from a run with no partial copy. All four classifications agreed with bounded checks and a fresh parent replay.
+
+Next, can Plane derive the comparison vocabulary from the compiled consumer's branches and the reader's update instead of supplying it by hand?

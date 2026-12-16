@@ -1,0 +1,202 @@
+{
+  "bounds": [
+    4092,
+    4100
+  ],
+  "training": [
+    4093,
+    7
+  ],
+  "readers": {
+    "catchUp": {
+      "status": "inductive",
+      "seed": [
+        "complete",
+        "partialExact"
+      ],
+      "added": [
+        [
+          "late",
+          "partialInexact"
+        ],
+        [
+          "early"
+        ]
+      ],
+      "states": [
+        "complete",
+        "early",
+        "late",
+        "partialExact",
+        "partialInexact"
+      ],
+      "guarantees": [],
+      "heldOut": [
+        {
+          "plan": [
+            6,
+            4094
+          ],
+          "states": [
+            "late"
+          ]
+        },
+        {
+          "plan": [
+            4094,
+            6
+          ],
+          "states": [
+            "complete",
+            "partialInexact"
+          ]
+        }
+      ]
+    },
+    "finalise": {
+      "status": "inductive",
+      "seed": [
+        "complete",
+        "partialExact"
+      ],
+      "added": [
+        [
+          "early"
+        ]
+      ],
+      "states": [
+        "complete",
+        "early",
+        "partialExact"
+      ],
+      "guarantees": [
+        "finalOutput"
+      ],
+      "heldOut": [
+        {
+          "plan": [
+            6,
+            4094
+          ],
+          "states": [
+            "complete"
+          ]
+        },
+        {
+          "plan": [
+            4094,
+            6
+          ],
+          "states": [
+            "complete",
+            "early"
+          ]
+        }
+      ]
+    },
+    "completionOnly": {
+      "status": "inductive",
+      "seed": [
+        "complete",
+        "partialExact",
+        "partialInexact"
+      ],
+      "added": [],
+      "states": [
+        "complete",
+        "partialExact",
+        "partialInexact"
+      ],
+      "guarantees": [
+        "finalOutput",
+        "firstComplete"
+      ],
+      "heldOut": [
+        {
+          "plan": [
+            6,
+            4094
+          ],
+          "states": [
+            "complete"
+          ]
+        },
+        {
+          "plan": [
+            4094,
+            6
+          ],
+          "states": [
+            "complete",
+            "partialInexact"
+          ]
+        }
+      ]
+    },
+    "direct": {
+      "status": "inductive",
+      "seed": [
+        "complete",
+        "partialExact"
+      ],
+      "added": [],
+      "states": [
+        "complete",
+        "partialExact"
+      ],
+      "guarantees": [
+        "finalOutput",
+        "firstComplete",
+        "perCopy"
+      ],
+      "heldOut": [
+        {
+          "plan": [
+            6,
+            4094
+          ],
+          "states": [
+            "complete"
+          ]
+        },
+        {
+          "plan": [
+            4094,
+            6
+          ],
+          "states": [
+            "complete",
+            "partialExact"
+          ]
+        }
+      ]
+    }
+  },
+  "parents": {
+    "Download": {
+      "required": "finalOutput",
+      "compatible": [
+        "finalise",
+        "completionOnly",
+        "direct"
+      ]
+    },
+    "SingleCopy": {
+      "required": "firstComplete",
+      "compatible": [
+        "completionOnly",
+        "direct"
+      ]
+    },
+    "History": {
+      "required": "perCopy",
+      "compatible": [
+        "direct"
+      ]
+    },
+    "Unsupported": {
+      "required": null,
+      "compatible": []
+    }
+  }
+}
