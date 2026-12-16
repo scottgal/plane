@@ -38,7 +38,7 @@ The original and deliberately changed C# geometry files compiled separately. Thr
 
 ## Reproduce
 
-Run `sh run-spike.sh ../mostlylucid.packing` with the prerequisites in the README. It builds and tests the pinned snapshot, regenerates a local index, checks the frozen inputs, scores every request and replays the geometry control. The 13th row is the array development example. Local rankings.json retains complete test and symbol orders, first relevant ranks, fallbacks and timings. Test IDs and declaration names are sensitive on private inputs. Keep this file local.
+Run `sh run-spike.sh ../../mostlylucid.packing` with the prerequisites in the README. It builds and tests the pinned snapshot, regenerates a local index, checks the frozen inputs, scores every request and replays the geometry control. The 13th row is the array development example. Local rankings.json retains complete test and symbol orders, first relevant ranks, fallbacks and timings. Test IDs and declaration names are sensitive on private inputs. Keep this file local.
 
 The pinned local model and exact cosine search use float32 blobs in a single SQLite table. A fresh run needs Ollama. Cached runs avoid inference. The initial query batch took 178 ms for 13 prompts. Names and assertions were already cached. Full tests and observations took about a second each to encode and prepare. The lexical timing includes a .NET process launch per request. These are diagnostics, not competitive throughput figures. See [the SQLite storage comparison](STORAGE.md) for isolated lookup timings.
 

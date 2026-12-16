@@ -1,6 +1,19 @@
 # Plane research notes
 
-[Back to Plane](README.md)
+Plane is a research experiment in finding, combining and verifying existing source code. These notes collect the individual experiments behind [the idea](../README.md).
+
+Run the examples below from this directory. From the repository root, run `cd research` first. Relative paths to other repositories assume they sit alongside Plane. The frozen protocol in SPIKE-01.md retains the original layout.
+
+## Try a capability search
+
+The [download experiment](fetch/composition/README.md#does-it-matter-when-the-consumer-looks) asks which implementations can satisfy a given caller. One caller cares whether the first read got everything. Another also needs accurate progress throughout the download. Run both offline searches with Python 3 and Z3 on your path.
+
+```sh
+python3 fetch/composition/phases.py SingleCopy
+python3 fetch/composition/phases.py SingleCopy History
+```
+
+Seven of nine implementations satisfy the first request. Three satisfy both. The commands rebuild a small index from saved .NET experiments.
 
 ## Experiment index
 
@@ -30,13 +43,13 @@ Ask for “adjacent solids”. The lexical client misses it. The local vector se
 
 [Current research question](SPEC.md) · [First spike results](RESULTS.md) · [SQLite and HNSW](STORAGE.md)
 
-Run `sh run-spike.sh ../mostlylucid.packing` for the complete first comparison. The original eight-query pilot below is separate.
+Run `sh run-spike.sh ../../mostlylucid.packing` for the complete first comparison. The original eight-query pilot below is separate.
 
 ## Run locally
 
 Use .NET 10, Python 3 without optimisation, Git and Z3 on PATH. Only load trusted projects. MSBuild and tests can execute repository code. Keep indexes private as they include assertion source. From this directory run
 
-    sh experiment.sh ../mostlylucid.packing
+    sh experiment.sh ../../mostlylucid.packing
 
 This extracts two temporary snapshots from the local Git object store, runs the real tests, indexes the clean snapshot, checks retrieval and the SMT model, and verifies that a deliberate C# mutation fails the expected assertion. The script prints the retained working directory. To repeat searches set INDEX to the printed packing.index.json path. Generated indexes stay local and are ignored by Git.
 

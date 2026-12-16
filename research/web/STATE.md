@@ -1,6 +1,6 @@
 # When the same comparison means two different things
 
-Run `sh web/run.sh ../lucidrag` from Plane. The [original experiment](README.md) extracted a comparison from a reader we chose by hand. This experiment asks what went into that comparison. All changes to LucidRAG happen in a temporary archive of f4e48947db66dd5611c5053e2f1441435335d85b.
+Run `sh web/run.sh ../../lucidrag` from `research/`. The [original experiment](README.md) extracted a comparison from a reader we chose by hand. This experiment asks what went into that comparison. All changes to LucidRAG happen in a temporary archive of f4e48947db66dd5611c5053e2f1441435335d85b.
 
 Imagine asking Plane for a web fetch that limits the response to 10 MiB. Which implementation do you want?
 
@@ -14,7 +14,7 @@ Take either line, then apply exactly the same check. Throw if totalRead exceeds 
 ## What the index can now say
 
 ```sh
-dotnet run -c Release -- stream ../lucidrag/src/Mostlylucid.DocSummarizer.Core/Services/WebFetcher.cs ReadContentWithLimitAsync
+dotnet run -c Release -- stream ../../lucidrag/src/Mostlylucid.DocSummarizer.Core/Services/WebFetcher.cs ReadContentWithLimitAsync
 ```
 
 [StreamRule.cs](../StreamRule.cs) starts from a named method and binds its read, local counter, update, guard and write with Roslyn. We still select the method. The counter name is no longer an input. Plane records the value carried across iterations separately from file hashes and source line numbers. It counts the separate decompression guard without translating it.

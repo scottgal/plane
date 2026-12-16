@@ -9,7 +9,7 @@ import sys
 os.umask(0o077)
 ROOT = Path.home() / '.plane'
 ROOT.mkdir(exist_ok=True)
-BASE = Path(__file__).resolve().parents[2]
+BASE = Path(__file__).resolve().parents[3]
 
 
 def run(*args):

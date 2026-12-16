@@ -17,7 +17,7 @@ A separate NativeAOT [probe](Probe.cs.txt) compiles the same generated StageAsyn
 
 Binary size and loopback behaviour come from the actual clients. IL checks cover arithmetic and publication predicates. A different buffer can change how a stream exposes interruptions. These tests cannot establish equivalence for all streams.
 
-## Replay from Plane's root
+## Replay from `research/`
 
 ```sh
 python3 fetch/trial/select_client.py

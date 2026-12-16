@@ -4,7 +4,7 @@
 
 ## Attribution
 
-Run `sh run-spike.sh ../mostlylucid.packing`, then `python3 attribute.py`. The [fresh requests](fresh.json) came from a separate agent using the README. A second agent reviewed the [answers](fresh_labels.json). Both files were frozen before ranking. These are still exploratory judgements on a familiar repository.
+Run `sh run-spike.sh ../../mostlylucid.packing`, then `python3 attribute.py`. The [fresh requests](fresh.json) came from a separate agent using the README. A second agent reviewed the [answers](fresh_labels.json). Both files were frozen before ranking. These are still exploratory judgements on a familiar repository.
 
 Hold the name-plus-assertion retrieval order fixed. For each test, follow the actual argument of supported xUnit checks through member access, Assert.Single, await and local initialisers to a method or constructor. Promote only declarations already on a direct edge. Keep source order for remaining candidates. [The report](attribution.json) contains both top threes, source lines and reasons. The index records unresolved helpers, unsupported syntax and possible reassignments. A trace identifies a candidate producer. It cannot prove a getter or helper was transparent.
 

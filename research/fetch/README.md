@@ -1,6 +1,6 @@
 # Plane Fetch
 
-Keep a local copy of each document in a trusted manifest. Run with the .NET 10 SDK from the Plane root.
+Keep a local copy of each document in a trusted manifest. Run with the .NET 10 SDK from `research/`.
 
 ```sh
 dotnet run --project fetch -c Release -- fetch/example.json ./downloads
@@ -24,7 +24,7 @@ Only HTTP 200 publishes a new file. Redirects are disabled. A conditional 304 pr
 
 The same manifest and output format work with the native executable. The client uses generated System.Text.Json metadata with reflection disabled. Khloe, Roslyn, Python, DotNetProve and the model service are development tools. None ships with the executable.
 
-From the repository root on Apple Silicon with Xcode tools and the .NET 11 SDK installed, run:
+From `research/` on Apple Silicon with Xcode tools and the .NET 11 SDK installed, run:
 
 ```sh
 sh fetch/native.sh

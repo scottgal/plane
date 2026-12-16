@@ -32,4 +32,4 @@ Three readers × eight callers × five events produced 120 comparisons. The even
 
 These are controlled fixtures written for this grammar. They exercise the distinction, without estimating accuracy on unseen projects. [Evidence and counterexample](state/effects.json).
 
-From the repository root run `python3 web/check_effects.py web/state` with Python 3.9+ and assertions enabled. This uses the tracked reader and local loopback only. Run `sh web/run.sh ../lucidrag` for the complete pinned experiment. Both commands execute trusted local code.
+From `research/` run `python3 web/check_effects.py web/state` with Python 3.9+ and assertions enabled. This uses the tracked reader and local loopback only. Run `sh web/run.sh ../../lucidrag` for the complete pinned experiment. Both commands execute trusted local code.

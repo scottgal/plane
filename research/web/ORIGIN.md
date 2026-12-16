@@ -27,7 +27,7 @@ Choose the existing assembly for this recipe. The boundary adapter needs more co
 
 ## Reproduction
 
-Run `python3 web/check_origin.py web/state` from the repository root with Python 3.9+, Z3 and assertions enabled. This executes trusted local fixtures and uses a loopback HTTP server. Run `sh web/run.sh ../lucidrag` for the complete experiment from the pinned source archive.
+Run `python3 web/check_origin.py web/state` from `research/` with Python 3.9+, Z3 and assertions enabled. This executes trusted local fixtures and uses a loopback HTTP server. Run `sh web/run.sh ../../lucidrag` for the complete experiment from the pinned source archive.
 
 | Check | Result |
 |---|---|

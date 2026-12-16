@@ -6,10 +6,10 @@ A recipe asks for the verified size check and one more property. If a read fails
 
 ## Follow the handoff in LucidRAG
 
-From the Plane directory, run:
+From `research/`, run:
 
 ```sh
-dotnet run -c Release -- publication ../lucidrag/src/Mostlylucid.DocSummarizer.Core/Services/WebFetcher.cs ReadContentWithLimitAsync
+dotnet run -c Release -- publication ../../lucidrag/src/Mostlylucid.DocSummarizer.Core/Services/WebFetcher.cs ReadContentWithLimitAsync
 ```
 
 [Roslyn analysis](../Publication.cs) finds a fresh local MemoryStream on line 751, the write on 768 and the return of its byte array on 771. It follows the call back to [FetchWithSecurityAsync](https://github.com/scottgal/lucidrag/blob/f4e48947db66dd5611c5053e2f1441435335d85b/src/Mostlylucid.DocSummarizer.Core/Services/WebFetcher.cs#L735). That method awaits the array before passing it to ProcessResponseAsync. A read exception prevents this particular handoff. The compiled reader also propagated an interruption after the first three bytes.
@@ -50,4 +50,4 @@ assert output == b'priorabcdef'
 
 The isolated solution passed the same three checks. Loopback HTTP responses without a length header then exercised zero, exactly 10 MiB and one byte over. The oversized response left an existing output prefix intact. HTTP transport is supplied by the harness. Both the HTTP client and the staging buffer cost resources. No crash, cancellation, concurrency or publication-failure guarantee follows from this check.
 
-Reproduce everything with `sh web/run.sh ../lucidrag`. For just this step, build Plane and run `python3 web/check_publication.py web/state ../lucidrag/src/Mostlylucid.DocSummarizer.Core/Services/WebFetcher.cs` against the pinned checkout. This executes trusted local fixtures and regenerates the two tracked output files.
+Reproduce everything with `sh web/run.sh ../../lucidrag`. For just this step, build Plane and run `python3 web/check_publication.py web/state ../../lucidrag/src/Mostlylucid.DocSummarizer.Core/Services/WebFetcher.cs` against the pinned checkout. This executes trusted local fixtures and regenerates the two tracked output files.

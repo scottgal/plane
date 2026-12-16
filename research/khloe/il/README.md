@@ -1,6 +1,6 @@
 # Does the compiled guard still mean the same thing?
 
-Run `sh khloe/il/run.sh` from Plane's root. It requires the .NET 10 SDK, Z3, Python 3 and access to the DotNetProve 0.1.6 NuGet package. The tool goes into a temporary directory. [Replay](https://github.com/OnurGumus/DotNetProve/blob/main/docs/cli.md#replay-counterexamples) executes code, so this fixture accepts only the reviewed local snapshot.
+Run `sh khloe/il/run.sh` from `research/`. It requires the .NET 10 SDK, Z3, Python 3 and access to the DotNetProve 0.1.6 NuGet package. The tool goes into a temporary directory. [Replay](https://github.com/OnurGumus/DotNetProve/blob/main/docs/cli.md#replay-counterexamples) executes code, so this fixture accepts only the reviewed local snapshot.
 
 Khloe recovers the limit from the recognised guided reader and emits a [new reader](Candidate.cs.txt) with the size decision factored into a helper. The method actually calls that helper. The original model answer and the asynchronous LucidView projection are separate artefacts.
 

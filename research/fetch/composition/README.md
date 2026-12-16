@@ -77,7 +77,7 @@ The recorded source, reported and target digests are in the pinned entries in [o
 
 The adapter, proof obligations and dependency graph are hand-written for the HTTP 200 path. The proof checks a projection of the recognised source. Its correspondence to the compiled async state machine remains an assumption. It also assumes the stream honours the requested width, successful writes transfer the supplied bytes, and the caller passes truthful state to the adapter. The runtime probes exercise those assumptions on selected paths. We have no general proof of the async loop, digest computation, file replacement, exceptions, concurrency, cache or native executable.
 
-Run from Plane's root with the .NET 10 tool host, .NET 11 SDK, Python 3 and access to DotNetProve 0.1.6.
+Run from `research/` with the .NET 10 tool host, .NET 11 SDK, Python 3 and access to DotNetProve 0.1.6.
 
 ```sh
 sh fetch/composition/run.sh
@@ -126,7 +126,7 @@ The evidence key includes the assembly hash, version and hash of the requirement
 
 Only the handoff and its two consumers need reassessment after each change. The publication-only branch retains its scoped IL proof. The incremental path reuses all 16 IL checks through five transitions. For comparison the runner independently invokes DotNetProve on the same assembly at each step and recomputes the whole graph against the same recorded observation. All six comparisons matched. The two paths share the observation evaluator. Separate tests cover missing, stale and contradictory evidence.
 
-From Plane's root, run `sh fetch/composition/run.sh --assumptions` for a fresh experiment or `python3 fetch/composition/test_assumptions.py` to replay the [recorded transitions](assumptions.json).
+From `research/`, run `sh fetch/composition/run.sh --assumptions` for a fresh experiment or `python3 fetch/composition/test_assumptions.py` to replay the [recorded transitions](assumptions.json).
 
 ## Can we replace a failed handoff?
 

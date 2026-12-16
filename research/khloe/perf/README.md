@@ -20,7 +20,7 @@ The [illustrative budget](budget.json) allows 24 KiB allocated per operation and
 
 ## Replay
 
-From Plane's root, inspect the existing measurements without executing candidates.
+From `research/`, inspect the existing measurements without executing candidates.
 
 ```sh
 python3 khloe/perf/evidence.py

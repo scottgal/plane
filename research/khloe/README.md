@@ -8,7 +8,7 @@
 
 Suppose Plane needs a C# reader and the available catalogue only contains Python. Can a generator fill that gap? The test of reversibility is whether we can recover the same decisions from the resulting source. Variable names and formatting can disappear.
 
-Run `sh khloe/run.sh` from Plane's root with .NET 10 and Z3 on PATH. This replays four inspected snapshots without a model. The failing examples are regression tests.
+Run `sh khloe/run.sh` from `research/` with .NET 10 and Z3 on PATH. This replays four inspected snapshots without a model. The failing examples are regression tests.
 
 ## One recipe, two directions
 
@@ -32,7 +32,7 @@ The round trip survives renamed parameters and locals and a change from `> N` to
 
 ## Repeat generation
 
-Run `dotnet run --project khloe -- generate`, `repair` or `guided` from the repository root. These send the prompt to local Ollama with qwen2.5-coder:3b, seed 42 and temperature zero. Repair uses the saved first answer and [observations](feedback.txt). Guided starts again from the contract plus the strategy. Responses go to standard output. Fresh answers may differ. The replay script accepts only inspected snapshot hashes. Compilation runs locally without a sandbox.
+Run `dotnet run --project khloe -- generate`, `repair` or `guided` from `research/`. These send the prompt to local Ollama with qwen2.5-coder:3b, seed 42 and temperature zero. Repair uses the saved first answer and [observations](feedback.txt). Guided starts again from the contract plus the strategy. Responses go to standard output. Fresh answers may differ. The replay script accepts only inspected snapshot hashes. Compilation runs locally without a sandbox.
 
 ## Related work
 

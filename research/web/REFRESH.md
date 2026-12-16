@@ -14,7 +14,7 @@ The original recipe only requires OSError. Changing the ValueError probe leaves 
 
 ## Reproduce it
 
-From Plane's root, use only the trusted fixtures. Refresh can execute them. Lookup reads source and evidence without executing candidates.
+From `research/`, use only the trusted fixtures. Refresh can execute them. Lookup reads source and evidence without executing candidates.
 
 ```sh
 python3 web/check_retrieval.py web/state --refresh

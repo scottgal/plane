@@ -2,7 +2,7 @@
 
 The [corpus search](../corpus/README.md#a-limit-belongs-to-a-call) found a Markdown reader whose caller supplies 2 MiB. Its implementation accepts a parameter. Could we bind the 10 MiB publication recipe instead and narrow the reads from 16 KiB to 8 KiB?
 
-Run `sh khloe/stream.sh` from Plane's root with the local corpus snapshot, .NET 10 and Z3. The [replay](project_reader.py) expects LucidView revision c4eb74097943326ebfa4507a6cec905933a5d6d7, MarkdownViewer/Views/MainWindow.FileOperations.cs, lines 888–904. It checks the pinned blob and both reviewed source hashes before compilation. It needs access to the original Git object. Generated source stays local.
+Run `sh khloe/stream.sh` from `research/` with the local corpus snapshot, .NET 10 and Z3. The [replay](project_reader.py) expects LucidView revision c4eb74097943326ebfa4507a6cec905933a5d6d7, MarkdownViewer/Views/MainWindow.FileOperations.cs, lines 888–904. It checks the pinned blob and both reviewed source hashes before compilation. It needs access to the original Git object. Generated source stays local.
 
 ## What changed
 

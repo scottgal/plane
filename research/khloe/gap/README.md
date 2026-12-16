@@ -19,7 +19,7 @@ I supplied the contract, interface, search terms and short descriptions of the o
 
 One sample per prompt per model gives no evidence that retrieval improved generation. The useful result is that a second request can retrieve an accepted implementation without another model call. The index also preserves why alternatives failed. This is lexical retrieval with curated metadata. The experiment leaves semantic ranking and automated contract extraction open.
 
-## Replay from Plane's root
+## Replay from `research/`
 
 Use Python 3 with SQLite FTS5, .NET 10 for DotNetProve 0.1.6 and the .NET 11 SDK for the fixture. The native integration also needs the local NativeAOT toolchain. Tested on macOS Arm64.
 

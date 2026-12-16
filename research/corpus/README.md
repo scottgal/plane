@@ -1,6 +1,6 @@
 # Search the owner's repositories
 
-From the Plane directory use a signed-in GitHub CLI, Python with SQLite FTS5 and .NET 10.
+From `research/` use a signed-in GitHub CLI, Python with SQLite FTS5 and .NET 10.
 
 ```sh
 dotnet build Plane.csproj -c Release

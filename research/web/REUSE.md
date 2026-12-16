@@ -2,7 +2,7 @@
 
 The [origin spike](ORIGIN.md) recognised an existing solution after making a new one. Reverse that order. What happens if we ask the evidence we already have first?
 
-From Plane's root, run this offline lookup:
+From `research/`, run this offline lookup:
 
 ```sh
 python3 web/retrieve.py web/publication.recipe.json
