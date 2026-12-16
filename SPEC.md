@@ -83,3 +83,7 @@ Can we extract the staging strategy from a different existing implementation and
 ## Transfer review
 
 [Two adapters agreed on a strategy](khloe/README.md#can-plane-recover-the-staging-decision). The local model ignored the compact strategy but passed 72/72 with ordered steps. The loop template contributed algorithmic knowledge. Can we find other cases across the owner's repositories where tests and implementation suggest the same strategy? Index without executing projects and keep discovery separate from verification.
+
+## Corpus discovery review
+
+[Default-branch discovery](corpus/README.md) found five method candidates by title and read/write calls in the first snapshot. One matched the original reader grammar. A second family uses a caller-supplied limit, a 16 KiB buffer and an explicit break at EOF. Can we recover a symbolic limit and bind it at a call site? Keep the distinction between buffer capacity and the maximum accepted response. Reject a changed comparison or write order and retain unresolved callers.

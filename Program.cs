@@ -8,7 +8,11 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Security.Cryptography;
 
-if (args is [("stream" or "publication"), var inputFile, var reader])
+if (args is ["corpus"])
+{
+    Corpus.Scan();
+}
+else if (args is [("stream" or "publication"), var inputFile, var reader])
 {
     Console.WriteLine(JsonSerializer.Serialize(Guard.Read(inputFile,reader,null,publication: args[0]=="publication")));
 }
