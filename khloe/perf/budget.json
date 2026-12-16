@@ -1,0 +1,16 @@
+{
+  "environment": {
+    "RuntimeVersion": ".NET 10.0.5 (10.0.5, 10.0.526.15411)",
+    "Architecture": "Arm64",
+    "ProcessorName": "Apple M5",
+    "OsVersion": "macOS 27.2 (26B123) [Darwin 27.2.0]",
+    "LogicalCoreCount": 10,
+    "BenchmarkDotNetVersion": "0.15.8",
+    "DotNetCliVersion": "10.0.201",
+    "Configuration": "RELEASE"
+  },
+  "workload": "ByteArrayContent",
+  "size": 4096,
+  "maxAllocatedBytes": 24576,
+  "maxMedianNs": 2000
+}

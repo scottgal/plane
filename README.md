@@ -1,5 +1,7 @@
 # plane - a very clean tree
 
+[Reader performance budgets](khloe/perf/README.md) · [Solver-generated stream faults](khloe/STREAM.md#generate-the-fault-from-observed-runs)
+
 [Search the local repository corpus](corpus/README.md) with `python3 corpus/index.py FetchAsync --repo lucidrag`.
 
 [Khloe · Generating C# and recovering the contract](khloe/README.md) · [Comparing reader probes](web/PROBES.md)

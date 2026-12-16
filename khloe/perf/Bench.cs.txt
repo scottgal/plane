@@ -1,0 +1,59 @@
+using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Configs;
+using BenchmarkDotNet.Exporters.Json;
+using BenchmarkDotNet.Jobs;
+using BenchmarkDotNet.Running;
+using Perfolizer.Horology;
+
+var job = Job.ShortRun.WithIterationTime(TimeInterval.FromMilliseconds(100));
+BenchmarkRunner.Run<Readers>(DefaultConfig.Instance.AddJob(job).AddExporter(JsonExporter.Full));
+
+[MemoryDiagnoser]
+public class Readers
+{
+    private const int Limit = 10 * 1024 * 1024;
+    private byte[] data = null!;
+
+    [Params(4096, 1048576, Limit + 1)]
+    public int Size { get; set; }
+
+    [GlobalSetup]
+    public void Setup()
+    {
+        data = new byte[Size];
+        new Random(42).NextBytes(data);
+        foreach (var run in new Func<Task<int>>[] { Source, Wide, Narrow })
+            if (run().GetAwaiter().GetResult() != (Size > Limit ? -1 : Size))
+                throw new InvalidOperationException("unexpected publication");
+    }
+
+    [Benchmark(Baseline = true)]
+    public async Task<int> Source()
+    {
+        using var content = new ByteArrayContent(data);
+        var destination = new List<byte>();
+        try
+        {
+            destination.AddRange(await Original.ReadBodyWithLimitAsync(content, Limit));
+            return destination.Count;
+        }
+        catch (InvalidOperationException) when (Size > Limit)
+        {
+            // Control only. This fixed, in-memory input has no injected faults.
+            return -1;
+        }
+    }
+
+    [Benchmark]
+    public Task<int> Wide() => Project(true);
+
+    [Benchmark]
+    public Task<int> Narrow() => Project(false);
+
+    private async Task<int> Project(bool wide)
+    {
+        using var content = new ByteArrayContent(data);
+        var destination = new List<byte>();
+        return await Projection.ReadAsync(content, destination, wide) ? destination.Count : -1;
+    }
+}

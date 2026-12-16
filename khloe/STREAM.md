@@ -25,3 +25,19 @@ On the oversized fixture the wide reader consumes 10,502,144 bytes. The narrow r
 Now throw on read 642. The wide reader has rejected on read 641. The narrow reader has consumed 5,251,072 bytes when the fault arrives. It propagates the exception. Even the public signal differs.
 
 The recipe describes publication and signals given a sequence of chunks. It does not say whether the source supplies equivalent observations under different read sizes. Record that assumption separately before reusing any evidence about changing width. The Z3 partition check covers the decision model only.
+
+## Generate the fault from observed runs
+
+[Pex](https://www.microsoft.com/en-us/research/publication/pex-white-box-test-generation-for-net/) used traces and constraint solving to exercise different paths. [Moles](https://www.microsoft.com/en-us/research/project/moles-isolation-framework-for-net/) let tests substitute dependencies with delegates. We borrow those ideas in a small experiment. A stream delegate controls the failure point. Z3 receives actual read counts from two successful executions of the rejection path. For a deterministic prefix, fault k is reached exactly when k is positive and no greater than that reader's call count.
+
+Find the smallest k reached by exactly one reader. Replay k and its predecessor against both implementations.
+
+| Stream split | Wide / narrow calls | Earliest distinguishing fault |
+|---|---:|---|
+| 16,384 | 641 / 1,281 | 642 |
+| 12,000 | 874 / 1,281 | 875 |
+| 7,013 | 1,496 / 1,496 | None under this model |
+
+Both readers interrupted on the preceding call. Both interrupted at a common aligned byte position in the two differing cases. Equal counts only rule out this particular distinguishing fault. We model one branch condition over a controlled stream. There is no general IL instrumentation or method detouring.
+
+[Time and allocation measurements](perf/README.md) use a separate uninstrumented workload.

@@ -1,0 +1,234 @@
+[
+  {
+    "reportHash": "268680644042f790beadfe2c4dddd03e4a98410a5326089f2554195b10896703",
+    "code": {
+      "Projection.cs": "59f80c56ac751c2caebe4a69cfb6c9862c887a7dfc8fbb55b10e2ccbac8af286",
+      "Original.cs": "9bc86fe0b7a2b545b24d338c2de8ffe0023ca2896b55aa280eb85ace1b1832ea"
+    },
+    "inputs": {
+      "Bench.cs.txt": "e9ff1d5212b63885b78404aa92764b11b3af543715b5bb553a68bf8e7efb7aae",
+      "Bench.csproj": "9b49b30949a406c68acdc4b5d1c9d5898e2c76e5f7b2e4adb48e1d61a2f651c0",
+      "../prepare.sh": "a60b2d7d227e71e6de9ada4e03b6c1cd0c71e374d9ec38b581d19c93254387c4",
+      "../../web/publication.recipe.json": "3c59bc9a515c3348ab377be6715172764926339c3f600989e536db4905cec319"
+    },
+    "environment": {
+      "RuntimeVersion": ".NET 10.0.5 (10.0.5, 10.0.526.15411)",
+      "Architecture": "Arm64",
+      "ProcessorName": "Apple M5",
+      "OsVersion": "macOS 27.2 (26B123) [Darwin 27.2.0]",
+      "LogicalCoreCount": 10,
+      "BenchmarkDotNetVersion": "0.15.8",
+      "DotNetCliVersion": "10.0.201",
+      "Configuration": "RELEASE"
+    },
+    "workload": "ByteArrayContent",
+    "rows": [
+      {
+        "method": "Source",
+        "size": 4096,
+        "allocatedBytes": 29208,
+        "iterationMeansNs": [
+          886.4002982140477,
+          880.5575019992003,
+          853.1465830334533
+        ]
+      },
+      {
+        "method": "Wide",
+        "size": 4096,
+        "allocatedBytes": 29208,
+        "iterationMeansNs": [
+          1273.6970057671674,
+          862.06089055794,
+          861.9051183610514
+        ]
+      },
+      {
+        "method": "Narrow",
+        "size": 4096,
+        "allocatedBytes": 21016,
+        "iterationMeansNs": [
+          708.4014718430034,
+          727.5555816268487,
+          719.9717932309443
+        ]
+      },
+      {
+        "method": "Source",
+        "size": 1048576,
+        "allocatedBytes": 4197558,
+        "iterationMeansNs": [
+          204856.85625,
+          230781.76875,
+          221676.21458333332
+        ]
+      },
+      {
+        "method": "Wide",
+        "size": 1048576,
+        "allocatedBytes": 4197357,
+        "iterationMeansNs": [
+          209587.15208333332,
+          209557.98541666666,
+          219809.1125
+        ]
+      },
+      {
+        "method": "Narrow",
+        "size": 1048576,
+        "allocatedBytes": 4197520,
+        "iterationMeansNs": [
+          223279.86041666666,
+          224752.60416666666,
+          224705.64166666666
+        ]
+      },
+      {
+        "method": "Source",
+        "size": 10485761,
+        "allocatedBytes": 33557069,
+        "iterationMeansNs": [
+          2475574.625,
+          2195133.6666666665,
+          4939485.229166667
+        ]
+      },
+      {
+        "method": "Wide",
+        "size": 10485761,
+        "allocatedBytes": 33555621,
+        "iterationMeansNs": [
+          2302924.90625,
+          2491099.3854166665,
+          2322064.65625
+        ]
+      },
+      {
+        "method": "Narrow",
+        "size": 10485761,
+        "allocatedBytes": 33555645,
+        "iterationMeansNs": [
+          2310090.2708333335,
+          2140467.0208333335,
+          2316462.6666666665
+        ]
+      }
+    ]
+  },
+  {
+    "reportHash": "91c7afe638be98e2ea569ae15a11152a3cd2571adb20b976941405bc085f03ec",
+    "code": {
+      "Projection.cs": "59f80c56ac751c2caebe4a69cfb6c9862c887a7dfc8fbb55b10e2ccbac8af286",
+      "Original.cs": "9bc86fe0b7a2b545b24d338c2de8ffe0023ca2896b55aa280eb85ace1b1832ea"
+    },
+    "inputs": {
+      "Bench.cs.txt": "e9ff1d5212b63885b78404aa92764b11b3af543715b5bb553a68bf8e7efb7aae",
+      "Bench.csproj": "9b49b30949a406c68acdc4b5d1c9d5898e2c76e5f7b2e4adb48e1d61a2f651c0",
+      "../prepare.sh": "a60b2d7d227e71e6de9ada4e03b6c1cd0c71e374d9ec38b581d19c93254387c4",
+      "../../web/publication.recipe.json": "3c59bc9a515c3348ab377be6715172764926339c3f600989e536db4905cec319"
+    },
+    "environment": {
+      "RuntimeVersion": ".NET 10.0.5 (10.0.5, 10.0.526.15411)",
+      "Architecture": "Arm64",
+      "ProcessorName": "Apple M5",
+      "OsVersion": "macOS 27.2 (26B123) [Darwin 27.2.0]",
+      "LogicalCoreCount": 10,
+      "BenchmarkDotNetVersion": "0.15.8",
+      "DotNetCliVersion": "10.0.201",
+      "Configuration": "RELEASE"
+    },
+    "workload": "ByteArrayContent",
+    "rows": [
+      {
+        "method": "Source",
+        "size": 4096,
+        "allocatedBytes": 29208,
+        "iterationMeansNs": [
+          858.7428883101069,
+          881.8199414828846,
+          844.926473075362
+        ]
+      },
+      {
+        "method": "Wide",
+        "size": 4096,
+        "allocatedBytes": 29208,
+        "iterationMeansNs": [
+          863.1386938678605,
+          877.7179402387736,
+          843.7779219237552
+        ]
+      },
+      {
+        "method": "Narrow",
+        "size": 4096,
+        "allocatedBytes": 21016,
+        "iterationMeansNs": [
+          722.83371586629,
+          748.2629693385122,
+          733.1559778130885
+        ]
+      },
+      {
+        "method": "Source",
+        "size": 1048576,
+        "allocatedBytes": 4197595,
+        "iterationMeansNs": [
+          216346.52708333332,
+          214167.1875,
+          221801.12916666668
+        ]
+      },
+      {
+        "method": "Wide",
+        "size": 1048576,
+        "allocatedBytes": 4197587,
+        "iterationMeansNs": [
+          221838.92592592593,
+          231702.93055555556,
+          230892.16666666666
+        ]
+      },
+      {
+        "method": "Narrow",
+        "size": 1048576,
+        "allocatedBytes": 4197554,
+        "iterationMeansNs": [
+          224008.63078703705,
+          238536.02430555556,
+          236716.86921296295
+        ]
+      },
+      {
+        "method": "Source",
+        "size": 10485761,
+        "allocatedBytes": 33557069,
+        "iterationMeansNs": [
+          2399640.1770833335,
+          2453774.7395833335,
+          2540187.0729166665
+        ]
+      },
+      {
+        "method": "Wide",
+        "size": 10485761,
+        "allocatedBytes": 33555621,
+        "iterationMeansNs": [
+          2318099.8333333335,
+          2541258.6875,
+          3618538.1875
+        ]
+      },
+      {
+        "method": "Narrow",
+        "size": 10485761,
+        "allocatedBytes": 33555645,
+        "iterationMeansNs": [
+          2571892.7916666665,
+          2345188.7916666665,
+          2461267.7916666665
+        ]
+      }
+    ]
+  }
+]

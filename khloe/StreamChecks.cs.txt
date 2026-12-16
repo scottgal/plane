@@ -5,12 +5,12 @@ var payload = new byte[limit + 16384];
 new Random(42).NextBytes(payload);
 
 async Task<(string Signal, long Consumed, int Calls)> Run(bool wide, int length, int split,
-    string fault, int failOnCall = 0, int? originalLimit = null)
+    string fault, Func<int, int, bool>? inject = null, int? originalLimit = null)
 {
     var output = new List<byte> { 17, 91 };
     Exception error = fault == "collision" ?
         new InvalidOperationException("Remote page exceeds size limit.") : new IOException("interrupted");
-    var stream = new Probe(payload, length, split, fault, error, output, failOnCall);
+    var stream = new Probe(payload, length, split, fault, error, output, inject);
     using var content = new Input(stream);
     string signal;
     try
@@ -64,10 +64,56 @@ var large = await Run(true, payload.Length, 16384, "none");
 var small = await Run(false, payload.Length, 16384, "none");
 if (large.Consumed - small.Consumed != 8192) throw new Exception("Expected different read-ahead");
 Console.WriteLine($"Oversize consumed {large.Consumed} vs {small.Consumed}");
-var late = await Run(true, payload.Length, 16384, "none", 642);
-var early = await Run(false, payload.Length, 16384, "none", 642);
-if (late.Signal != "reject" || early.Signal != "interrupt") throw new Exception("Missing counterexample");
-Console.WriteLine($"Fault on read 642: {late} vs {early}");
+// For deterministic prefixes, an injected exception on call k is reachable iff k <= trace length.
+static int? Distinguish(int a, int b)
+{
+    using var solver = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("z3", "-in") {
+        RedirectStandardInput = true, RedirectStandardOutput = true, UseShellExecute = false
+    })!;
+    solver.StandardInput.WriteLine($"""
+        (declare-const k Int)
+        (assert (> k 0))
+        (assert (xor (<= k {a}) (<= k {b})))
+        (minimize k)
+        (check-sat)
+        """);
+    solver.StandardInput.Flush();
+    var answer = solver.StandardOutput.ReadLine();
+    if (answer == "sat") solver.StandardInput.WriteLine("(get-value (k))");
+    solver.StandardInput.Close();
+    var value = solver.StandardOutput.ReadToEnd().Trim();
+    solver.WaitForExit();
+    if (solver.ExitCode != 0 || answer is not ("sat" or "unsat")) throw new Exception(value);
+    return answer == "unsat" ? null : int.Parse(value.Split(' ')[1].TrimEnd(')'));
+}
+
+foreach (var split in new[] { 16384, 12000, 7013 })
+{
+    var a = await Run(true, payload.Length, split, "none");
+    var b = await Run(false, payload.Length, split, "none");
+    var k = Distinguish(a.Calls, b.Calls);
+    if (k is null)
+    {
+        if (a.Calls != b.Calls) throw new Exception("missed witness");
+        Console.WriteLine($"split={split} calls={a.Calls}/{b.Calls} no exclusive fault call");
+        continue;
+    }
+    foreach (var call in new[] { k.Value - 1, k.Value })
+    {
+        var left = await Run(true, payload.Length, split, "none", (n, _) => n == call);
+        var right = await Run(false, payload.Length, split, "none", (n, _) => n == call);
+        if (left.Signal != (call <= a.Calls ? "interrupt" : "reject") || right.Signal != "interrupt")
+            throw new Exception("trace prediction failed");
+        Console.WriteLine($"split={split} calls={a.Calls}/{b.Calls} fault={call}: {left.Signal}/{right.Signal}");
+    }
+    // Same fault position in the byte stream, aligned to both complete reads.
+    var position = split * 8192 / 32;
+    foreach (var wide in new[] { true, false })
+    {
+        var replay = await Run(wide, payload.Length, split, "none", (_, bytes) => bytes == position);
+        if (replay.Signal != "interrupt" || replay.Consumed != position) throw new Exception("byte control");
+    }
+}
 
 sealed class Input(Stream stream) : HttpContent
 {
@@ -77,7 +123,7 @@ sealed class Input(Stream stream) : HttpContent
 }
 
 sealed class Probe(byte[] payload, int length, int split, string fault, Exception error,
-    List<byte> output, int failOnCall) : MemoryStream(payload, 0, length, false)
+    List<byte> output, Func<int, int, bool>? inject) : MemoryStream(payload, 0, length, false)
 {
     public int Calls, Width, Consumed;
     public bool Closed;
@@ -85,7 +131,8 @@ sealed class Probe(byte[] payload, int length, int split, string fault, Exceptio
     {
         if (output.Count != 2 || Consumed > 10485760 || Closed) throw new Exception("Early publication or extra read");
         Width = Math.Max(Width, target.Length);
-        if (++Calls == failOnCall || (Consumed == Length && fault is "io" or "collision")) throw error;
+        Calls++;
+        if (inject?.Invoke(Calls, Consumed) == true || (Consumed == Length && fault is "io" or "collision")) throw error;
         var count = Read(target.Span[..Math.Min(split, target.Length)]);
         Consumed += count;
         return ValueTask.FromResult(count);

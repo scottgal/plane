@@ -99,3 +99,9 @@ Can we reuse the parameterised reader by specialising the limit from the recipe,
 [The LucidView replay](khloe/STREAM.md) separated rebinding, signal translation and read width. Both projections and the source reader agreed with the oracle on 80 cases at 10 MiB. But read-ahead differed, and a scheduled fault on call 642 produced rejection at one width and interruption at the other.
 
 Which facts about a source allow reuse across chunk sizes? Compare byte-position faults with call-count faults and explicitly model whether consumption is observable. A query missing these assumptions should still find the candidate, but should withhold the equivalence claim.
+
+## Runtime evidence review
+
+[Controlled faults](khloe/STREAM.md#generate-the-fault-from-observed-runs) separated call-dependent behaviour from aligned byte faults. The solver recovered the earlier witness and found another at a different split. [Two BenchmarkDotNet runs](khloe/perf/README.md) showed a repeatable 8 KiB allocation saving for a small response. All three readers allocated about 32 MiB to reject 10 MiB plus one byte.
+
+Can we reduce allocations on rejection without losing all-or-nothing publication? Compare bounded staging strategies under the same fault probes. Include the cost of retained buffers as well as allocations per call.
