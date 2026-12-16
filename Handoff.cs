@@ -59,6 +59,8 @@ static class Handoff
             return Unknown("unsupported contract or digest check");
 
         var aliases = new Dictionary<ISymbol,int>(SymbolEqualityComparer.Default);
+        // A view stores coordinates, not a frozen copy of the backing contents.
+        var views = new Dictionary<ISymbol,(int Array, int Start, int End)>(SymbolEqualityComparer.Default);
         var arrays = new Dictionary<int, Snapshot>();
         var copies = new List<(int From, int To, int Version, int Offset)>();
         var writes = new List<(int Id, int Version, int Offset)>();
@@ -82,6 +84,21 @@ static class Handoff
             {
                 arrays.Add(arrays.Count + 1, new Snapshot(line, line, ++version));
                 return arrays.Count;
+            }
+            if (value is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax {
+                    Expression: IdentifierNameSyntax name } } materialize &&
+                SyntaxFactory.AreEquivalent(value, SyntaxFactory.ParseExpression($"{name}.ToArray()")) &&
+                model.GetSymbolInfo(materialize).Symbol is IMethodSymbol { ContainingType: var memory } &&
+                memory.ToDisplayString() == "System.ReadOnlyMemory<byte>" &&
+                model.GetSymbolInfo(name).Symbol is ILocalSymbol view && views.TryGetValue(view, out var range))
+            {
+                var backing = arrays[range.Array];
+                if (backing.Reversed) return 0;
+                if (delay != 0 && backing.Created < delay) retained.Add(range.Array);
+                var to = arrays.Count + 1;
+                arrays.Add(to, backing.Slice(line, range.Start, range.End));
+                copies.Add((range.Array, to, backing.Version, line));
+                return to;
             }
             if (value is ElementAccessExpressionSyntax {
                     Expression: IdentifierNameSyntax input,
@@ -124,6 +141,32 @@ static class Handoff
                 decl.Declaration.Type.IsVar && v.Initializer?.Value is { } value &&
                 model.GetDeclaredSymbol(v) is ILocalSymbol local)
             {
+                if (local.Type.ToDisplayString() == "System.ReadOnlyMemory<byte>")
+                {
+                    if (value is IdentifierNameSyntax && model.GetSymbolInfo(value).Symbol is ILocalSymbol previous &&
+                        views.TryGetValue(previous, out var existing))
+                    {
+                        if (delay != 0 && arrays[existing.Array].Created < delay) retained.Add(existing.Array);
+                        views.Add(local, existing);
+                        continue;
+                    }
+                    if (value is not ObjectCreationExpressionSyntax { ArgumentList.Arguments: [
+                        { Expression: IdentifierNameSyntax input },
+                        { Expression: LiteralExpressionSyntax { Token.Value: int offset } },
+                        { Expression: LiteralExpressionSyntax { Token.Value: int length } }] } ||
+                        !SyntaxFactory.AreEquivalent(value, SyntaxFactory.ParseExpression(
+                            $"new ReadOnlyMemory<byte>({input}, {offset}, {length})")))
+                        return Unknown("unsupported memory view");
+                    var from = Origin(input, pos);
+                    if (from == 0 || offset < 0 || length <= 0) return Unknown("invalid view");
+                    var backing = arrays[from];
+                    if (backing.Reversed || (long)offset + length > (backing.End ?? int.MaxValue) - backing.Start)
+                        return Unknown("unresolved view bounds");
+                    var start = backing.Start + offset;
+                    minimumLength = Math.Max(minimumLength, start + length);
+                    views.Add(local, (from, start, start + length));
+                    continue;
+                }
                 var id = Origin(value, pos);
                 if (id == 0) return Unknown("unmodelled local");
                 aliases.Add(local, id);
@@ -190,6 +233,7 @@ static class Handoff
                     copies = copies.Select(c => new { fromId = c.From, toId = c.To, version = c.Version, line = Line(c.Offset) }),
                     mutations = writes.Select(w => new { id = w.Id, version = w.Version, line = Line(w.Offset) }),
                     writesAfterCheck = writes.Where(w => w.Offset > checkLine).Select(w => Line(w.Offset)),
+                    views = views.Values.Select(v => new { backingId = v.Array, start = v.Start, end = v.End }),
                     retainedArrays = retained.Count, capturedBeforeDelay = arrays[returned].Read < delay,
                     minimumLength, covered, originalPinInput = checkedBytes.Changes.Count == 0,
                     checkedRange = new { start = checkedBytes.Start, end = checkedBytes.End, reversed = checkedBytes.Reversed },

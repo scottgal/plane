@@ -193,3 +193,9 @@ Next, compare full-buffer copies with slices. Can the analyser infer exactly whi
 [Range replay](fetch/composition/README.md#which-bytes-are-still-covered) separated provenance from the requested offset and order. A shift and a reversal kept checked bytes but failed the recipe. A write at index 11 invalidated [4,12), while a write at index 12 left that interval intact. The native consumer delivered eight bytes from the pinned document after its path was replaced.
 
 Next, compare a copying array slice with a view over the original storage. Can a view meet the same integrity and retention budget when the backing array is still live?
+
+## Can a read-only view carry an eight-byte retention budget?
+
+[The backing array experiment](fetch/composition/README.md#what-does-an-eight-byte-view-retain) measured an eight-byte segment of a 10 MiB array and an independent eight-byte copy. The view exposed an in-range change made through another reference. The copy survived it. Only the copy met the eight-byte retention limit. Both read the entire document first.
+
+Next, test a streaming implementation that hashes each chunk while copying only its overlap with the requested range. Require it to withhold output until the final digest matches. Change a byte far outside the requested interval and check that it refuses delivery.

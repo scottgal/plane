@@ -1,0 +1,8 @@
+{
+  "capability": "deliver eight pinned bytes across a delay",
+  "range": [4,12],
+  "current": "View",
+  "preference": ["View", "ViewInside", "ViewOutside", "CopyEight"],
+  "contract": "deliver",
+  "maxRetainedBytes": 8
+}

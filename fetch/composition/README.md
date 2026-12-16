@@ -193,3 +193,22 @@ Roslyn maps each copied slice back to coordinates in the original read. An alias
 The recipe preferred the outside-write control over the nested copy so the native replay exercises the exclusive upper boundary. In the [recorded run](handoff/range-results.json) the independent Python slice and the native consumer's output matched byte for byte after the original file was replaced. The eight-byte output has its own digest. Its connection to the full-document pin depends on the verified read and subsequent transformations.
 
 Run `sh fetch/composition/run.sh --ranges` for the builds and probes. Run `python3 fetch/composition/test_ranges.py` for the range regressions after building Plane in Release mode. The analysis supports nonempty literal byte-array ranges, constant-index bit flips and whole-array reversal. Dynamic bounds, slicing a reversed array and arbitrary helper calls remain unknown. Each candidate has a minimum input length. The outside-write control needs at least 13 bytes. These are source checks and behavioural probes on a fixed payload.
+
+## What does an eight-byte view retain?
+
+The [view recipe](handoff/views.json) still asks for bytes 4 through 11. This time the publisher provides a 10 MiB array. Each consumer reads and checks the complete payload. The budget concerns the logical payload storage held across the delay.
+
+The [view](handoff/View.cs.txt) borrows the original array and calls ToArray only at delivery. The [copy](handoff/CopyEight.cs.txt) takes a slice before the delay. Roslyn follows the view back to the array and consults the current byte versions at materialisation. Multiple references to the same backing array count once.
+
+| Candidate | Visible bytes | Backing bytes | Delivered bytes |
+|---|---:|---:|---|
+| Read-only view | 8 | 10,485,760 | Correct |
+| View after an alias changes byte 11 | 8 | 10,485,760 | Wrong |
+| View after an alias changes byte 12 | 8 | 10,485,760 | Correct |
+| Copy before an alias changes byte 11 | 8 | 8 | Correct |
+
+A separate instrumented build called MemoryMarshal.TryGetArray just before the delay. The observed offsets, lengths and backing array sizes are in the [probe records](handoff/view-results.json). The view pointed at offset 4 in the original buffer. The copy began at offset 0 in its own array. These observations establish backing storage for the retained value. They do not measure heap residency, collection time, total allocation or peak memory.
+
+The uninstrumented candidates ran the four existing challenges. An eight-byte budget selected CopyEight. A budget of 10 MiB admitted the preferred View. The selected copy also ran as a .NET 11 NativeAOT consumer against a fresh publication and delivered the requested bytes after the file changed.
+
+Run `sh fetch/composition/run.sh --views` to rebuild the experiment or `python3 fetch/composition/test_views.py` to check the records and additional source examples after a Release build of Plane. Recognition covers the explicit ReadOnlyMemory<byte> array constructor with fixed bounds, local aliases and ToArray. Unmodelled view constructors and bounds remain unknown.
