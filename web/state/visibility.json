@@ -1,0 +1,33 @@
+{
+  "readerSha256": "048ac5171ac0e9ba213db65fc57955d933417542df83d068e5be876a22cbc020",
+  "compositions": {
+    "direct": {
+      "none": {
+        "outcome": "ok",
+        "publicBytes": 6
+      },
+      "interrupted": {
+        "outcome": "read error",
+        "publicBytes": 3
+      },
+      "oversize": {
+        "outcome": "rejected",
+        "publicBytes": 10485760
+      }
+    },
+    "staged": {
+      "none": {
+        "outcome": "ok",
+        "publicBytes": 6
+      },
+      "interrupted": {
+        "outcome": "read error",
+        "publicBytes": 0
+      },
+      "oversize": {
+        "outcome": "rejected",
+        "publicBytes": 0
+      }
+    }
+  }
+}

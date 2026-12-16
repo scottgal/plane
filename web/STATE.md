@@ -36,3 +36,15 @@ A failed induction step alone doesn't establish a reachable failure. We compiled
 The [Python reader](state/original.py) comes from a template parameterised by the extracted transition. It checks a chunk before writing it. It cannot recall a prefix it has already written. The loopback HTTP check stages that prefix privately and publishes only a successful response. LucidRAG similarly uses a private memory stream. A caller passing a public output sink would get a different guarantee.
 
 The model covers positive reads of up to 8,192 bytes, with end of input represented by termination. It projects only the size decision. The proof assumes the extracted model, successful I/O and a zero starting count. It doesn't certify the C# compiler, network stack, arbitrary helper calls, other failure paths or the entire fetcher.
+
+## What changes when the recipe changes?
+
+[The visibility experiment](visibility.py) reuses the same generated reader without changing a line. It supplies either a public in-memory sink or a private buffer copied to the public sink on success. The [evidence](state/visibility.json) pins the shared reader by hash.
+
+| Outcome | Direct, public bytes | Staged, public bytes |
+|---|---:|---:|
+| Successful six-byte response | 6 | 6 |
+| Read error after three bytes | 3 | 0 |
+| Rejection one byte over 10 MiB | 10,485,760 | 0 |
+
+A request for a bounded response can use the same size check in both cases. A request for no partial publication on read failure rules out the direct composition. The evidence belongs to the composition. It says nothing about failures during publication itself, concurrent readers or crash recovery.

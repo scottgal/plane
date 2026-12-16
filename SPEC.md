@@ -33,3 +33,7 @@ Can Plane distinguish a limit on the whole response from a limit on one chunk? B
 [The two counters](web/STATE.md) produced identical scalar comparisons and different state contracts. All 24 compiled/derived replay pairs agreed. The replaced counter admitted the oversized response for all three chunkings. Unknown updates stayed unclassified. Retain the state transition alongside the comparison.
 
 The next question is who can see the output when the reader fails. The loopback adapter withheld a partially filled buffer. The generated reader alone would expose earlier chunks to any supplied sink. Try two compositions using the same reader, one writing directly and the other publishing only after success. Check the externally visible bytes after a late size rejection and a mid-stream read failure. Can a recipe distinguish those compositions without changing the identity of the shared reader?
+
+## Publication check
+
+The same generated reader produced six visible bytes on both successful paths. Direct output exposed three bytes after a read error and 10 MiB after a late rejection. Staging exposed zero in both cases. Attach that observation to the composition, with its sink and failure assumptions. The next open question is whether Plane can infer the publication boundary from the calling code instead of receiving a manually selected adapter.
