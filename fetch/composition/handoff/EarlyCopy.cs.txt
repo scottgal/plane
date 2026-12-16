@@ -1,0 +1,6 @@
+var original = File.ReadAllBytes(path);
+var copy = (byte[])original.Clone();
+if (!Matches(original)) return null;
+delay();
+beforeUse();
+return copy;

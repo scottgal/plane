@@ -181,3 +181,9 @@ The remaining gap is deriving the snapshot lifetime and identity from source. Ca
 [The alias experiment](fetch/composition/README.md#was-the-array-that-passed-verification-still-intact) replaced hand-assigned retention with read origins and uses across the delay. Multiple aliases counted once. A one-bit write through an alias invalidated the checked content despite identical array identity. The selector requires both source evidence and runtime probes.
 
 Next, test a defensive copy. Different array identities can preserve identical bytes. Can the analysis track which version was copied, then distinguish writes to the original from writes to the copy?
+
+## Does a copy preserve a verified value?
+
+[Defensive copy replay](fetch/composition/README.md#does-a-defensive-copy-preserve-verification) separated object identity from content version. Moving the same write across Clone changed both eligibility and the observed bytes. The selected native consumer returned the published value despite changes to the original array and the file. The analysis is conservative about independent reads and unrecognised transformations.
+
+Next, compare full-buffer copies with slices. Can the analyser infer exactly which byte range the digest covers and whether the consumer receives that range in order?

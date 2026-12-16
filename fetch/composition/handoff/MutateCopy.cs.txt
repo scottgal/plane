@@ -1,0 +1,8 @@
+var original = File.ReadAllBytes(path);
+if (!Matches(original)) return null;
+var copy = (byte[])original.Clone();
+var alias = copy;
+delay();
+alias[0] ^= 1;
+beforeUse();
+return copy;

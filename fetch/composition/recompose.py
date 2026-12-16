@@ -11,7 +11,8 @@ from run import FETCH, HERE, OriginWithPattern, ThreadingHTTPServer, extract, pi
 
 SOURCE = HERE/'handoff'
 # Only these reviewed snippets are executable. Eligibility comes from analysis and probes.
-REVIEWED = {'CheckThenReopen', 'RecheckThenReopen', 'VerifyAtUse', 'Capture', 'Alias', 'MutateAlias'}
+REVIEWED = {'CheckThenReopen', 'RecheckThenReopen', 'VerifyAtUse', 'Capture', 'Alias', 'MutateAlias',
+            'DefensiveCopy', 'LateCopy', 'MutateCopy', 'EarlyCopy'}
 SCHEDULES = ('stable', 'wrongPin', 'delay', 'beforeUse')
 
 
@@ -25,7 +26,7 @@ def select(recipe, evidence):
             continue
         flow = row.get('flow', {})
         if (flow.get('status') != 'recognised' or flow.get('sha256') != row['source']
-                or not flow['sameSnapshot'] or (policy == 'deliver' and not flow['capturedBeforeDelay'])
+                or flow.get('sameContent') is not True or (policy == 'deliver' and not flow['capturedBeforeDelay'])
                 or flow['retainedArrays'] * row['payloadBytes'] > recipe['maxRetainedBytes']):
             continue
         outcomes = row['outcomes']

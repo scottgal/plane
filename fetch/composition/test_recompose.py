@@ -16,9 +16,9 @@ class RecompositionTests(unittest.TestCase):
     def test_recomposition(self):
         self.assertEqual(self.record['recipe'], self.recipe)
         self.assertEqual(self.record['previousHandoff'], 'refuted')
-        self.assertEqual(select(self.recipe,self.rows), 'Capture')
-        self.assertEqual(self.record['selected'], 'Capture')
-        self.assertEqual(self.record['native']['outcomes'], self.rows['Capture']['outcomes'])
+        self.assertEqual(select(self.recipe,self.rows), 'DefensiveCopy')
+        self.assertEqual(self.record['selected'], 'DefensiveCopy')
+        self.assertEqual(self.record['native']['outcomes'], self.rows['DefensiveCopy']['outcomes'])
         self.assertEqual(self.record['native']['outcomes'], dict(
             stable='correct', wrongPin='rejected', delay='correct', beforeUse='correct'))
 
@@ -76,6 +76,55 @@ class RecompositionTests(unittest.TestCase):
                            'if (payload.Length == 0) return null;']:
                 path.write_text(source.replace('beforeUse();', effect + ' beforeUse();'))
                 self.assertEqual(extract(path,'handoff')['status'], 'unknown')
+
+    def test_verified_version_can_cross_a_copy(self):
+        for name in ('EarlyCopy', 'DefensiveCopy'):
+            row = self.rows[name]
+            flow = row['flow']
+            self.assertNotEqual(flow['verified'], flow['returned'])
+            self.assertFalse(flow['sameSnapshot'])
+            self.assertTrue(flow['sameContent'])
+            self.assertEqual(flow['verifiedVersion'], flow['returnedVersion'])
+            self.assertEqual(flow['retainedArrays'], 1)
+            self.assertEqual(select(self.recipe, {name:row}), name)
+            self.assertEqual(row['outcomes'], self.rows['Capture']['outcomes'])
+
+    def test_mutation_order_and_destination(self):
+        for name in ('LateCopy','MutateCopy'):
+            row = self.rows[name]
+            flow = row['flow']
+            self.assertFalse(flow['sameContent'])
+            self.assertNotEqual(flow['verifiedVersion'], flow['returnedVersion'])
+            self.assertEqual(row['outcomes']['stable'], 'wrong bytes')
+            row['outcomes'] = self.rows['Capture']['outcomes']
+            self.assertIsNone(select(self.recipe, {name:row}))
+        late = self.rows['LateCopy']['flow']
+        self.assertLess(late['mutations'][0]['line'], late['copies'][0]['line'])
+        mutated = self.rows['MutateCopy']['flow']
+        self.assertEqual(mutated['mutations'][0]['id'], mutated['returned'])
+
+    def test_retention_counts_objects_and_copy_chain_preserves_version(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/'Program.cs'
+            source = render('EarlyCopy').replace('beforeUse();',
+                'var another = (byte[])copy.Clone(); original[0] ^= 1; beforeUse();')
+            path.write_text(source.replace('return copy;', 'return another;'))
+            flow = extract(path,'handoff')
+            self.assertTrue(flow['sameContent'])
+            self.assertEqual(flow['retainedArrays'], 2)
+            self.assertEqual(len(flow['copies']), 2)
+            self.assertEqual(flow['copies'][1]['fromId'], flow['copies'][0]['toId'])
+            # A clone made after delay still carries the pre-delay read.
+            self.assertTrue(flow['capturedBeforeDelay'])
+
+    def test_version_at_verification_is_frozen(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/'Program.cs'
+            path.write_text(render('EarlyCopy').replace('if (!Matches(original))',
+                'original[0] ^= 1; if (!Matches(original))'))
+            flow = extract(path,'handoff')
+            self.assertFalse(flow['sameContent'])
+            self.assertEqual(flow['writesAfterCheck'], [])
 
     def test_partial_or_invalid_results(self):
         row = self.rows['Capture']

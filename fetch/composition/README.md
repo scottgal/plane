@@ -130,7 +130,7 @@ From Plane's root, run `sh fetch/composition/run.sh --assumptions` for a fresh e
 
 ## Can we replace a failed handoff?
 
-Run `sh fetch/composition/run.sh --recompose` to repeat the assumption experiment and build six small .NET 11 consumers from [reviewed fragments](handoff/). The [recipe](handoff/recipe.json) asks for delivery of pinned bytes after a delay. The publisher stays fixed. The original claim about the path is still refuted. The new question is what the consumer receives.
+Run `sh fetch/composition/run.sh --recompose` to repeat the assumption experiment and build ten small .NET 11 consumers from [reviewed fragments](handoff/). The [recipe](handoff/recipe.json) asks for delivery of pinned bytes after a delay. The publisher stays fixed. The original claim about the path is still refuted. The new question is what the consumer receives.
 
 A test callback replaces a 16,643-byte document with zeros of the same length at one of two points. The harness compares the output byte for byte with the source. Every candidate also has to deliver an unchanged file and reject a wrong SHA-256 pin.
 
@@ -143,7 +143,7 @@ A test callback replaces a 16,643-byte document with zeros of the same length at
 | Verify and return through different aliases | Correct | Correct |
 | Flip one bit through an alias after verification | Wrong bytes | Wrong bytes |
 
-The [selector](recompose.py) tries to retain the current implementation, then takes the first eligible alternative in recipe order. If rejection on change is acceptable, VerifyAtUse qualifies. If delivery is required after a successful capture, Capture wins. With no payload retention allowed across the delay, none of these six can meet the delivery requirement. Retained bytes count distinct read origins used across the delay, multiplied by fixture size. They do not measure peak memory or garbage collection.
+The [selector](recompose.py) tries to retain the current implementation, then takes the first eligible alternative in recipe order. If rejection on change is acceptable, VerifyAtUse qualifies. If delivery is required after a successful capture, the current recipe prefers DefensiveCopy among eligible choices. With no payload retention allowed across the delay, none of these ten can meet the delivery requirement. Retained bytes count distinct arrays used across the delay, multiplied by fixture size. They do not measure peak memory or garbage collection.
 
 The selected source is compiled again with NativeAOT and all four probes repeat. Finally the unchanged publisher downloads a fresh document. The native consumer receives its actual output path. The path changes before use while the consumer still delivers the original bytes. Compare the three hashes in [the integration result](handoff/observed.json).
 
@@ -155,6 +155,23 @@ The [Roslyn analysis](../../Handoff.cs) reads the assembled Deliver function. Ea
 
 In [Alias](handoff/Alias.cs.txt), three names refer to one payload. Checking one alias and returning another passed all four probes and cost one retained payload. [MutateAlias](handoff/MutateAlias.cs.txt) returned the very array it checked, but changed one byte through another name. Even on the stable path the consumer received different bytes.
 
-The selector requires both an intact snapshot and passing behavioural evidence. It rejects a source hash mismatch. The delivery policy also requires capture before the delay. The fragment names still identify the reviewed executable set and preference order. They no longer specify retention.
+The selector requires both the verified content version and passing behavioural evidence. It rejects a source hash mismatch. The delivery policy also requires capture before the delay. The fragment names still identify the reviewed executable set and preference order. They no longer specify retention.
 
 To inspect an assembled harness run `dotnet run -c Release -- handoff path/to/Program.cs`. This is a restricted source analysis of straight-line local aliases and a specific byte mutation. It assumes the fixed harness, file-only callbacks and ordinary library semantics. Reassignment, arbitrary helper calls and additional branches return unknown. Logical retention describes use across a boundary, independently of runtime object lifetime.
+
+## Does a defensive copy preserve verification?
+
+A read introduces an array identity and a content version. An alias shares both. A recognised byte-array Clone allocates a separate identity and inherits the source version at that statement. A write through any alias advances the version of the affected array. The verifier records the version it checked. The selector compares that with the version reaching the consumer.
+
+| Order of operations | Returned content | Stable file probe |
+|---|---|---|
+| Copy, verify original, return copy | Verified version | Correct |
+| Verify, copy, change original, return copy | Verified version | Correct |
+| Verify, change original, copy, return copy | Later version | Wrong bytes |
+| Verify, copy, change copy through alias, return copy | Later version | Wrong bytes |
+
+[DefensiveCopy](handoff/DefensiveCopy.cs.txt) and [LateCopy](handoff/LateCopy.cs.txt) differ only in when the original is changed. Both return a new object. Only the first preserves the checked bytes. The recipe places DefensiveCopy before Capture to exercise the new path in NativeAOT. This ordering makes no performance claim. The original and clone coexist briefly, but only the copy is used across the delay.
+
+The [flow records](handoff/observed.json) distinguish sameSnapshot (same array and version) from sameContent (same version). Version IDs are local to one analysis. Different versions mean equivalence was not established. Two independent reads can happen to agree, and two writes could cancel each other. The analysis conservatively declines both cases.
+
+These probes use a nonempty payload because the mutation controls flip a bit in the first byte. Only the explicit byte-array Clone pattern is modelled. Other copying APIs and arbitrary helper calls remain outside this spike.
