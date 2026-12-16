@@ -46,10 +46,13 @@ def discover(site,bounds,sample):
     return close(update,observed(sample,bounds[1]-bounds[0]) | {'partialExact'},STATES,relation)
 
 
+DOMAIN = '(and (= start 4092) (= end 4100) (<= 0 offset 10485760) (<= (- 2147483648) copied 2147483647))'
+
+
 def close(update,states,universe,relation):
     states = set(states)
     seed = sorted(states)
-    domain = '(and (= start 4092) (= end 4100) (<= 0 offset 10485760) (<= (- 2147483648) copied 2147483647))'
+    domain = DOMAIN
     # The old induction model's "allowed" includes exact progress. Using it
     # here would silently assume the property we are trying to learn.
     guard = '(and (<= 1 size 4096) (<= size (- 10485760 offset)))'

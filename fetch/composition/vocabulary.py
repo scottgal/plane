@@ -38,8 +38,8 @@ def extract(site,methods,entries):
 
 
 class Vocabulary:
-    def __init__(self,terms):
-        self.pairs = list(combinations(terms,2))
+    def __init__(self,terms,*,omit=()):
+        self.pairs = [pair for pair in combinations(terms,2) if pair not in omit]
         self.states = [''.join(bits) for bits in product('01',repeat=len(self.pairs))]
 
     def encode(self,coverage,count,length):

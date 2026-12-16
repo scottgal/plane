@@ -1,0 +1,126 @@
+{
+  "catchUp": {
+    "status": "counterexample",
+    "kind": "late",
+    "trace": [
+      {
+        "predicates": [
+          "coverage == count"
+        ],
+        "possible": [
+          "early",
+          "late"
+        ],
+        "guarantees": [],
+        "firstOverlap": {
+          "early": "unsat",
+          "late": "sat"
+        }
+      }
+    ],
+    "replay": {
+      "plan": [
+        6,
+        4094
+      ],
+      "covered": 8,
+      "count": 7
+    }
+  },
+  "finalise": {
+    "status": "counterexample",
+    "kind": "early",
+    "trace": [
+      {
+        "predicates": [
+          "coverage == count"
+        ],
+        "possible": [
+          "early",
+          "late"
+        ],
+        "guarantees": [],
+        "firstOverlap": {
+          "early": "sat"
+        }
+      }
+    ],
+    "replay": {
+      "plan": [
+        4094,
+        6
+      ],
+      "covered": 2,
+      "count": 8
+    }
+  },
+  "completionOnly": {
+    "status": "proved",
+    "trace": [
+      {
+        "predicates": [
+          "coverage == count"
+        ],
+        "possible": [
+          "early",
+          "late"
+        ],
+        "guarantees": [],
+        "firstOverlap": {
+          "early": "unsat",
+          "late": "unsat"
+        },
+        "refine": "early"
+      },
+      {
+        "predicates": [
+          "coverage == count",
+          "count == length"
+        ],
+        "possible": [
+          "late"
+        ],
+        "guarantees": [],
+        "firstOverlap": {
+          "late": "unsat"
+        },
+        "refine": "late"
+      },
+      {
+        "predicates": [
+          "coverage == count",
+          "coverage == length",
+          "count == length"
+        ],
+        "possible": [],
+        "guarantees": [
+          "finalOutput",
+          "firstComplete"
+        ]
+      }
+    ],
+    "retained": [
+      "coverage == length",
+      "count == length"
+    ]
+  },
+  "direct": {
+    "status": "proved",
+    "trace": [
+      {
+        "predicates": [
+          "coverage == count"
+        ],
+        "possible": [],
+        "guarantees": [
+          "finalOutput",
+          "firstComplete",
+          "perCopy"
+        ]
+      }
+    ],
+    "retained": [
+      "coverage == count"
+    ]
+  }
+}

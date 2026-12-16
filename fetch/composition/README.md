@@ -578,3 +578,23 @@ Plane pairs the available values, generates equality tests and explores their tr
 EitherWay makes the same comparison but returns the bytes either way. Ignoring that branch leaves only coverage == count. The direct reader still proves exact progress. For completionOnly, a false bit now covers both harmless underreporting and premature completion. Plane loses the ability to distinguish them. This is a loss of precision in the analysis, not evidence of a new reader defect.
 
 The decoder recognises a small family of IL operands, including either order of the equality test. The mapping from spans to coverage, the use of equality and the contract goals are supplied. This experiment varies the proof vocabulary independently of the existing selector.
+
+## Which comparison should Plane add next?
+
+Run `python3 fetch/composition/refine.py` for the [refinement trace](stream/refinement-observed.json). SingleCopy needs to know whether its first overlapping copy completed the slice. Start with one bit of information. Does the reported count equal the number of requested bytes copied?
+
+For completionOnly the answer can be no. That single bit groups a reader reporting zero after copying one byte together with a reader reporting eight after copying one. Only the second would cause SingleCopy to publish prematurely.
+
+Plane checks each possible discrepancy against the extracted update at the first overlapping read. At that point the counter must still be zero. Every prefix up to offset 4,092 fits within one read, so the solver can check reachability without guessing the preceding schedule. A feasible mismatch stops the search. The replay harness then looks for the same failure in the diagnostic samples.
+
+For completionOnly neither mismatch is feasible. Plane tries the smallest subsets of unused comparisons that eliminate the current discrepancy from the inductive model.
+
+| Comparison added | Possibilities remaining |
+| --- | --- |
+| coverage == count | Early or missed completion |
+| count == length | Missed completion |
+| coverage == length | Neither |
+
+Removing the original comparison and repeating the proof still succeeds. The two completion tests suffice. The direct reader needed only the original comparison. The finalise reader reported eight after two bytes, while catchUp reported seven after eight. Those failures survived the concrete check.
+
+This spike only refines the recognised first-copy decision on the fixed fixture. It checks a stronger all-step invariant before accepting a result. Exhausting the available comparisons without a proof or concrete first-copy discrepancy yields unknown. Greedy deletion makes no global minimality claim. The selector remains unchanged.

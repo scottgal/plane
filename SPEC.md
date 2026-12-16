@@ -331,3 +331,9 @@ Next, can Plane derive the comparison vocabulary from the compiled consumer's br
 [IL-derived comparisons](fetch/composition/README.md#can-the-consumer-supply-the-missing-comparison) recovered the four reader classifications by pairing values from a reviewed copy block and an observable consumer branch. A separately compiled reversal of the operands gave identical results. When the branch had no observable effect, dropping the payload length made the abstraction too coarse to establish completionOnly's guarantee.
 
 Next, can a failed proof direct refinement? Start with only coverage and count, use a spurious early-completion state to request another comparison, and check whether the refined model still admits a real early report.
+
+## Can a failed proof guide refinement?
+
+[Counterexample-guided refinement](fetch/composition/README.md#which-comparison-should-plane-add-next) distinguished two spurious completionOnly failures from genuine early and missed completion. After adding the comparisons needed for the decision, Plane could discard its initial exact-count comparison and still prove the contract.
+
+Next, can Plane retain the successful comparison set as a reusable proof strategy for another reader, while rechecking the new implementation and falling back to refinement when needed?
