@@ -4,7 +4,7 @@ static class Reader
 {
     public static byte[]? Read(Stream input, string expected)
     {
-        if (input.Length is < 12 or > 10485760) return null;
+        if (input.Length is < $end or > 10485760) return null;
         var data = new byte[(int)input.Length];
         var offset = 0;
         while (offset < data.Length)
@@ -13,6 +13,6 @@ static class Reader
             if (n == 0) return null;
             offset += n;
         }
-        return Convert.ToHexStringLower(SHA256.HashData(data)) == expected ? data[4..12] : null;
+        return Convert.ToHexStringLower(SHA256.HashData(data)) == expected ? data[$start..$end] : null;
     }
 }

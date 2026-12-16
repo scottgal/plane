@@ -11,7 +11,7 @@ static class Proof
     {
         Prove.Assume(offset >= 0 && offset <= 10485760 && size > 0 && size <= 4096);
         var included = index >= Reader.First(offset) && index < Reader.Last(offset, size);
-        return included == (index >= 4 && index < 12 && index >= offset && index < (long)offset + size);
+        return included == (index >= $start && index < $end && index >= offset && index < (long)offset + size);
     }
 
     [Prove]
@@ -23,11 +23,24 @@ static class Proof
         if (first >= last) return true;
         var count = last - first;
         return first - offset >= 0 && first - offset + count <= size &&
-               first - 4 >= 0 && first - 4 + count <= 8;
+               first - $start >= 0 && first - $start + count <= $length;
+    }
+
+    static int Covered(int position) =>
+        position <= $start ? 0 : position >= $end ? $length : position - $start;
+
+    [Prove]
+    static bool Progress(int offset, int size)
+    {
+        Prove.Assume(offset >= 0 && offset <= 10485760 && size > 0 && size <= 4096);
+        var first = Reader.First(offset);
+        var last = Reader.Last(offset, size);
+        var count = first < last ? last - first : 0;
+        return Covered(offset) + count == Covered(offset + size);
     }
 
     [Prove]
     static bool Release(int total, int copied, bool matches) =>
         Reader.CanRelease(total, copied, matches) ==
-        (matches && total >= 12 && total <= 10485760 && copied == 8);
+        (matches && total >= $end && total <= 10485760 && copied == $length);
 }

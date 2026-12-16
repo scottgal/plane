@@ -1,5 +1,7 @@
-"""Whole-document verification with bounded private staging for one fixed interval."""
+"""Whole-document verification with bounded private staging for a recipe-defined interval."""
 import json
+from hashlib import shake_256
+from string import Template
 from pathlib import Path
 import shutil
 import subprocess
@@ -11,17 +13,32 @@ from recompose import challenge, handoff, requested
 from run import FETCH, HERE, OriginWithPattern, ThreadingHTTPServer
 
 SOURCE = HERE/'stream'
-OBLIGATIONS = {'Intersection','CopyBounds','Release'}
+OBLIGATIONS = {'Intersection','CopyBounds','Progress','Release'}
 
 
-def compile_reader(work, sdk, name, native=False):
+def interval(recipe):
+    bounds = recipe['range']
+    if (not isinstance(bounds, list) or len(bounds) != 2
+            or any(type(x) != int for x in bounds)
+            or not 0 <= bounds[0] < bounds[1] <= 10 * 1024 * 1024):
+        raise ValueError('Expected a nonempty half-open interval within 10 MiB')
+    return bounds
+
+
+def render(stem, recipe):
+    start, end = interval(recipe)
+    template = Template((SOURCE/(stem+'.cs.txt')).read_text())
+    return template.substitute(start=start, end=end, length=end-start)
+
+
+def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None):
     work.mkdir()
     source = {'Whole':'Whole', 'Streamed':'Reader'}[name]
     shutil.copy(FETCH/'Fetch.csproj', work/'Fetch.csproj')
-    for stem in ('Program', source):
-        shutil.copy(SOURCE/(stem+'.cs.txt'), work/(stem+'.cs'))
+    shutil.copy(SOURCE/'Program.cs.txt', work/'Program.cs')
+    (work/(source+'.cs')).write_text(render(source, recipe))
     if name == 'Streamed' and not native:
-        shutil.copy(SOURCE/'Proof.cs.txt',work/'Proof.cs')
+        (work/'Proof.cs').write_text(render('Proof', proof_recipe or recipe))
     cmd = [sdk,'publish' if native else 'build',work/'Fetch.csproj','-c','Release',
            '-p:NativeClient=true','-p:AssemblyName=reader','-warnaserror','-o',work/'out']
     if not native:
@@ -31,16 +48,18 @@ def compile_reader(work, sdk, name, native=False):
     return ([exe] if native else [sdk,exe]), digest(exe.read_bytes())
 
 
-def prove(root, dll, core):
+def prove(root, dll, core, expected='proved'):
     results = {}
     for name in sorted(OBLIGATIONS):
-        raw = subprocess.check_output([root/'tools/dotnet-prove',dll,'--corelib',core,
-                                       '--only',name,'--report','json'],timeout=60)
-        report = json.loads(raw)
+        proc = subprocess.run([root/'tools/dotnet-prove',dll,'--corelib',core,
+                                       '--only',name,'--report','json'],timeout=60,stdout=subprocess.PIPE)
+        if expected == 'proved':
+            proc.check_returncode()
+        report = json.loads(proc.stdout)
         if report['error'] or len(report['checks']) != 1:
             raise ValueError(report)
         row = report['checks'][0]
-        if not row['signature'].startswith('Proof::'+name+'(') or row['status'] != 'proved':
+        if not row['signature'].startswith('Proof::'+name+'(') or row['status'] != expected:
             raise ValueError(row)
         results[name] = row['status']
     return results
@@ -67,23 +86,27 @@ def probe(work, command, payload, recipe):
             raise ValueError((name,proc.returncode,actual))
         results[name] = 'correct' if ok else 'rejected'
 
-    for width in (1,3,4,5,7,8,11,12,13):
-        case(f'split-{width}',payload[:97],True,f'split-{width}')
-    case('exact',payload[:12],True)
-    case('short',payload[:11],False)
+    _, end = interval(recipe)
+    # Distinct bytes across pages catch offsets that alias on the repeating publication.
+    fixture = shake_256(b'plane split reads').digest(min(end + 85, len(payload)))
+    for width in WIDTHS:
+        case(f'split-{width}',fixture,True,f'split-{width}')
+    case('exact',fixture[:end],True)
+    case('short',fixture[:end-1],False)
     case('empty',b'',False)
     case('interrupted',payload,False,'interrupt')
     case('oversize',payload+b'x',False)
     case('watch',payload,True,'watch')
     case('lastByteChanged',payload[:-1]+bytes([payload[-1]^1]),False,'watch',digest(payload))
-    return dict(allocatedBytes=allocated, outcomes=results)
+    return dict(interval=interval(recipe), allocatedBytes=allocated, outcomes=results)
 
 
 def select(recipe, rows):
     for name in recipe['preference']:
         row = rows.get(name)
         samples = row.get('allocatedBytes', []) if row else []
-        if (len(samples) != 5 or any(type(n) != int or n <= 0 for n in samples)
+        if (not row or row.get("interval") != interval(recipe)
+                or len(samples) != 5 or any(type(n) != int or n <= 0 for n in samples)
                 or max(samples) > recipe['maxAllocatedBytes']):
             continue
         if name == 'Streamed' and row.get('proofs') != dict.fromkeys(OBLIGATIONS,'proved'):
@@ -93,22 +116,23 @@ def select(recipe, rows):
     return None
 
 
+WIDTHS = (1,3,4,5,7,8,11,12,13,4093,4095,4096)
 EXPECTED = {k:'correct' for k in ('stable','delay','beforeUse','exact','watch')}
-EXPECTED.update({f'split-{n}':'correct' for n in (1,3,4,5,7,8,11,12,13)})
+EXPECTED.update({f'split-{n}':'correct' for n in WIDTHS})
 EXPECTED.update({k:'rejected' for k in ('wrongPin','short','empty','interrupted','oversize','lastByteChanged')})
 
 
-def run(root,sdk,core,base):
-    recipe = json.loads((SOURCE/'recipe.json').read_text())
-    if recipe['range'] != [4,12]:
-        raise ValueError('Only the reviewed interval is supported')
+def run(root,sdk,core,base,mode):
+    filename = {'--stream':'recipe.json', '--stream-crossing':'crossing.json'}[mode]
+    recipe = json.loads((SOURCE/filename).read_text())
+    interval(recipe)
     original = experiment(root,sdk,core,base)
     publisher = original['steps']['freshObservation']['required']['assembly']
     payload = (root/'isolated/pinned/page').read_bytes()
     rows = {}
     for name in recipe['preference']:
         work = root/name
-        command, binary = compile_reader(work,sdk,name)
+        command, binary = compile_reader(work,sdk,name,recipe)
         row = probe(work,command,payload,recipe)
         row['binary'] = binary
         if name == 'Streamed':
@@ -118,13 +142,21 @@ def run(root,sdk,core,base):
     if chosen != 'Streamed':
         raise ValueError(rows)
     work = root/'native'
-    command,binary = compile_reader(work,sdk,chosen,True)
+    command,binary = compile_reader(work,sdk,chosen,recipe,True)
     native = probe(work,command,payload,recipe)
     if native['outcomes'] != EXPECTED or max(native['allocatedBytes']) > recipe['maxAllocatedBytes']:
         raise ValueError(native)
-    return dict(recipe=recipe, publisher=publisher, payloadBytes=len(payload), candidates=rows,
-                selected=chosen, native=dict(native,binary=binary),
-                integration=handoff(root,sdk,base,publisher,command,digest(payload),recipe))
+    sources = {stem:digest(render(stem,recipe).encode()) for stem in ('Reader','Proof','Whole')}
+    report = dict(recipe=recipe, sources=sources, publisher=publisher, payloadBytes=len(payload),
+                  candidates=rows, selected=chosen, native=dict(native,binary=binary),
+                  integration=handoff(root,sdk,base,publisher,command,digest(payload),recipe))
+    if mode == '--stream-crossing':
+        # Negative control. Keep the original reader but compile the new obligations against it.
+        old = json.loads((SOURCE/'recipe.json').read_text())
+        stale, binary = compile_reader(root/'stale',sdk,'Streamed',old,proof_recipe=recipe)
+        report['staleReader'] = dict(interval=interval(old), binary=binary,
+                                     proofs=prove(root,stale[-1],core,expected='refuted'))
+    return report
 
 
 if __name__ == '__main__':
@@ -133,6 +165,6 @@ if __name__ == '__main__':
         Thread(target=http.serve_forever,daemon=True).start()
         try:
             print(json.dumps(run(Path(sys.argv[1]),sys.argv[2],sys.argv[3],
-                                 f'http://127.0.0.1:{http.server_port}'),indent=2))
+                                 f'http://127.0.0.1:{http.server_port}',sys.argv[4]),indent=2))
         finally:
             http.shutdown()

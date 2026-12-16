@@ -8,8 +8,8 @@ trap 'rm -rf "$tmp"' EXIT
 dotnet tool install DotNetProve --version 0.1.6 --tool-path "$tmp/tools" >&2
 core=$("$sdk" --list-runtimes | awk '/^Microsoft.NETCore.App 11[.]/ {v=$2; sub(/^.* \[/,""); sub(/]$/,""); print $0 "/" v "/System.Private.CoreLib.dll"}' | tail -1)
 test -f "$core"
-if [ "${1:-}" = "--stream" ]; then
-    python3 fetch/composition/streaming.py "$tmp" "$sdk" "$core"
+if [ "${1:-}" = "--stream" ] || [ "${1:-}" = "--stream-crossing" ]; then
+    python3 fetch/composition/streaming.py "$tmp" "$sdk" "$core" "$1"
     exit
 fi
 if [ "${1:-}" = "--recompose" ] || [ "${1:-}" = "--ranges" ] || [ "${1:-}" = "--views" ]; then

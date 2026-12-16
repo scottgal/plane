@@ -1,14 +1,17 @@
 import json
 import unittest
 
-from streaming import SOURCE, EXPECTED, OBLIGATIONS, select
+from streaming import SOURCE, EXPECTED, OBLIGATIONS, select, render, digest
 
 
 class StreamingTests(unittest.TestCase):
+    record = 'observed.json'
+    specification = 'recipe.json'
+
     def setUp(self):
-        self.report = json.loads((SOURCE/'observed.json').read_text())
+        self.report = json.loads((SOURCE/self.record).read_text())
         self.rows = self.report['candidates']
-        self.recipe = json.loads((SOURCE/'recipe.json').read_text())
+        self.recipe = json.loads((SOURCE/self.specification).read_text())
 
     def test_resource_selection(self):
         self.assertEqual(self.report['payloadBytes'], 10 * 1024 * 1024)
@@ -43,3 +46,36 @@ class StreamingTests(unittest.TestCase):
     def test_absent_outcomes(self):
         del self.rows['Streamed']['outcomes']
         self.assertIsNone(select(self.recipe, self.rows))
+
+    def test_generated_sources(self):
+        for stem in ('Reader', 'Whole', 'Proof'):
+            self.assertEqual(self.report['sources'][stem], digest(render(stem, self.recipe).encode()))
+        for row in [*self.rows.values(), self.report['native']]:
+            self.assertEqual(row['interval'], self.recipe['range'])
+
+    def test_reject_other_interval(self):
+        self.assertIsNone(select(dict(self.recipe, range=[5,13]), self.rows))
+
+
+class CrossingTests(StreamingTests):
+    record = 'crossing-observed.json'
+    specification = 'crossing.json'
+
+    def test_stale_reader_refuted(self):
+        stale = self.report['staleReader']
+        self.assertEqual(self.recipe['range'], [4092,4100])
+        self.assertEqual(stale['interval'], [4,12])
+        self.assertEqual(stale['proofs'], dict.fromkeys(OBLIGATIONS,'refuted'))
+
+
+class GenerationTests(unittest.TestCase):
+    def test_reject_invalid_bounds(self):
+        for bounds in (None, [], [0], [-1,4], [1,1], [9,5], [True,4], [0,4.5],
+                       [0,10485761], ['0',4], [0,1,2]):
+            with self.subTest(bounds=bounds), self.assertRaises(ValueError):
+                render('Reader', {'range':bounds})
+
+    def test_width_is_derived(self):
+        proof = render('Proof', {'range':[4094,4105]})
+        self.assertIn('copied == 11', proof)
+        self.assertIn('first - 4094 + count <= 11', proof)

@@ -205,3 +205,9 @@ Next, test a streaming implementation that hashes each chunk while copying only 
 [Streaming replay](fetch/composition/README.md#can-we-verify-the-whole-document-while-keeping-eight-bytes) selected a 4 KiB streaming reader under a 64 KiB managed allocation budget. Both readers passed the behaviour checks. Only the streaming reader met the budget. Its NativeAOT build allocated 4,704 managed bytes per measured read and rejected a changed final byte outside the requested interval. The IL checks cover overlap, copy bounds and the release predicate.
 
 Next, can the recipe generate those checks for a different interval? Request eight bytes spanning the 4 KiB boundary and compare the result with a whole-document reference under different read schedules.
+
+## Can a recipe move the range and its verification together?
+
+[Crossing replay](fetch/composition/README.md#what-if-the-requested-bytes-cross-a-buffer-boundary) generated both readers and four proof obligations for [4092,4100). All four proved for the specialised reader and all four were refuted against the old [4,12) implementation. Each build passed 23 runtime cases. The native streaming reader stayed within the allocation budget.
+
+Next, keep the interval correct but alter the destination offset of a copy. Can we catch a byte-order error that preserves the count and stays inside the output array?

@@ -221,14 +221,26 @@ The [recipe](stream/recipe.json) prefers Whole and allows 65,536 bytes of manage
 
 | Build | Managed bytes per read, five warm samples | Runtime cases passed |
 |---|---:|---:|
-| Whole | 10,486,312 to 10,494,384 | 20/20 |
-| Streamed | 4,704 to 4,760 | 20/20 |
-| Streamed, .NET 11 NativeAOT | 4,704 | 20/20 |
+| Whole | 10,486,240 to 10,494,384 | 23/23 |
+| Streamed | 4,704 to 4,760 | 23/23 |
+| Streamed, .NET 11 NativeAOT | 4,704 | 23/23 |
 
 The budget rules out Whole. The [measurements](stream/observed.json) cover opening, reading, hashing, extracting and disposing on the calling thread after one warm-up. They exclude output, test fixture changes and unmanaged allocations. They do not measure process peak memory or the publisher.
 
-DotNetProve checked three managed IL obligations. For offsets from zero through 10 MiB and chunk sizes from 1 through 4,096, the intersection selects exactly the overlapping indices and the copy fits both buffers. The release predicate requires a matching digest, an allowed length and eight copied bytes. The proof treats digest equality as an input. Loop progression, hashing, file operations and native execution rely on runtime evidence.
+DotNetProve checked four managed IL obligations. For offsets from zero through 10 MiB and chunk sizes from 1 through 4,096, the intersection selects exactly the overlapping indices and the copy fits both buffers. Progress checks that adding the chunk overlap to the expected prefix count gives the expected count at the next offset. The release predicate requires a matching digest, an allowed length and eight copied bytes. The proof treats digest equality as an input. Loop progression, hashing, file operations and native execution rely on runtime evidence.
 
-The probe forces short reads, interrupts the stream after 4 KiB and checks for premature output between reads. It also tries a corrupted final byte. In the integrated replay the native consumer delivered the requested slice even after replacement of the published file. Both candidates are hand-written for this one interval.
+The probe forces short reads, interrupts the stream after 4 KiB and checks for premature output between reads. It also tries a corrupted final byte. In the integrated replay the native consumer delivered the requested slice even after replacement of the published file. Both candidates use reviewed C# templates specialised to the recipe interval.
 
 Run `sh fetch/composition/run.sh --stream` to rebuild, prove and replay. Run `cd fetch/composition && python3 -m unittest test_streaming` to check selection against the saved evidence.
+
+## What if the requested bytes cross a buffer boundary?
+
+Change the recipe from [4,12) to [4092,4100). On full reads the first chunk contributes four bytes and the second contributes four. A shorter first read can change that split. The expected result is always the same Python slice of the original document.
+
+The [crossing recipe](stream/crossing.json) supplies two integers. Plane validates them, computes the length and renders the reader, whole-file control and four IL checks. The proof describes the interval in document coordinates independently of the reader's clipping helpers. A separate prefix calculation counts how many requested bytes precede a given position. Checking that count for one step still leaves the actual loop and byte order to runtime tests.
+
+In the [crossing replay](stream/crossing-observed.json) both managed readers and the native streaming build matched all 23 expectations each, including 12 forced read widths. Those fixtures use deterministic SHAKE-256 output because the published test document repeats every 256 bytes. An incorrect page offset could otherwise return identical bytes. The native build again allocated 4,704 managed bytes in each of five measured reads.
+
+As a negative control, Plane compiled the new checks against the old reader. All four were refuted. The result length alone would have accepted either range. Selection also rejects saved observations for a different interval.
+
+Run `sh fetch/composition/run.sh --stream-crossing` for the experiment and negative control. The generator specialises reviewed templates. This experiment covers two intervals and leaves arbitrary source synthesis open.

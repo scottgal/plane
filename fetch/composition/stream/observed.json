@@ -11,16 +11,25 @@
     ],
     "maxAllocatedBytes": 65536
   },
-  "publisher": "10a3891a10df3c38e3fc9b529497e5fe2ef7a53914e9388bac879c1e775d3ac7",
+  "sources": {
+    "Reader": "63ac36270bbc17788f2468d0ddb093dc2ccd2d35e259d0dac04e490b8f6cc9ef",
+    "Proof": "e1e6395ba8b681f78de47728335a957ad430fef5f28bec059e843f992384f0b5",
+    "Whole": "5be24c3607780826430a90a2f71481ba9334b3fc2280cffeb02e9d0b79ec086f"
+  },
+  "publisher": "6037372e3e0f08494e99ba6e3aa4a62bc6c93774c441417a60c246dc3ad8b8fc",
   "payloadBytes": 10485760,
   "candidates": {
     "Whole": {
+      "interval": [
+        4,
+        12
+      ],
       "allocatedBytes": [
         10494384,
         10486464,
         10494384,
         10486464,
-        10486312
+        10486240
       ],
       "outcomes": {
         "stable": "correct",
@@ -36,6 +45,9 @@
         "split-11": "correct",
         "split-12": "correct",
         "split-13": "correct",
+        "split-4093": "correct",
+        "split-4095": "correct",
+        "split-4096": "correct",
         "exact": "correct",
         "short": "rejected",
         "empty": "rejected",
@@ -44,9 +56,13 @@
         "watch": "correct",
         "lastByteChanged": "rejected"
       },
-      "binary": "46191e3be8398f539ec885a5108ecca9120be0c63668b45444f901c744b0b856"
+      "binary": "094cc4df1fdab583fe04f1b1d9648c6498bf040f9a3e47ea0b9e0a82b14fedea"
     },
     "Streamed": {
+      "interval": [
+        4,
+        12
+      ],
       "allocatedBytes": [
         4704,
         4704,
@@ -68,6 +84,9 @@
         "split-11": "correct",
         "split-12": "correct",
         "split-13": "correct",
+        "split-4093": "correct",
+        "split-4095": "correct",
+        "split-4096": "correct",
         "exact": "correct",
         "short": "rejected",
         "empty": "rejected",
@@ -76,16 +95,21 @@
         "watch": "correct",
         "lastByteChanged": "rejected"
       },
-      "binary": "990ad4c455743b263a2864e833ee91b97780d5ba5b93d294d18c8d516cb6862b",
+      "binary": "fa744e9b00f0304c5a791bf69e64b6d39b707b6001630ec0f750ffc5c3974c8f",
       "proofs": {
         "CopyBounds": "proved",
         "Intersection": "proved",
+        "Progress": "proved",
         "Release": "proved"
       }
     }
   },
   "selected": "Streamed",
   "native": {
+    "interval": [
+      4,
+      12
+    ],
     "allocatedBytes": [
       4704,
       4704,
@@ -107,6 +131,9 @@
       "split-11": "correct",
       "split-12": "correct",
       "split-13": "correct",
+      "split-4093": "correct",
+      "split-4095": "correct",
+      "split-4096": "correct",
       "exact": "correct",
       "short": "rejected",
       "empty": "rejected",
@@ -115,7 +142,7 @@
       "watch": "correct",
       "lastByteChanged": "rejected"
     },
-    "binary": "c71917781ef3a0b2b14e388f06b9bf69374ad7439cc279ca5fcc45a4929baabf"
+    "binary": "93f329cfdfab4cf023b7bb75b10f4cba7522afb9673da10dd3fc5770fb8e2088"
   },
   "integration": {
     "published": "aecf3c2ab8aca74852bca07b54136cecb3fdafdc35540068ed952c0b89538e0d",

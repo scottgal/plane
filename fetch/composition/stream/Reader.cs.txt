@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 
 static class Reader
 {
-    public const int Start = 4, End = 12, Limit = 10 * 1024 * 1024, Width = 4096;
+    public const int Start = $start, End = $end, Limit = 10 * 1024 * 1024, Width = 4096;
 
     public static int First(int offset) => offset < Start ? Start : offset;
     public static int Last(int offset, int size) => offset + size > End ? End : offset + size;

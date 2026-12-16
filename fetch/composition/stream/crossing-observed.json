@@ -1,0 +1,166 @@
+{
+  "recipe": {
+    "capability": "deliver ordered bytes [4092,4100) only after a whole-document SHA-256 match",
+    "range": [
+      4092,
+      4100
+    ],
+    "preference": [
+      "Whole",
+      "Streamed"
+    ],
+    "maxAllocatedBytes": 65536
+  },
+  "sources": {
+    "Reader": "888564745959722adbea095e5a5c899c8f3db39545d1ff8fdbc87b42b779484b",
+    "Proof": "c26417295ef879c7b60478ffae884488584bae1126e67186de9dd9cac2121aa1",
+    "Whole": "dc3e847e43705b474cd281b6219b700bf8ac9bb3530bc49ff21291d9d27bc33d"
+  },
+  "publisher": "f52ab273a42f51e22508d25a5e1861a2de7762b1a997ef5a79302cfe8d1f233e",
+  "payloadBytes": 10485760,
+  "candidates": {
+    "Whole": {
+      "interval": [
+        4092,
+        4100
+      ],
+      "allocatedBytes": [
+        10494384,
+        10486464,
+        10494384,
+        10486464,
+        10486240
+      ],
+      "outcomes": {
+        "stable": "correct",
+        "wrongPin": "rejected",
+        "delay": "correct",
+        "beforeUse": "correct",
+        "split-1": "correct",
+        "split-3": "correct",
+        "split-4": "correct",
+        "split-5": "correct",
+        "split-7": "correct",
+        "split-8": "correct",
+        "split-11": "correct",
+        "split-12": "correct",
+        "split-13": "correct",
+        "split-4093": "correct",
+        "split-4095": "correct",
+        "split-4096": "correct",
+        "exact": "correct",
+        "short": "rejected",
+        "empty": "rejected",
+        "interrupted": "rejected",
+        "oversize": "rejected",
+        "watch": "correct",
+        "lastByteChanged": "rejected"
+      },
+      "binary": "7467842b9c3cedf9efc59edd09de4657f94b6d5a3dcd85c2007fcff09ec4f0f4"
+    },
+    "Streamed": {
+      "interval": [
+        4092,
+        4100
+      ],
+      "allocatedBytes": [
+        4704,
+        4704,
+        4704,
+        4760,
+        4704
+      ],
+      "outcomes": {
+        "stable": "correct",
+        "wrongPin": "rejected",
+        "delay": "correct",
+        "beforeUse": "correct",
+        "split-1": "correct",
+        "split-3": "correct",
+        "split-4": "correct",
+        "split-5": "correct",
+        "split-7": "correct",
+        "split-8": "correct",
+        "split-11": "correct",
+        "split-12": "correct",
+        "split-13": "correct",
+        "split-4093": "correct",
+        "split-4095": "correct",
+        "split-4096": "correct",
+        "exact": "correct",
+        "short": "rejected",
+        "empty": "rejected",
+        "interrupted": "rejected",
+        "oversize": "rejected",
+        "watch": "correct",
+        "lastByteChanged": "rejected"
+      },
+      "binary": "b7d735347a668b6db7428c1ade72da7c31e7632c992b84bf50417304ac449ed9",
+      "proofs": {
+        "CopyBounds": "proved",
+        "Intersection": "proved",
+        "Progress": "proved",
+        "Release": "proved"
+      }
+    }
+  },
+  "selected": "Streamed",
+  "native": {
+    "interval": [
+      4092,
+      4100
+    ],
+    "allocatedBytes": [
+      4704,
+      4704,
+      4704,
+      4704,
+      4704
+    ],
+    "outcomes": {
+      "stable": "correct",
+      "wrongPin": "rejected",
+      "delay": "correct",
+      "beforeUse": "correct",
+      "split-1": "correct",
+      "split-3": "correct",
+      "split-4": "correct",
+      "split-5": "correct",
+      "split-7": "correct",
+      "split-8": "correct",
+      "split-11": "correct",
+      "split-12": "correct",
+      "split-13": "correct",
+      "split-4093": "correct",
+      "split-4095": "correct",
+      "split-4096": "correct",
+      "exact": "correct",
+      "short": "rejected",
+      "empty": "rejected",
+      "interrupted": "rejected",
+      "oversize": "rejected",
+      "watch": "correct",
+      "lastByteChanged": "rejected"
+    },
+    "binary": "3f390704de4964e78e7f4248e6b4c5f6cbbfa7b020d28c7a058e91875778cbbf"
+  },
+  "integration": {
+    "published": "aecf3c2ab8aca74852bca07b54136cecb3fdafdc35540068ed952c0b89538e0d",
+    "requested": "31ca2bb38aec879274fa64fafcb97acddd2d99fd819c53a7a9ae1348fbad2dfb",
+    "pathAfter": "e5b844cc57f57094ea4585e235f36c78c1cd222262bb89d53c94dcb4d6b3e55d",
+    "consumed": "31ca2bb38aec879274fa64fafcb97acddd2d99fd819c53a7a9ae1348fbad2dfb"
+  },
+  "staleReader": {
+    "interval": [
+      4,
+      12
+    ],
+    "binary": "7f56557db7ff9ea08d8f2ed0b06d629588ddf16d8fd24e66a05924b42bebad98",
+    "proofs": {
+      "CopyBounds": "refuted",
+      "Intersection": "refuted",
+      "Progress": "refuted",
+      "Release": "refuted"
+    }
+  }
+}
