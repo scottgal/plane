@@ -1,0 +1,415 @@
+{
+  "current": {
+    "calls": 110,
+    "bytesOffered": 461553816,
+    "caught": 17,
+    "first": {
+      "strict": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "dropLastByte": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong bytes"
+      },
+      "publishImmediately": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong bytes"
+      },
+      "integerSignal": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "loose": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "resetCount": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "countChunks": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "stopAtLimit": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "publishOnRejection": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "partial publication"
+      },
+      "stopAtShortRead": {
+        "size": 3,
+        "fault": "OSError",
+        "reason": "lost interruption"
+      },
+      "replaceOSError": {
+        "size": 3,
+        "fault": "OSError",
+        "reason": "unexpected or replaced OSError"
+      },
+      "swallowOSError": {
+        "size": 3,
+        "fault": "OSError",
+        "reason": "lost interruption"
+      },
+      "retryBeforeFullChunkOSError": {
+        "size": 3,
+        "fault": "OSError",
+        "reason": "lost interruption"
+      },
+      "replaceValueError": {
+        "size": 3,
+        "fault": "ValueError",
+        "reason": "unexpected or replaced ValueError"
+      },
+      "swallowValueError": {
+        "size": 3,
+        "fault": "ValueError",
+        "reason": "lost interruption"
+      },
+      "retryBeforeFullChunkValueError": {
+        "size": 3,
+        "fault": "ValueError",
+        "reason": "lost interruption"
+      },
+      "publishFullChunksValueError": {
+        "size": 8192,
+        "fault": "ValueError",
+        "reason": "partial publication"
+      }
+    }
+  },
+  "sizesOnly": {
+    "calls": 110,
+    "bytesOffered": 922746878,
+    "caught": 17,
+    "first": {
+      "rejectEmpty": {
+        "size": 0,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "integerSignal": {
+        "size": 0,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "strict": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "dropLastByte": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong bytes"
+      },
+      "publishImmediately": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong bytes"
+      },
+      "loose": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "resetCount": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "countChunks": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "stopAtLimit": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "publishOnRejection": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "partial publication"
+      },
+      "stopAtShortRead": {
+        "size": 10485759,
+        "fault": "OSError",
+        "reason": "lost interruption"
+      },
+      "replaceOSError": {
+        "size": 10485759,
+        "fault": "OSError",
+        "reason": "unexpected or replaced OSError"
+      },
+      "swallowOSError": {
+        "size": 10485759,
+        "fault": "OSError",
+        "reason": "lost interruption"
+      },
+      "publishFullChunksOSError": {
+        "size": 10485759,
+        "fault": "OSError",
+        "reason": "partial publication"
+      },
+      "replaceValueError": {
+        "size": 10485760,
+        "fault": "ValueError",
+        "reason": "unexpected or replaced ValueError"
+      },
+      "swallowValueError": {
+        "size": 10485760,
+        "fault": "ValueError",
+        "reason": "lost interruption"
+      },
+      "publishFullChunksValueError": {
+        "size": 10485760,
+        "fault": "ValueError",
+        "reason": "partial publication"
+      }
+    }
+  },
+  "payloadOnly": {
+    "calls": 110,
+    "bytesOffered": 461553816,
+    "caught": 20,
+    "first": {
+      "strict": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "dropLastByte": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong bytes"
+      },
+      "zeroFill": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong bytes"
+      },
+      "reverseChunk": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong bytes"
+      },
+      "reverseStream": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong bytes"
+      },
+      "publishImmediately": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong bytes"
+      },
+      "integerSignal": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "loose": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "resetCount": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "countChunks": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "stopAtLimit": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "publishOnRejection": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "partial publication"
+      },
+      "stopAtShortRead": {
+        "size": 3,
+        "fault": "OSError",
+        "reason": "lost interruption"
+      },
+      "replaceOSError": {
+        "size": 3,
+        "fault": "OSError",
+        "reason": "unexpected or replaced OSError"
+      },
+      "swallowOSError": {
+        "size": 3,
+        "fault": "OSError",
+        "reason": "lost interruption"
+      },
+      "retryBeforeFullChunkOSError": {
+        "size": 3,
+        "fault": "OSError",
+        "reason": "lost interruption"
+      },
+      "replaceValueError": {
+        "size": 3,
+        "fault": "ValueError",
+        "reason": "unexpected or replaced ValueError"
+      },
+      "swallowValueError": {
+        "size": 3,
+        "fault": "ValueError",
+        "reason": "lost interruption"
+      },
+      "retryBeforeFullChunkValueError": {
+        "size": 3,
+        "fault": "ValueError",
+        "reason": "lost interruption"
+      },
+      "publishFullChunksValueError": {
+        "size": 8192,
+        "fault": "ValueError",
+        "reason": "partial publication"
+      }
+    }
+  },
+  "combined": {
+    "calls": 110,
+    "bytesOffered": 880803844,
+    "caught": 20,
+    "first": {
+      "rejectEmpty": {
+        "size": 0,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "integerSignal": {
+        "size": 0,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "strict": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "stopAtShortRead": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong bytes"
+      },
+      "dropLastByte": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong bytes"
+      },
+      "zeroFill": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong bytes"
+      },
+      "reverseChunk": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong bytes"
+      },
+      "reverseStream": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong bytes"
+      },
+      "publishImmediately": {
+        "size": 10485760,
+        "fault": null,
+        "reason": "wrong bytes"
+      },
+      "loose": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "resetCount": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "countChunks": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "wrong signal"
+      },
+      "publishOnRejection": {
+        "size": 10485761,
+        "fault": null,
+        "reason": "partial publication"
+      },
+      "replaceOSError": {
+        "size": 10485759,
+        "fault": "OSError",
+        "reason": "unexpected or replaced OSError"
+      },
+      "swallowOSError": {
+        "size": 10485759,
+        "fault": "OSError",
+        "reason": "lost interruption"
+      },
+      "publishFullChunksOSError": {
+        "size": 10485759,
+        "fault": "OSError",
+        "reason": "partial publication"
+      },
+      "stopAtLimit": {
+        "size": 10485760,
+        "fault": "ValueError",
+        "reason": "lost interruption"
+      },
+      "replaceValueError": {
+        "size": 10485760,
+        "fault": "ValueError",
+        "reason": "unexpected or replaced ValueError"
+      },
+      "swallowValueError": {
+        "size": 10485760,
+        "fault": "ValueError",
+        "reason": "lost interruption"
+      },
+      "publishFullChunksValueError": {
+        "size": 10485760,
+        "fault": "ValueError",
+        "reason": "partial publication"
+      }
+    }
+  },
+  "comparison": {
+    "variants": 22,
+    "missedByAll": [],
+    "gained": [
+      "publishFullChunksOSError",
+      "rejectEmpty",
+      "reverseChunk",
+      "reverseStream",
+      "zeroFill"
+    ],
+    "lost": [
+      "retryBeforeFullChunkOSError",
+      "retryBeforeFullChunkValueError"
+    ]
+  }
+}

@@ -20,9 +20,12 @@ def probe(reader, group, size, sink):
     fault = {'OSError': OSError, 'ValueError': ValueError}.get(group)
     error = fault('limit') if fault else None
 
+    block = bytes(range(251))
+    payload = (block * (size // len(block) + 1))[:size]
+
     def chunks():
         for offset in range(0, size, 8192):
-            yield bytes(min(8192, size - offset))
+            yield payload[offset:offset + 8192]
         if error:
             raise error
 
@@ -40,9 +43,9 @@ def probe(reader, group, size, sink):
     except (OSError, ValueError) as exc:
         signal = 'raise ' + type(exc).__name__
         identity = exc is error
-    if signal == 'return True':
-        assert bytes(output) == bytes(size)
     visibility = 'visible' if output else 'withheld'
+    if signal == 'return True' and bytes(output) != payload:
+        visibility = 'corrupt'
     if group == 'OSError':
         return signal, visibility, identity, visibility
     if group == 'ValueError':

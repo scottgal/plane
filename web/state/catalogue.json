@@ -18,10 +18,10 @@
     },
     "stamps": {
       "shape": "4ee0ffdd02fa02e0c63d5689ecf6b17fdedd68c3401c9f1e9716045ea46e1953",
-      "success": "96fb210f0ed7d70ea46639d786fc58becb4202429dbfc9d266dfead51d40cede",
-      "rejected": "322752e223698d1b3b289179734c246a54dc3d0c62aab4d2665260d6104ef923",
-      "OSError": "57961109449b697a912c23d88d3ee560cb30492ed329c72beb84783ffaa3651f",
-      "ValueError": "adfbb00cb8ba097464373e5bcd02d431ed71f9c407b5ace227976e4330854011"
+      "success": "429d7df8abe56dad675b4dd9c1919e6cc2483cd0edb29f7d1d9e1d4bee577590",
+      "rejected": "2950b27a3403fdc5bcdb52062e63b3e069272620281477be91adf45bd9dda3da",
+      "OSError": "d3075425f760fa07d3d7748d37d76855785703057640616ad33307f0ee6148fc",
+      "ValueError": "b82d37e3f20e284662dd967ffabdfd58637d1a621a81b0cdc83e7ef1b52e9d11"
     }
   },
   "origin_site.py": {
@@ -43,10 +43,10 @@
     },
     "stamps": {
       "shape": "65e6b26bdb9d54c16d47052d3522300a8b53e76ca4787bc2f75c4bade4ff1331",
-      "success": "e8e565006134d9fb6ea54afc11f3ea6d7ef827ca64904710baca1c7eb488745d",
-      "rejected": "7fbaa49845aeefb55b575d5f58238368be2d361d284b8cccd55646b5ffc269c7",
-      "OSError": "a9fa60dc80aed8b23ae2a6ee28c1529674989a275b9b12a69e7460aa9fd9b04c",
-      "ValueError": "80f01ba81661b5c0ed7f7d5f2404092d9b0e047025d03ecf9986ef425edb2fe1"
+      "success": "92b53ff73fcae8a02eb393425a34630794e7a4e44cfa3c3039248fd2e60d60fd",
+      "rejected": "5eed1251c0dfe0f29325b736ae4a90bba8657d8d9da89488da25a0c028713bf6",
+      "OSError": "311a7c3ca8f7113142f8230471b9fc45b8f4fb1e9eedf9729eeb8a2dceec1ddb",
+      "ValueError": "53de452ba4d48aa9c839273b6433824590e4e3494e4fd190acca835ff61cc31d"
     }
   },
   "origin_boundary.py": {
@@ -68,10 +68,10 @@
     },
     "stamps": {
       "shape": "699b70dae50d341c9fb006c5005b23b45b7b34cd9467362741c3d659f654f338",
-      "success": "71bab3b5169d551e01e6fec147e5697c6445bc50da033dae12389a39a2960edf",
-      "rejected": "678ca9db62f6a19431fae100e5131521012b4550fead63c8a6bfd5df7bcbb3c9",
-      "OSError": "ef3febc3575625967a1e59f0c82cf4bee8e0ec59c3a2d7e8d9515e28b309124b",
-      "ValueError": "467a9b12f273911e4648844d88ec40e7bbd27ed9cdfdc463ee26640fb9722df8"
+      "success": "b12937f6860dd03d73db1474169b7420f14514a644115eff7f74a12c48d8eb73",
+      "rejected": "acbe8c889abc1444081642c13b1762e2ff3e1278a0e1dbd8ddeb8237e7b55a9a",
+      "OSError": "382313d089218c9a5796b84ed71ed4a17d1ae4cabf5fde080ae4296b8d214e31",
+      "ValueError": "0d1a52e60e51b1792e02f2a5d780ff8909f50495b813ce5fc768b7a9d19c5914"
     }
   },
   "bridged.py": {
@@ -93,10 +93,10 @@
     },
     "stamps": {
       "shape": "6bb1dbd836fb5326562917ff9446cc3a5a419739dcf61caae8b4fd78b10d43b6",
-      "success": "4e3d1042f4d945dcbfdba8dc9c603287fb86b9cf25a22168ef7caa9e48b2997d",
-      "rejected": "7d0e1dbda41ec6f375acc03ad623520a9d94f428c5dceb6e0b435ca3933ab9b2",
-      "OSError": "60af9d835b09e76e9225f40e666e1f1d7a8a3626fc2fb4063b02bed767c42ffc",
-      "ValueError": "b499f24bcaeca70b9802a458a5dfc883e01a9511834178b03a6466ad99c85feb"
+      "success": "e6e98c96b151417dabeb78af7a8d6f120148228dda2319214f7a3f11fe027702",
+      "rejected": "71f4bf44841d2a432e27f9f04d4e43b93155edf30297d89885eee4b7af4b93db",
+      "OSError": "3ae25311911a9b2d9cb19c7086a623234193f63c27a867d88f5caeff56c9f181",
+      "ValueError": "ca7f3e75b5c43f5dad7db338bbcfaa9252446667c427ad81323d8d6ed2cadc8f"
     }
   }
 }
