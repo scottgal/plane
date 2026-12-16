@@ -32,7 +32,9 @@ def render(stem, recipe):
     return template.substitute(start=start, end=end, length=end-start)
 
 
-GUARDS = {'branch':'size == 4094', 'badBranch':'size == 4094',
+COPY_VARIANTS = {'shiftSource','shortCopy','rewriteCopy'}
+GUARDS = {**dict.fromkeys(sorted(COPY_VARIANTS),'size == 4094'),
+          'branch':'size == 4094', 'badBranch':'size == 4094',
           'rewrite':'offset == 4097', 'lateBranch':'offset == 4097', 'overWidth':'size == 4097', 'afterRange':'offset == 4100'}
 
 
@@ -42,7 +44,21 @@ def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, 
     shutil.copy(FETCH/'Fetch.csproj', work/'Fetch.csproj')
     shutil.copy(SOURCE/'Program.cs.txt', work/'Program.cs')
     code = render(source, recipe)
-    if mutation in ('temporary','overwrite',*GUARDS):
+    if mutation in COPY_VARIANTS:
+        # Change the arguments of the actual copy only. Keep the count update intact.
+        source, length, dest = 'Source(first, offset)', 'last - first', 'Destination(first, last)'
+        marker = f'buffer.AsSpan({source}, {length})'
+        limit = 4094 if mutation == 'rewriteCopy' else 4095
+        setup = (f'int delta;\n                if ({GUARDS[mutation]}) delta = size - {limit};\n'
+                 '                else delta = 0;\n                ')
+        if mutation != 'shortCopy':
+            source += ' + delta'
+        if mutation != 'shiftSource':
+            length += ' + delta'
+        if mutation == 'rewriteCopy':
+            code = code.replace(f'result.AsSpan({dest})',f'result.AsSpan({dest} + delta)')
+        code = code.replace(marker,setup + f'buffer.AsSpan({source}, {length})')
+    elif mutation in ('temporary','overwrite',*GUARDS):
         marker = 'buffer.AsSpan(Source(first, offset), last - first)'
         code = code.replace('result.AsSpan(Destination(first, last))', 'result.AsSpan(target)')
         setup = 'var target = Destination(first, last);\n                '
@@ -188,7 +204,7 @@ def branch_control(root,sdk,core,recipe,payload,mutation):
                copySite=inspect_copy(root,cmd[-1]), **probe(work,cmd,payload,recipe))
     guard = GUARDS[mutation]
     site = row['copySite']
-    expected = {guard:mutation == 'branch', guard.replace('==','!='):True}
+    expected = {guard:mutation == 'branch', guard.replace('==','!='):mutation not in COPY_VARIANTS}
     if site['paths'] != expected or row['outcomes'] != EXPECTED:
         raise ValueError(site)
     paths = reachability(site,interval(recipe))
@@ -197,7 +213,7 @@ def branch_control(root,sdk,core,recipe,payload,mutation):
     checks = differences(site,interval(recipe),paths)
     if checks:
         row['differences'] = checks
-    good = mutation not in ('badBranch','lateBranch')
+    good = mutation not in ('badBranch','lateBranch','shiftSource','shortCopy')
     if (select(recipe,{'Streamed':row}) == 'Streamed') != good:
         raise ValueError('Unexpected branch decision')
     if paths and paths[guard]['status'] == 'unsat':
@@ -214,7 +230,7 @@ def branch_control(root,sdk,core,recipe,payload,mutation):
         trial = replay_model(work,cmd,recipe,model,attempt)
         if (trial['actual'] == trial['expected']) == good:
             row['witness'] = trial
-            if not good and model != paths[guard]:
+            if not good and (model['offset'], model['size']) != (paths[guard]['offset'], paths[guard]['size']):
                 row['reachabilityTrial'] = replay_model(work,cmd,recipe,paths[guard],'baseline')
             return row
         if good:

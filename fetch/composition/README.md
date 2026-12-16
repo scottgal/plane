@@ -356,6 +356,23 @@ The [solver query](copy_site.py) keeps the read, overlap and branch constraints.
 
 For the faulty variant, the very first distinguishing schedule is 4,096, 1, 2. The managed reader returns `fcfdfeff00000103` instead of `fcfdfeff00010203`. The harness then runs the older reachability-only model as a control. Its one-byte third read returns the expected result.
 
-For the rewrite, Z3 reports the branch reachable and the difference query unsatisfiable. The selector rechecks both results against the listing and recipe. The source span, destination array, helper arguments and surrounding code must still match the reviewed fixture. Unsupported expressions and unknown answers remain ineligible. A possible offset difference alone cannot establish different output bytes, so the replay remains necessary.
+For the rewrite, Z3 reports the branch reachable and the difference query unsatisfiable. The selector rechecks both results against the listing and recipe. In this first comparison the source span, destination array, helper arguments and surrounding code had to match the reviewed fixture. Unsupported expressions and unknown answers remain ineligible. A possible offset difference alone cannot establish different output bytes, so the replay remains necessary.
 
 Run `sh fetch/composition/run.sh --stream-crossing` and compare `rewrite` with `lateBranch` in the [record](stream/crossing-observed.json).
+
+## Which copy argument changed?
+
+The first read returns 4,094 bytes. To extract [4092,4100) the reader should copy two bytes from buffer index 4,092 to result index zero, then take six more from the next read. These managed controls all check the same input digest and report eight copied bytes.
+
+| Caller | First copy (source, destination, length) | Returned bytes | Decision |
+|---|---|---|---|
+| Equivalent rewrite | (4092, 0, 2) | `fcfdfeff00010203` | Eligible |
+| Source one byte early | (4091, 0, 2) | `fbfcfeff00010203` | Reject |
+| Destination one byte late | (4092, 1, 2) | `00fcfeff00010203` | Reject |
+| Short copy | (4092, 0, 1) | `fc00feff00010203` | Reject |
+
+In the source example both bytes come from the verified chunk and fit in the buffer. They describe the wrong interval. In the short copy the caller increments its counter by the intended length even though it passed a smaller length to AsSpan. The counter reaches eight with one result byte still at its default value.
+
+The [IL comparison](copy_site.py) keeps the buffer and result array fixed. For each reachable arm it compares source index, destination index and length independently. When an expression differs, Z3 checks for a different 32-bit value under the branch constraints. For the equivalent rewrite all three arguments add a delta. On the 4,094-byte arm the delta is size minus 4,094. Elsewhere it is zero. Neither arm can change any of the three values.
+
+The [crossing record](stream/crossing-observed.json) includes the per-argument findings and the observed output for each replay. Run `sh fetch/composition/run.sh --stream-crossing` to reproduce them. The comparison covers the reviewed branch shape and unchecked addition and subtraction. It treats the original arguments as independent symbols, so a rewrite relying on relationships between them may require further evidence.

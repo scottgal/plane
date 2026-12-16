@@ -48,8 +48,8 @@ def copy_expression(ops, span):
             stack.append((op,stack.pop(),right))
         elif op == 'pop':
             stack.pop()
-        elif op == 'ldc.i4.1':
-            stack.append(1)
+        elif op in ('ldc.i4.0','ldc.i4.1'):
+            stack.append(int(op[-1]))
         elif op.startswith('ldc.i4 '):
             stack.append(int(op.split()[1]))
         elif m := re.fullmatch(r'ldloc(?:\.s |\.)(\d+)', op):
@@ -156,13 +156,19 @@ def inspect_copy(root, dll):
 
 
 DESTINATION = ('destination','first','last')
+ARGUMENTS = {
+    'sourceIndex': ('source','first','offset'),
+    'destination': DESTINATION,
+    'copyLength': ('sub','last','first'),
+}
 
 
 def scalar(term):
     # For unchecked add/sub the low 32 bits depend only on the low bits of
     # the operands. Reduce once at comparison, even when intermediates wrap.
-    if term == DESTINATION:
-        return 'destination'
+    for name, reference in ARGUMENTS.items():
+        if term == reference:
+            return name
     if term in ('size','offset'):
         return term
     if type(term) is int and 0 <= term <= 2147483647:
@@ -170,10 +176,10 @@ def scalar(term):
     if isinstance(term, tuple) and len(term) == 3 and term[0] in ('add','sub'):
         op = '+' if term[0] == 'add' else '-'
         return f'({op} {scalar(term[1])} {scalar(term[2])})'
-    raise ValueError('Unsupported destination expression')
+    raise ValueError('Unsupported copy expression')
 
 
-def solve_path(guard, bounds, *, exclude=(), differing=None):
+def solve_path(guard, bounds, *, exclude=(), differing=None, argument="destination"):
     """Overapproximate reads entering the reviewed copy block under Stream.Read's contract."""
     match = re.fullmatch(r'(size|offset) (==|!=) ([0-9]+)', guard)
     start, end = bounds
@@ -188,10 +194,13 @@ def solve_path(guard, bounds, *, exclude=(), differing=None):
             candidate = scalar(differing)
         except ValueError:
             return {'status':'unknown'}
-        # The same reviewed helper with the same arguments has one shared
-        # result. Leave that value unconstrained to avoid assuming its body.
-        comparison = f"""(declare-const destination Int)
-(assert (distinct (mod (- {candidate} destination) 4294967296) 0))"""
+        if argument not in ARGUMENTS:
+            return {'status':'unknown'}
+        # Each original argument is a shared symbol. No relationship between
+        # the three is assumed, so identities hold even for arbitrary values.
+        declarations = [f'(declare-const {name} Int)' for name in ARGUMENTS]
+        comparison = '\n'.join(declarations + [
+            f'(assert (distinct (mod (- {candidate} {argument}) 4294967296) 0))'])
     blocked = []
     for offset, size in exclude:
         if type(offset) != int or type(size) != int or offset < 0 or size < 1:
@@ -235,7 +244,7 @@ def reachability(site, bounds):
 
 
 def differences(site, bounds, paths, *, exclude=()):
-    """Only relax the destination of an otherwise identical span copy."""
+    """Keep the arrays fixed and compare each scalar span argument independently."""
     if not paths:
         return {}
     _, expressions = normalise(site['listing'])
@@ -246,11 +255,25 @@ def differences(site, bounds, paths, *, exclude=()):
         if path['status'] != 'sat':
             continue
         src, dst = expressions[guard]
-        if (src != source or not isinstance(dst,tuple) or len(dst) != 3
-                or dst[:2] != tail[:2]):
+        if (not isinstance(src,tuple) or len(src) != 4 or src[:2] != source[:2]
+                or not isinstance(dst,tuple) or len(dst) != 3 or dst[:2] != tail[:2]):
             results[guard] = {'status':'unknown'}
+            continue
+        terms = dict(sourceIndex=src[2],destination=dst[2],copyLength=src[3])
+        answers = {}
+        for name, term in terms.items():
+            if term == ARGUMENTS[name]:
+                answers[name] = {'status':'identical'}
+            else:
+                answers[name] = solve_path(guard,bounds,differing=term,argument=name,exclude=exclude)
+        witnesses = [a for a in answers.values() if a['status'] == 'sat']
+        if witnesses:
+            verdict = min(witnesses,key=lambda a:(a['offset'],a['size']))
+        elif any(a['status'] == 'unknown' for a in answers.values()):
+            verdict = {'status':'unknown'}
         else:
-            results[guard] = solve_path(guard,bounds,differing=dst[2],exclude=exclude)
+            verdict = {'status':'unsat'}
+        results[guard] = dict(verdict,arguments=answers)
     return results
 
 

@@ -253,3 +253,9 @@ Next, can we derive the condition for a different destination from the IL expres
 [Expression comparison](fetch/composition/README.md#can-we-ask-for-the-first-read-that-changes-the-destination) asked Z3 for a different destination under the compiled branch guard. It accepted D + size - size for all modelled reads. For D + size - 1 it generated 4,096, 1, 2 on the first attempt. The observed slice was wrong. Both managed candidates passed the five helper obligations and 23 ordinary cases.
 
 Next, compare the source index and copy length too. Can a reader deliver different bytes while preserving the destination, length, bounds and document digest?
+
+## Can a verified chunk supply the wrong bytes?
+
+[Three-argument replay](fetch/composition/README.md#which-copy-argument-changed) isolated differences in source index, destination index and copy length. The source shift delivered the wrong interval within the verified chunk. The short copy left a hole while the independent counter still reached eight. An equivalent guarded rewrite of all three expressions remained eligible.
+
+Next, does the progress counter actually measure the bytes written? Derive a per-step obligation tying the increment to the copy length and test a caller whose copy is correct but whose accounting is wrong.

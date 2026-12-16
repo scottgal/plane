@@ -3,7 +3,7 @@ import re
 import unittest
 from unittest.mock import patch
 
-from copy_site import BASELINE, accepts, evidence, solve_path, eligible_copy, DESTINATION
+from copy_site import BASELINE, accepts, evidence, solve_path, eligible_copy, DESTINATION, ARGUMENTS
 from streaming import SOURCE, EXPECTED, OBLIGATIONS, select, render, digest, read_plan, check_trace
 
 
@@ -112,12 +112,46 @@ class CrossingTests(StreamingTests):
                 self.assertEqual(witness['expected'],'fcfdfeff00010203')
                 self.assertEqual(witness['actual'],'fcfdfeff00010203' if valid else '00fcfeff00010203')
 
+    def test_copy_argument_witnesses(self):
+        expected = {
+            'shiftSource': ('sourceIndex','fbfcfeff00010203'),
+            'shortCopy': ('copyLength','fc00feff00010203'),
+            'badBranch': ('destination','00fcfeff00010203'),
+        }
+        for name,(argument,output) in expected.items():
+            with self.subTest(name=name):
+                row = self.report[name]
+                self.assertEqual(row['proofs'],dict.fromkeys(OBLIGATIONS,'proved'))
+                self.assertEqual(row['outcomes'],EXPECTED)
+                self.assertIsNone(select(self.recipe,{'Streamed':row}))
+                result = row['differences']['size == 4094']
+                self.assertEqual(result['status'],'sat')
+                for key in ARGUMENTS:
+                    status = 'sat' if key == argument else 'identical'
+                    self.assertEqual(result['arguments'][key]['status'],status)
+                trial = row['witness']
+                self.assertEqual(trial['plan'],[4094])
+                self.assertEqual(trial['trace'],[[0,4094],[4094,258],[4352,0]])
+                self.assertEqual(trial['expected'],'fcfdfeff00010203')
+                self.assertEqual(trial['actual'],output)
+
+    def test_three_equivalent_arguments(self):
+        row = self.report['rewriteCopy']
+        self.assertEqual(select(self.recipe,{'Streamed':row}),'Streamed')
+        self.assertEqual(row['witness']['actual'],row['witness']['expected'])
+        self.assertEqual(set(row['differences']),{'size == 4094','size != 4094'})
+        for check in row['differences'].values():
+            self.assertEqual(check['arguments'],dict.fromkeys(ARGUMENTS,{'status':'unsat'}))
+        del row['differences']['size == 4094']['arguments']['copyLength']
+        self.assertIsNone(select(self.recipe,{'Streamed':row}))
+
     def test_reachable_equivalent_rewrite(self):
         row = self.report['rewrite']
         guard = 'offset == 4097'
         self.assertFalse(row['copySite']['paths'][guard])
         self.assertEqual(row['reachability'][guard]['status'],'sat')
-        self.assertEqual(row['differences'],{guard:{'status':'unsat'}})
+        self.assertEqual(row['differences'][guard]['status'],'unsat')
+        self.assertEqual(row['differences'][guard]['arguments']['destination'],{'status':'unsat'})
         self.assertEqual(select(self.recipe,{'Streamed':row}),'Streamed')
         self.assertEqual(row['witness']['actual'],row['witness']['expected'])
         self.assertIsNone(select(self.recipe,{'Streamed':dict(row,differences=None)}))
@@ -135,7 +169,7 @@ class CrossingTests(StreamingTests):
         guard = 'offset == 4097'
         original = row['reachability'][guard]
         self.assertEqual(solve_path(guard,self.recipe['range']),original)
-        retry = row['differences'][guard]
+        retry = row['differences'][guard]['arguments']['destination']
         self.assertEqual(retry,dict(status='sat',offset=4097,size=2))
         self.assertEqual(retry,solve_path(guard,self.recipe['range'],exclude=[(4097,1)]))
         for trial,model,size in [(first,original,1),(second,retry,2)]:
@@ -283,6 +317,15 @@ class ScheduleTests(unittest.TestCase):
 
 
 class DifferenceTests(unittest.TestCase):
+    def test_independent_scalar_symbols(self):
+        for key,term in ARGUMENTS.items():
+            for other in ARGUMENTS:
+                result = solve_path('size == 4094',[4092,4100],argument=other,differing=term)
+                self.assertEqual(result['status'],'unsat' if key == other else 'sat')
+            wrapped = ('add',('add',('add',term,2147483647),2147483647),2)
+            result = solve_path('size == 4094',[4092,4100],argument=key,differing=wrapped)
+            self.assertEqual(result['status'],'unsat')
+
     def test_unchecked_addition_wraps(self):
         # 2 * Int32.MaxValue + 2 is zero modulo 2^32.
         twice = ('add', ('add', DESTINATION, 2147483647), 2147483647)

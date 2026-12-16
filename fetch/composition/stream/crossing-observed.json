@@ -16,7 +16,7 @@
     "Proof": "d73c73f22c7d1595b2c71d45b62e774790e90ea0c449b01443ce962b85975b2e",
     "Whole": "dc3e847e43705b474cd281b6219b700bf8ac9bb3530bc49ff21291d9d27bc33d"
   },
-  "publisher": "b0a8f483ffa8ba0dd0308e80d04a78df037571e369a8aa9fe52c3b222c4fcc9a",
+  "publisher": "f823d0b81e6fdb9a778144f92155182ba26a6eaa34735936f07510e1d56da4a3",
   "payloadBytes": 10485760,
   "candidates": {
     "Whole": {
@@ -29,7 +29,7 @@
         10486480,
         10494400,
         10486480,
-        10486256
+        10486448
       ],
       "outcomes": {
         "stable": "correct",
@@ -56,7 +56,7 @@
         "watch": "correct",
         "lastByteChanged": "rejected"
       },
-      "binary": "8ce563cfc2e8e6c5c286c5eafb52d6f8827f7056596d1ffa328542be608e59cc"
+      "binary": "6ebeb61012197240540d25724ad30d53095b88021570b759bf1b1a2a0e671502"
     },
     "Streamed": {
       "interval": [
@@ -95,7 +95,7 @@
         "watch": "correct",
         "lastByteChanged": "rejected"
       },
-      "binary": "874f09cdaed87a2de425f7e0a3448e9b7c1d2785d0e96cdc668b244af037dc9d",
+      "binary": "ad1ea68ebcad86a53b2b705430cff76c9e7fd12f436bbb964357a11d37b5959d",
       "proofs": {
         "ByteOrder": "proved",
         "CopyBounds": "proved",
@@ -149,7 +149,7 @@
       "watch": "correct",
       "lastByteChanged": "rejected"
     },
-    "binary": "b47ee8b8ab6e04828142eb80b8d2d54fb1d8b1d90def1b4d23c0706ceff479a4"
+    "binary": "dfb36998db861fe0676b9a69f3f8b2c33f530e292934686e9f3728f4a99ebdbb"
   },
   "integration": {
     "published": "aecf3c2ab8aca74852bca07b54136cecb3fdafdc35540068ed952c0b89538e0d",
@@ -162,7 +162,7 @@
       4,
       12
     ],
-    "binary": "29bd570766c7e03d42f36c3852d545ed9883ee99e686268bbe3f634821f038df",
+    "binary": "12333773bae1dc7863209df1a631610c054042c7f17fc32ec024dff7726d7399",
     "proofs": {
       "ByteOrder": "refuted",
       "CopyBounds": "proved",
@@ -172,7 +172,7 @@
     }
   },
   "mirroredReader": {
-    "binary": "0335594e3a6257804adf313c24cdb2d5e6f7d0bbf0ff771d4521a0efa588dcd7",
+    "binary": "f61a4943b61e31907d8ba12ddb349bd6e0b503aadeea04a18747851978f2f303",
     "proofs": {
       "ByteOrder": "refuted",
       "CopyBounds": "proved",
@@ -194,7 +194,7 @@
     }
   },
   "bypassReader": {
-    "binary": "b5fe026f9990fa61f1649c1fd1bf01a7ed7939f23e7670b8da339e8b801f8c24",
+    "binary": "1650d19a2958ba849b78d407d990e7ede724d1fe1df3f2e4f66a2f2b964c04cf",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -216,7 +216,7 @@
     }
   },
   "overwriteReader": {
-    "binary": "3b0695913b3cbdf5b01d8498e540fdded8a5c0539454e3ce876f4830a8ec158a",
+    "binary": "3aee4e672ddbb3f75df6a79b6af5cf63d866da5e5e8ce1fcf3185d6bfe4cb49a",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -238,7 +238,7 @@
     }
   },
   "temporaryReader": {
-    "binary": "acb87a81d6f9afacfb1a4ef75f501645d187727f00f9bfad590fc1c1067817b7",
+    "binary": "e4f8c81543b712f59d73dfbe0634361b0e3bf0d477a767561a7d46c9409d8ef0",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -290,8 +290,382 @@
       "lastByteChanged": "rejected"
     }
   },
+  "rewriteCopy": {
+    "binary": "150f3eb4325bc2a64dfcc53f80bfec9cab0ad189fd18950b356efbac9ab3c8d7",
+    "proofs": {
+      "ByteOrder": "proved",
+      "CopyBounds": "proved",
+      "Intersection": "proved",
+      "Progress": "proved",
+      "Release": "proved"
+    },
+    "copySite": {
+      "matches": false,
+      "flowMatches": false,
+      "listingHash": "2b74ea54a9c71581916444aaf4da750f08ab9a180fbda11fb353a1bc1aaf3e46",
+      "destinationCalls": 1,
+      "paths": {
+        "size == 4094": false,
+        "size != 4094": false
+      },
+      "listing": ".method public hidebysig static\nuint8[] Read (\nclass [System.Runtime]System.IO.Stream input,\nstring expected\n) cil managed\n{\n.custom instance void [System.Runtime]System.Runtime.CompilerServices.NullableContextAttribute::.ctor(uint8) = (\n01 00 01 00 00\n)\n.param [0]\n.custom instance void [System.Runtime]System.Runtime.CompilerServices.NullableAttribute::.ctor(uint8) = (\n01 00 02 00 00\n)\n.maxstack 4\n.locals init (\n[0] class [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash,\n[1] uint8[],\n[2] uint8[],\n[3] int32,\n[4] int32,\n[5] string,\n[6] int32,\n[7] int32,\n[8] int32,\n[9] uint8[],\n[10] int32,\n[11] valuetype [System.Runtime]System.Span`1<uint8>\n)\nIL_0000: call valuetype [System.Security.Cryptography]System.Security.Cryptography.HashAlgorithmName [System.Security.Cryptography]System.Security.Cryptography.HashAlgorithmName::get_SHA256()\nIL_0005: call class [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash::CreateHash(valuetype [System.Security.Cryptography]System.Security.Cryptography.HashAlgorithmName)\nIL_000a: stloc.0\n.try\n{\nIL_000b: ldc.i4 4096\nIL_0010: newarr [System.Runtime]System.Byte\nIL_0015: stloc.1\nIL_0016: ldc.i4.8\nIL_0017: newarr [System.Runtime]System.Byte\nIL_001c: stloc.2\nIL_001d: ldc.i4.0\nIL_001e: stloc.3\nIL_001f: ldc.i4.0\nIL_0020: stloc.s 4\nIL_0022: ldarg.0\nIL_0023: ldloc.1\nIL_0024: ldc.i4.0\nIL_0025: ldloc.1\nIL_0026: ldlen\nIL_0027: conv.i4\nIL_0028: callvirt instance int32 [System.Runtime]System.IO.Stream::Read(uint8[], int32, int32)\nIL_002d: stloc.s 6\nIL_002f: ldloc.s 6\nIL_0031: brfalse IL_00cb\nIL_0036: ldloc.s 6\nIL_0038: ldc.i4 10485760\nIL_003d: ldloc.3\nIL_003e: sub\nIL_003f: ble.s IL_0049\nIL_0041: ldnull\nIL_0042: stloc.s 9\nIL_0044: leave IL_00fc\nIL_0049: ldloc.0\nIL_004a: ldloc.1\nIL_004b: ldc.i4.0\nIL_004c: ldloc.s 6\nIL_004e: callvirt instance void [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash::AppendData(uint8[], int32, int32)\nIL_0053: ldloc.3\nIL_0054: call int32 Reader::First(int32)\nIL_0059: stloc.s 7\nIL_005b: ldloc.3\nIL_005c: ldloc.s 6\nIL_005e: call int32 Reader::Last(int32, int32)\nIL_0063: stloc.s 8\nIL_0065: ldloc.s 7\nIL_0067: ldloc.s 8\nIL_0069: bge.s IL_00c1\nIL_006b: ldloc.s 6\nIL_006d: ldc.i4 4094\nIL_0072: bne.un.s IL_0080\nIL_0074: ldloc.s 6\nIL_0076: ldc.i4 4094\nIL_007b: sub\nIL_007c: stloc.s 10\nIL_007e: br.s IL_0083\nIL_0080: ldc.i4.0\nIL_0081: stloc.s 10\nIL_0083: ldloc.1\nIL_0084: ldloc.s 7\nIL_0086: ldloc.3\nIL_0087: call int32 Reader::Source(int32, int32)\nIL_008c: ldloc.s 10\nIL_008e: add\nIL_008f: ldloc.s 8\nIL_0091: ldloc.s 7\nIL_0093: sub\nIL_0094: ldloc.s 10\nIL_0096: add\nIL_0097: call valuetype [System.Runtime]System.Span`1<!!0> [System.Memory]System.MemoryExtensions::AsSpan<uint8>(!!0[], int32, int32)\nIL_009c: stloc.s 11\nIL_009e: ldloca.s 11\nIL_00a0: ldloc.2\nIL_00a1: ldloc.s 7\nIL_00a3: ldloc.s 8\nIL_00a5: call int32 Reader::Destination(int32, int32)\nIL_00aa: ldloc.s 10\nIL_00ac: add\nIL_00ad: call valuetype [System.Runtime]System.Span`1<!!0> [System.Memory]System.MemoryExtensions::AsSpan<uint8>(!!0[], int32)\nIL_00b2: call instance void valuetype [System.Runtime]System.Span`1<uint8>::CopyTo(valuetype [System.Runtime]System.Span`1<!0>)\nIL_00b7: ldloc.s 4\nIL_00b9: ldloc.s 8\nIL_00bb: ldloc.s 7\nIL_00bd: sub\nIL_00be: add\nIL_00bf: stloc.s 4\nIL_00c1: ldloc.3\nIL_00c2: ldloc.s 6\nIL_00c4: add\nIL_00c5: stloc.3\nIL_00c6: br IL_0022\nIL_00cb: ldloc.0\nIL_00cc: callvirt instance uint8[] [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash::GetHashAndReset()\nIL_00d1: call string [System.Runtime]System.Convert::ToHexStringLower(uint8[])\nIL_00d6: stloc.s 5\nIL_00d8: ldloc.3\nIL_00d9: ldloc.s 4\nIL_00db: ldloc.s 5\nIL_00dd: ldarg.1\nIL_00de: call bool [System.Runtime]System.String::op_Equality(string, string)\nIL_00e3: call bool Reader::CanRelease(int32, int32, bool)\nIL_00e8: brtrue.s IL_00ed\nIL_00ea: ldnull\nIL_00eb: br.s IL_00ee\nIL_00ed: ldloc.2\nIL_00ee: stloc.s 9\nIL_00f0: leave.s IL_00fc\n} // end .try\nfinally\n{\nIL_00f2: ldloc.0\nIL_00f3: brfalse.s IL_00fb\nIL_00f5: ldloc.0\nIL_00f6: callvirt instance void [System.Runtime]System.IDisposable::Dispose()\nIL_00fb: endfinally\n} // end handler\nIL_00fc: ldloc.s 9\nIL_00fe: ret\n} // end of method Reader::Read\n"
+    },
+    "interval": [
+      4092,
+      4100
+    ],
+    "allocatedBytes": [
+      4720,
+      4720,
+      4720,
+      4776,
+      4720
+    ],
+    "outcomes": {
+      "stable": "correct",
+      "wrongPin": "rejected",
+      "delay": "correct",
+      "beforeUse": "correct",
+      "split-1": "correct",
+      "split-3": "correct",
+      "split-4": "correct",
+      "split-5": "correct",
+      "split-7": "correct",
+      "split-8": "correct",
+      "split-11": "correct",
+      "split-12": "correct",
+      "split-13": "correct",
+      "split-4093": "correct",
+      "split-4095": "correct",
+      "split-4096": "correct",
+      "exact": "correct",
+      "short": "rejected",
+      "empty": "rejected",
+      "interrupted": "rejected",
+      "oversize": "rejected",
+      "watch": "correct",
+      "lastByteChanged": "rejected"
+    },
+    "reachability": {
+      "size == 4094": {
+        "status": "sat",
+        "offset": 0,
+        "size": 4094
+      },
+      "size != 4094": {
+        "status": "sat",
+        "offset": 0,
+        "size": 4093
+      }
+    },
+    "differences": {
+      "size == 4094": {
+        "status": "unsat",
+        "arguments": {
+          "sourceIndex": {
+            "status": "unsat"
+          },
+          "destination": {
+            "status": "unsat"
+          },
+          "copyLength": {
+            "status": "unsat"
+          }
+        }
+      },
+      "size != 4094": {
+        "status": "unsat",
+        "arguments": {
+          "sourceIndex": {
+            "status": "unsat"
+          },
+          "destination": {
+            "status": "unsat"
+          },
+          "copyLength": {
+            "status": "unsat"
+          }
+        }
+      }
+    },
+    "witness": {
+      "offset": 0,
+      "width": 4094,
+      "plan": [
+        4094
+      ],
+      "trace": [
+        [
+          0,
+          4094
+        ],
+        [
+          4094,
+          258
+        ],
+        [
+          4352,
+          0
+        ]
+      ],
+      "expected": "fcfdfeff00010203",
+      "actual": "fcfdfeff00010203"
+    }
+  },
+  "shiftSource": {
+    "binary": "412050979df868a3ca1ee728ec0f131cb169cac5600861ed31a1ccd48ab9c3d5",
+    "proofs": {
+      "ByteOrder": "proved",
+      "CopyBounds": "proved",
+      "Intersection": "proved",
+      "Progress": "proved",
+      "Release": "proved"
+    },
+    "copySite": {
+      "matches": false,
+      "flowMatches": false,
+      "listingHash": "fac3e4d6dcd980f1865e34595c57b728b0ed15df9f74f905e3cef0b8e2f86fa5",
+      "destinationCalls": 1,
+      "paths": {
+        "size == 4094": false,
+        "size != 4094": false
+      },
+      "listing": ".method public hidebysig static\nuint8[] Read (\nclass [System.Runtime]System.IO.Stream input,\nstring expected\n) cil managed\n{\n.custom instance void [System.Runtime]System.Runtime.CompilerServices.NullableContextAttribute::.ctor(uint8) = (\n01 00 01 00 00\n)\n.param [0]\n.custom instance void [System.Runtime]System.Runtime.CompilerServices.NullableAttribute::.ctor(uint8) = (\n01 00 02 00 00\n)\n.maxstack 4\n.locals init (\n[0] class [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash,\n[1] uint8[],\n[2] uint8[],\n[3] int32,\n[4] int32,\n[5] string,\n[6] int32,\n[7] int32,\n[8] int32,\n[9] uint8[],\n[10] int32,\n[11] valuetype [System.Runtime]System.Span`1<uint8>\n)\nIL_0000: call valuetype [System.Security.Cryptography]System.Security.Cryptography.HashAlgorithmName [System.Security.Cryptography]System.Security.Cryptography.HashAlgorithmName::get_SHA256()\nIL_0005: call class [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash::CreateHash(valuetype [System.Security.Cryptography]System.Security.Cryptography.HashAlgorithmName)\nIL_000a: stloc.0\n.try\n{\nIL_000b: ldc.i4 4096\nIL_0010: newarr [System.Runtime]System.Byte\nIL_0015: stloc.1\nIL_0016: ldc.i4.8\nIL_0017: newarr [System.Runtime]System.Byte\nIL_001c: stloc.2\nIL_001d: ldc.i4.0\nIL_001e: stloc.3\nIL_001f: ldc.i4.0\nIL_0020: stloc.s 4\nIL_0022: ldarg.0\nIL_0023: ldloc.1\nIL_0024: ldc.i4.0\nIL_0025: ldloc.1\nIL_0026: ldlen\nIL_0027: conv.i4\nIL_0028: callvirt instance int32 [System.Runtime]System.IO.Stream::Read(uint8[], int32, int32)\nIL_002d: stloc.s 6\nIL_002f: ldloc.s 6\nIL_0031: brfalse IL_00c5\nIL_0036: ldloc.s 6\nIL_0038: ldc.i4 10485760\nIL_003d: ldloc.3\nIL_003e: sub\nIL_003f: ble.s IL_0049\nIL_0041: ldnull\nIL_0042: stloc.s 9\nIL_0044: leave IL_00f6\nIL_0049: ldloc.0\nIL_004a: ldloc.1\nIL_004b: ldc.i4.0\nIL_004c: ldloc.s 6\nIL_004e: callvirt instance void [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash::AppendData(uint8[], int32, int32)\nIL_0053: ldloc.3\nIL_0054: call int32 Reader::First(int32)\nIL_0059: stloc.s 7\nIL_005b: ldloc.3\nIL_005c: ldloc.s 6\nIL_005e: call int32 Reader::Last(int32, int32)\nIL_0063: stloc.s 8\nIL_0065: ldloc.s 7\nIL_0067: ldloc.s 8\nIL_0069: bge.s IL_00bb\nIL_006b: ldloc.s 6\nIL_006d: ldc.i4 4094\nIL_0072: bne.un.s IL_0080\nIL_0074: ldloc.s 6\nIL_0076: ldc.i4 4095\nIL_007b: sub\nIL_007c: stloc.s 10\nIL_007e: br.s IL_0083\nIL_0080: ldc.i4.0\nIL_0081: stloc.s 10\nIL_0083: ldloc.1\nIL_0084: ldloc.s 7\nIL_0086: ldloc.3\nIL_0087: call int32 Reader::Source(int32, int32)\nIL_008c: ldloc.s 10\nIL_008e: add\nIL_008f: ldloc.s 8\nIL_0091: ldloc.s 7\nIL_0093: sub\nIL_0094: call valuetype [System.Runtime]System.Span`1<!!0> [System.Memory]System.MemoryExtensions::AsSpan<uint8>(!!0[], int32, int32)\nIL_0099: stloc.s 11\nIL_009b: ldloca.s 11\nIL_009d: ldloc.2\nIL_009e: ldloc.s 7\nIL_00a0: ldloc.s 8\nIL_00a2: call int32 Reader::Destination(int32, int32)\nIL_00a7: call valuetype [System.Runtime]System.Span`1<!!0> [System.Memory]System.MemoryExtensions::AsSpan<uint8>(!!0[], int32)\nIL_00ac: call instance void valuetype [System.Runtime]System.Span`1<uint8>::CopyTo(valuetype [System.Runtime]System.Span`1<!0>)\nIL_00b1: ldloc.s 4\nIL_00b3: ldloc.s 8\nIL_00b5: ldloc.s 7\nIL_00b7: sub\nIL_00b8: add\nIL_00b9: stloc.s 4\nIL_00bb: ldloc.3\nIL_00bc: ldloc.s 6\nIL_00be: add\nIL_00bf: stloc.3\nIL_00c0: br IL_0022\nIL_00c5: ldloc.0\nIL_00c6: callvirt instance uint8[] [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash::GetHashAndReset()\nIL_00cb: call string [System.Runtime]System.Convert::ToHexStringLower(uint8[])\nIL_00d0: stloc.s 5\nIL_00d2: ldloc.3\nIL_00d3: ldloc.s 4\nIL_00d5: ldloc.s 5\nIL_00d7: ldarg.1\nIL_00d8: call bool [System.Runtime]System.String::op_Equality(string, string)\nIL_00dd: call bool Reader::CanRelease(int32, int32, bool)\nIL_00e2: brtrue.s IL_00e7\nIL_00e4: ldnull\nIL_00e5: br.s IL_00e8\nIL_00e7: ldloc.2\nIL_00e8: stloc.s 9\nIL_00ea: leave.s IL_00f6\n} // end .try\nfinally\n{\nIL_00ec: ldloc.0\nIL_00ed: brfalse.s IL_00f5\nIL_00ef: ldloc.0\nIL_00f0: callvirt instance void [System.Runtime]System.IDisposable::Dispose()\nIL_00f5: endfinally\n} // end handler\nIL_00f6: ldloc.s 9\nIL_00f8: ret\n} // end of method Reader::Read\n"
+    },
+    "interval": [
+      4092,
+      4100
+    ],
+    "allocatedBytes": [
+      4720,
+      4720,
+      4720,
+      4776,
+      4720
+    ],
+    "outcomes": {
+      "stable": "correct",
+      "wrongPin": "rejected",
+      "delay": "correct",
+      "beforeUse": "correct",
+      "split-1": "correct",
+      "split-3": "correct",
+      "split-4": "correct",
+      "split-5": "correct",
+      "split-7": "correct",
+      "split-8": "correct",
+      "split-11": "correct",
+      "split-12": "correct",
+      "split-13": "correct",
+      "split-4093": "correct",
+      "split-4095": "correct",
+      "split-4096": "correct",
+      "exact": "correct",
+      "short": "rejected",
+      "empty": "rejected",
+      "interrupted": "rejected",
+      "oversize": "rejected",
+      "watch": "correct",
+      "lastByteChanged": "rejected"
+    },
+    "reachability": {
+      "size == 4094": {
+        "status": "sat",
+        "offset": 0,
+        "size": 4094
+      },
+      "size != 4094": {
+        "status": "sat",
+        "offset": 0,
+        "size": 4093
+      }
+    },
+    "differences": {
+      "size == 4094": {
+        "status": "sat",
+        "offset": 0,
+        "size": 4094,
+        "arguments": {
+          "sourceIndex": {
+            "status": "sat",
+            "offset": 0,
+            "size": 4094
+          },
+          "destination": {
+            "status": "identical"
+          },
+          "copyLength": {
+            "status": "identical"
+          }
+        }
+      },
+      "size != 4094": {
+        "status": "unsat",
+        "arguments": {
+          "sourceIndex": {
+            "status": "unsat"
+          },
+          "destination": {
+            "status": "identical"
+          },
+          "copyLength": {
+            "status": "identical"
+          }
+        }
+      }
+    },
+    "witness": {
+      "offset": 0,
+      "width": 4094,
+      "plan": [
+        4094
+      ],
+      "trace": [
+        [
+          0,
+          4094
+        ],
+        [
+          4094,
+          258
+        ],
+        [
+          4352,
+          0
+        ]
+      ],
+      "expected": "fcfdfeff00010203",
+      "actual": "fbfcfeff00010203"
+    }
+  },
+  "shortCopy": {
+    "binary": "de7dd3952248e92f14df37d7c625725a6145c4f413d144a226e2dc81266fede4",
+    "proofs": {
+      "ByteOrder": "proved",
+      "CopyBounds": "proved",
+      "Intersection": "proved",
+      "Progress": "proved",
+      "Release": "proved"
+    },
+    "copySite": {
+      "matches": false,
+      "flowMatches": false,
+      "listingHash": "067b1ce71826e146f78a8ff19e3b932011d50d834717f8b077d703c1a71b06dd",
+      "destinationCalls": 1,
+      "paths": {
+        "size == 4094": false,
+        "size != 4094": false
+      },
+      "listing": ".method public hidebysig static\nuint8[] Read (\nclass [System.Runtime]System.IO.Stream input,\nstring expected\n) cil managed\n{\n.custom instance void [System.Runtime]System.Runtime.CompilerServices.NullableContextAttribute::.ctor(uint8) = (\n01 00 01 00 00\n)\n.param [0]\n.custom instance void [System.Runtime]System.Runtime.CompilerServices.NullableAttribute::.ctor(uint8) = (\n01 00 02 00 00\n)\n.maxstack 4\n.locals init (\n[0] class [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash,\n[1] uint8[],\n[2] uint8[],\n[3] int32,\n[4] int32,\n[5] string,\n[6] int32,\n[7] int32,\n[8] int32,\n[9] uint8[],\n[10] int32,\n[11] valuetype [System.Runtime]System.Span`1<uint8>\n)\nIL_0000: call valuetype [System.Security.Cryptography]System.Security.Cryptography.HashAlgorithmName [System.Security.Cryptography]System.Security.Cryptography.HashAlgorithmName::get_SHA256()\nIL_0005: call class [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash::CreateHash(valuetype [System.Security.Cryptography]System.Security.Cryptography.HashAlgorithmName)\nIL_000a: stloc.0\n.try\n{\nIL_000b: ldc.i4 4096\nIL_0010: newarr [System.Runtime]System.Byte\nIL_0015: stloc.1\nIL_0016: ldc.i4.8\nIL_0017: newarr [System.Runtime]System.Byte\nIL_001c: stloc.2\nIL_001d: ldc.i4.0\nIL_001e: stloc.3\nIL_001f: ldc.i4.0\nIL_0020: stloc.s 4\nIL_0022: ldarg.0\nIL_0023: ldloc.1\nIL_0024: ldc.i4.0\nIL_0025: ldloc.1\nIL_0026: ldlen\nIL_0027: conv.i4\nIL_0028: callvirt instance int32 [System.Runtime]System.IO.Stream::Read(uint8[], int32, int32)\nIL_002d: stloc.s 6\nIL_002f: ldloc.s 6\nIL_0031: brfalse IL_00c5\nIL_0036: ldloc.s 6\nIL_0038: ldc.i4 10485760\nIL_003d: ldloc.3\nIL_003e: sub\nIL_003f: ble.s IL_0049\nIL_0041: ldnull\nIL_0042: stloc.s 9\nIL_0044: leave IL_00f6\nIL_0049: ldloc.0\nIL_004a: ldloc.1\nIL_004b: ldc.i4.0\nIL_004c: ldloc.s 6\nIL_004e: callvirt instance void [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash::AppendData(uint8[], int32, int32)\nIL_0053: ldloc.3\nIL_0054: call int32 Reader::First(int32)\nIL_0059: stloc.s 7\nIL_005b: ldloc.3\nIL_005c: ldloc.s 6\nIL_005e: call int32 Reader::Last(int32, int32)\nIL_0063: stloc.s 8\nIL_0065: ldloc.s 7\nIL_0067: ldloc.s 8\nIL_0069: bge.s IL_00bb\nIL_006b: ldloc.s 6\nIL_006d: ldc.i4 4094\nIL_0072: bne.un.s IL_0080\nIL_0074: ldloc.s 6\nIL_0076: ldc.i4 4095\nIL_007b: sub\nIL_007c: stloc.s 10\nIL_007e: br.s IL_0083\nIL_0080: ldc.i4.0\nIL_0081: stloc.s 10\nIL_0083: ldloc.1\nIL_0084: ldloc.s 7\nIL_0086: ldloc.3\nIL_0087: call int32 Reader::Source(int32, int32)\nIL_008c: ldloc.s 8\nIL_008e: ldloc.s 7\nIL_0090: sub\nIL_0091: ldloc.s 10\nIL_0093: add\nIL_0094: call valuetype [System.Runtime]System.Span`1<!!0> [System.Memory]System.MemoryExtensions::AsSpan<uint8>(!!0[], int32, int32)\nIL_0099: stloc.s 11\nIL_009b: ldloca.s 11\nIL_009d: ldloc.2\nIL_009e: ldloc.s 7\nIL_00a0: ldloc.s 8\nIL_00a2: call int32 Reader::Destination(int32, int32)\nIL_00a7: call valuetype [System.Runtime]System.Span`1<!!0> [System.Memory]System.MemoryExtensions::AsSpan<uint8>(!!0[], int32)\nIL_00ac: call instance void valuetype [System.Runtime]System.Span`1<uint8>::CopyTo(valuetype [System.Runtime]System.Span`1<!0>)\nIL_00b1: ldloc.s 4\nIL_00b3: ldloc.s 8\nIL_00b5: ldloc.s 7\nIL_00b7: sub\nIL_00b8: add\nIL_00b9: stloc.s 4\nIL_00bb: ldloc.3\nIL_00bc: ldloc.s 6\nIL_00be: add\nIL_00bf: stloc.3\nIL_00c0: br IL_0022\nIL_00c5: ldloc.0\nIL_00c6: callvirt instance uint8[] [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash::GetHashAndReset()\nIL_00cb: call string [System.Runtime]System.Convert::ToHexStringLower(uint8[])\nIL_00d0: stloc.s 5\nIL_00d2: ldloc.3\nIL_00d3: ldloc.s 4\nIL_00d5: ldloc.s 5\nIL_00d7: ldarg.1\nIL_00d8: call bool [System.Runtime]System.String::op_Equality(string, string)\nIL_00dd: call bool Reader::CanRelease(int32, int32, bool)\nIL_00e2: brtrue.s IL_00e7\nIL_00e4: ldnull\nIL_00e5: br.s IL_00e8\nIL_00e7: ldloc.2\nIL_00e8: stloc.s 9\nIL_00ea: leave.s IL_00f6\n} // end .try\nfinally\n{\nIL_00ec: ldloc.0\nIL_00ed: brfalse.s IL_00f5\nIL_00ef: ldloc.0\nIL_00f0: callvirt instance void [System.Runtime]System.IDisposable::Dispose()\nIL_00f5: endfinally\n} // end handler\nIL_00f6: ldloc.s 9\nIL_00f8: ret\n} // end of method Reader::Read\n"
+    },
+    "interval": [
+      4092,
+      4100
+    ],
+    "allocatedBytes": [
+      4720,
+      4720,
+      4720,
+      4776,
+      4720
+    ],
+    "outcomes": {
+      "stable": "correct",
+      "wrongPin": "rejected",
+      "delay": "correct",
+      "beforeUse": "correct",
+      "split-1": "correct",
+      "split-3": "correct",
+      "split-4": "correct",
+      "split-5": "correct",
+      "split-7": "correct",
+      "split-8": "correct",
+      "split-11": "correct",
+      "split-12": "correct",
+      "split-13": "correct",
+      "split-4093": "correct",
+      "split-4095": "correct",
+      "split-4096": "correct",
+      "exact": "correct",
+      "short": "rejected",
+      "empty": "rejected",
+      "interrupted": "rejected",
+      "oversize": "rejected",
+      "watch": "correct",
+      "lastByteChanged": "rejected"
+    },
+    "reachability": {
+      "size == 4094": {
+        "status": "sat",
+        "offset": 0,
+        "size": 4094
+      },
+      "size != 4094": {
+        "status": "sat",
+        "offset": 0,
+        "size": 4093
+      }
+    },
+    "differences": {
+      "size == 4094": {
+        "status": "sat",
+        "offset": 0,
+        "size": 4094,
+        "arguments": {
+          "sourceIndex": {
+            "status": "identical"
+          },
+          "destination": {
+            "status": "identical"
+          },
+          "copyLength": {
+            "status": "sat",
+            "offset": 0,
+            "size": 4094
+          }
+        }
+      },
+      "size != 4094": {
+        "status": "unsat",
+        "arguments": {
+          "sourceIndex": {
+            "status": "identical"
+          },
+          "destination": {
+            "status": "identical"
+          },
+          "copyLength": {
+            "status": "unsat"
+          }
+        }
+      }
+    },
+    "witness": {
+      "offset": 0,
+      "width": 4094,
+      "plan": [
+        4094
+      ],
+      "trace": [
+        [
+          0,
+          4094
+        ],
+        [
+          4094,
+          258
+        ],
+        [
+          4352,
+          0
+        ]
+      ],
+      "expected": "fcfdfeff00010203",
+      "actual": "fc00feff00010203"
+    }
+  },
   "branch": {
-    "binary": "06d2957fa0471f29599c05738bba05f7c7fc8dc748ca6388be3226428ede1637",
+    "binary": "e8d7dfbc51eb4fd59bd01ca781c1ae56acefc603059a117dddbdcdc3d79e3808",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -371,7 +745,7 @@
     }
   },
   "badBranch": {
-    "binary": "0d45536195519368318760c51acad541ce99055de82dc6aa78c72cbe8dc9de65",
+    "binary": "597128d968a8c1738eb43cb2d47d950f8d860939383451baf67661710f1d90d6",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -437,7 +811,20 @@
       "size == 4094": {
         "status": "sat",
         "offset": 0,
-        "size": 4094
+        "size": 4094,
+        "arguments": {
+          "sourceIndex": {
+            "status": "identical"
+          },
+          "destination": {
+            "status": "sat",
+            "offset": 0,
+            "size": 4094
+          },
+          "copyLength": {
+            "status": "identical"
+          }
+        }
       }
     },
     "witness": {
@@ -465,7 +852,7 @@
     }
   },
   "rewrite": {
-    "binary": "323b001ea5faa1817d756874323610ee22ba32a115dd642245e6f2e7d48fdd41",
+    "binary": "ea3ee3eaef6403ea37ee102b623f137d9387a1fc2921af6280cc3498e0df3012",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -529,7 +916,18 @@
     },
     "differences": {
       "offset == 4097": {
-        "status": "unsat"
+        "status": "unsat",
+        "arguments": {
+          "sourceIndex": {
+            "status": "identical"
+          },
+          "destination": {
+            "status": "unsat"
+          },
+          "copyLength": {
+            "status": "identical"
+          }
+        }
       }
     },
     "witness": {
@@ -567,7 +965,7 @@
     }
   },
   "lateBranch": {
-    "binary": "e1b7e33042cf7dc973ce2f260e8260a08157d4c9d43d10b915364786f4339c1d",
+    "binary": "7329b93f2f3b28e2acab90c0bc0ce193418c0127821200cbf7c82688350a5187",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -633,7 +1031,20 @@
       "offset == 4097": {
         "status": "sat",
         "offset": 4097,
-        "size": 2
+        "size": 2,
+        "arguments": {
+          "sourceIndex": {
+            "status": "identical"
+          },
+          "destination": {
+            "status": "sat",
+            "offset": 4097,
+            "size": 2
+          },
+          "copyLength": {
+            "status": "identical"
+          }
+        }
       }
     },
     "witness": {
@@ -704,7 +1115,7 @@
     }
   },
   "overWidth": {
-    "binary": "1d204bb1d26827f995c876a34e9c576323d6893f92d25156e0b5753f967cb252",
+    "binary": "05c7004313bfd53e332be16170cb1a8839786e522f61a9e5b084daeb9ffd1ffd",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -766,7 +1177,7 @@
     }
   },
   "afterRange": {
-    "binary": "b657856aabb952d26b55d0bdcd650ca6d0b79e155ef394a984588b10f2ee69e8",
+    "binary": "176129da3bb22c4fa74854e573e3c6e409f9782aebae83e77b30ed2b92fad915",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
