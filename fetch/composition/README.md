@@ -418,15 +418,16 @@ Run `sh fetch/composition/run.sh --stream-crossing` for the full recipe selectio
 
 ## Which observations does the caller depend on?
 
-The [contract recipe](stream/contracts.json) asks two questions of the same three managed readers. With finalOutput the caller only sees the published slice. With perCopy it can also rely on the running count after each completed copy. Both require the reviewed byte placement, the five helper checks, the allocation limit and the ordinary runtime cases.
+The [contract recipe](stream/contracts.json) asks three questions of the same four managed readers. With finalOutput the caller only sees the published slice. With firstComplete it also relies on the first completion decision. With perCopy it can rely on the running count after each completed copy. All require the reviewed byte placement, the five helper checks, the allocation limit and the ordinary runtime cases.
 
-| Candidate | Final output | Per-copy progress |
-|---|---|---|
-| catchUp | Fails | Fails |
-| finalise | Passes | Fails |
-| direct | Passes | Passes |
+| Candidate | Final output | First completion | Per-copy progress |
+|---|---|---|---|
+| catchUp | Fails | Fails | Fails |
+| finalise | Passes | Fails | Fails |
+| completionOnly | Passes | Passes | Fails |
+| direct | Passes | Passes | Passes |
 
-The recipe deliberately puts direct last so the experiment exposes a change in eligibility. With that preference Plane selects finalise for finalOutput and direct for perCopy. Both could serve the final-output caller. This ordering makes no claim about comparative performance.
+The recipe deliberately puts direct last so the experiment exposes a change in eligibility. Plane selects finalise for finalOutput, completionOnly for firstComplete and direct for perCopy. This ordering makes no claim about comparative performance.
 
 The previous partition sweep missed a useful example. Read six bytes, then 4,094. The second read covers all eight requested bytes and is the last read that can update the counter. The catchUp reader counts seven and withholds the correct slice. Reverse the read sizes and it counts one, then eight, releasing the correct slice. The finalise variant always sets its count to eight on a 4,094-byte overlap and otherwise derives the total from the interval position. In the reversed schedule it reports eight after only two bytes. The direct reader reports two, then eight.
 
@@ -436,7 +437,7 @@ The [bounded check](contracts.py) uses the compiled counter expressions and the 
 
 For complete inputs with a matching digest, finalOutput asks whether the final counter could differ from eight. PerCopy asks whether any counter could differ from the cumulative overlap. Each queried counter uses the previous value and wraps at 32 bits. Selection rechecks the required obligation and declines unknown results. This argument assumes the reviewed stream and release rules. It covers the fixed interval and supported managed IL only. File operations, digest computation and the diagnostic observations have runtime evidence.
 
-Run `sh fetch/composition/run.sh --contracts` with Z3 on PATH. The [results](stream/contracts-observed.json) include both schedules against all three readers, with separate instrumented builds for intermediate observations.
+Run `sh fetch/composition/run.sh --contracts` with Z3 on PATH. The [results](stream/contracts-observed.json) include three schedules against all four readers, with separate instrumented builds for intermediate observations.
 
 ## Can the parent tell us which contract to check?
 
@@ -462,12 +463,26 @@ The [analyser](parents.py) follows the compiled branch targets through helper ca
 
 | Parent and reader | Reads of 6 then 4,094 | Reads of 4,094 then 6 |
 |---|---|---|
-| SingleCopy with direct | Returns bytes | Withholds |
+| SingleCopy with completionOnly | Returns bytes | Withholds |
 | SingleCopy forced to use finalise | Returns bytes | Incorrectly returns bytes |
 | EitherWay with finalise | Returns bytes | Returns bytes |
 
 On the second schedule, finalise reports eight after copying two. The payload is correct. The decision to return it is wrong for SingleCopy. The replay checks the decision against the actual first span length, independently of the reported counter.
 
-Of the two available contracts, perCopy is sufficient for SingleCopy. The parent only needs the truth of one comparison, so that contract can demand more than it uses. EitherWay needs only finalOutput. This inference assumes completed reads with a nonempty history, pure supported helpers and the recognised first-count comparison. Unsupported branches and missing history leave the requirement unresolved.
+The original perCopy requirement was sufficient for SingleCopy. The narrower firstComplete contract preserves the one comparison the parent actually makes. EitherWay needs only finalOutput. This inference assumes completed reads with a nonempty history, pure supported helpers and the recognised first-count comparison. Unsupported branches and missing history leave the requirement unresolved.
 
 Run `sh fetch/composition/run.sh --parents` and inspect the [decisions and forced comparison](stream/parents-observed.json).
+
+## How much progress information is enough?
+
+SingleCopy needs the answer to one question. Did the first copy cover the entire requested slice? For a completed, matching read, firstComplete requires successful final delivery and the following equivalence.
+
+```text
+(first reported count == 8) == (first copy covered all 8 bytes)
+```
+
+The [solver](contracts.py) searches for either kind of disagreement. With reads of 4,094 then 6 the finalise reader says complete after two bytes. With reads of 6 then 4,094 the catchUp reader reports seven after covering all eight. Either discrepancy rules out a reader.
+
+The completionOnly fixture leaves its count at zero until the last requested byte has been copied. When the two copies cover one and seven bytes, it reports zero then eight. SingleCopy correctly withholds the result. History would show zero where its user expects one. The same child can therefore satisfy the decision and fail the history requirement.
+
+The [parent replay](stream/parents-observed.json) checks both consumers against the same observations. Returning a history on either branch still requires perCopy. If completionOnly is unavailable, direct also proves firstComplete. This experiment derives the requirement for one recognised comparison in the fixed eight-byte fixture.

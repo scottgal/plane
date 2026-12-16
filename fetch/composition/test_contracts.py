@@ -14,14 +14,19 @@ class ContractTests(unittest.TestCase):
         self.selected = report['selected']
 
     def test_same_evidence_different_decisions(self):
-        self.assertEqual(self.selected,{'finalOutput':'finalise','perCopy':'direct'})
+        self.assertEqual(self.selected,{'finalOutput':'finalise','firstComplete':'completionOnly','perCopy':'direct'})
         for contract, selected in self.selected.items():
             self.assertEqual(select_contract(self.recipe,self.rows,contract),selected)
             for name,row in self.rows.items():
                 self.assertEqual(row['outcomes'],EXPECTED)
                 self.assertEqual(row['proofs'],dict.fromkeys(OBLIGATIONS,'proved'))
                 actual = check(row['copySite'],self.recipe['range'],contract)
-                expected = name == 'direct' or (name == 'finalise' and contract == 'finalOutput')
+                expected = contract in {
+                    'direct': self.recipe['contracts'],
+                    'completionOnly': ['finalOutput','firstComplete'],
+                    'finalise': ['finalOutput'],
+                    'catchUp': [],
+                }[name]
                 self.assertEqual(actual['status'],'proved' if expected else 'counterexample')
                 self.assertEqual(select_contract(self.recipe,{name:row},contract), name if expected else None)
 
@@ -44,6 +49,24 @@ class ContractTests(unittest.TestCase):
         early, = [r for r in self.rows['finalise']['replays'] if r['plan'][0]==4094]
         self.assertEqual([s['length'] for s in early['steps']],[2,6])
         self.assertEqual([s['counter'] for s in early['steps']],[8,8])
+
+    def test_first_completion_requires_both_directions_and_delivery(self):
+        for name in ['catchUp','finalise']:
+            row = self.rows[name]
+            plan = row['contracts']['firstComplete']['plan']
+            trial, = [r for r in row['replays'] if r['plan'] == plan]
+            first = trial['steps'][0]
+            self.assertNotEqual(first['length'] == 8, first['counter'] == 8)
+            self.assertEqual(first['length'] == 8, name == 'catchUp')
+        for trial in self.rows['completionOnly']['replays']:
+            self.assertEqual(trial['actual'],trial['expected'])
+            first = trial['steps'][0]
+            self.assertEqual(first['length'] == 8,first['counter'] == 8)
+        # A matching first comparison alone cannot excuse a bad final count.
+        with patch('contracts.transition',return_value='(ite (= first 4092) (- last first) copied)'):
+            failure = check({},self.recipe['range'],'firstComplete')
+            self.assertEqual(failure['status'],'counterexample')
+            self.assertGreaterEqual(len(failure['plan']),2)
 
     def test_unsupported_and_stale_evidence(self):
         self.assertIsNone(select_contract(self.recipe,self.rows,'unspecified'))

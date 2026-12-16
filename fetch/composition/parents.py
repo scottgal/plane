@@ -93,7 +93,12 @@ def infer(methods, entry):
         single = visible[visit(entry,('bytes','progress'),set(),True)] if guards else split
         if single == split == 'withheld':
             raise ValueError('No payload')
-        contract = 'finalOutput' if single == split == 'bytes' else 'perCopy'
+        if 'bytes+history' in (single,split):
+            contract = 'perCopy'
+        elif single != split:
+            contract = 'firstComplete'
+        else:
+            contract = 'finalOutput'
         decision = dict(calls=list(dict.fromkeys(calls)),required=contract)
         if guards:
             decision['condition'] = dict(methods=list(dict.fromkeys(guards)),
@@ -156,10 +161,14 @@ def run(root,sdk,core):
                 raise ValueError(decision)
     control = consume('History','finalise')
     indirect = consume('SingleCopy','finalise')
+    coarse = consume('History','completionOnly')
+    if all(r['correct'] for r in coarse):
+        raise ValueError('Expected a visible count difference')
     if all(r['correct'] for r in control) or all(r['correct'] for r in indirect):
         raise ValueError('Missing observable progress difference')
     return dict(parentBinary=digest(dll.read_bytes()),methods=methods,decisions=decisions,
-                historyWithFinalise=control,singleCopyWithFinalise=indirect,children=children)
+                historyWithFinalise=control,singleCopyWithFinalise=indirect,
+                historyWithCompletionOnly=coarse,children=children)
 
 
 if __name__ == '__main__':

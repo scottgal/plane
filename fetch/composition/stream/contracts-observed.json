@@ -8,16 +8,18 @@
     "preference": [
       "catchUp",
       "finalise",
+      "completionOnly",
       "direct"
     ],
     "contracts": [
       "finalOutput",
+      "firstComplete",
       "perCopy"
     ]
   },
   "candidates": {
     "catchUp": {
-      "binary": "ce65830f982fb1270fb9e2154a84441af52ccf7b85f42a737b0867f11fbce01d",
+      "binary": "25f286f25c6a43a9a2ff27abf430719a55aae70a2ee063ba4de470ecffa4a02b",
       "copySite": {
         "matches": false,
         "flowMatches": false,
@@ -80,6 +82,13 @@
             4094
           ]
         },
+        "firstComplete": {
+          "status": "counterexample",
+          "plan": [
+            6,
+            4094
+          ]
+        },
         "perCopy": {
           "status": "counterexample",
           "plan": [
@@ -88,7 +97,7 @@
           ]
         }
       },
-      "probeBinary": "5ef8a8ae3a5783241bd340f9a28cd1b2efe7344665dce1a281ab77b168bf6dc4",
+      "probeBinary": "a78eee19824247e46b3a0ff6b4600a30bcdd80ebba979bd09d205e9cd3ed8ddf",
       "replays": [
         {
           "plan": [
@@ -119,6 +128,44 @@
             {
               "length": 8,
               "counter": 7,
+              "staged": "fcfdfeff00010203"
+            }
+          ]
+        },
+        {
+          "plan": [
+            4093,
+            7
+          ],
+          "trace": [
+            [
+              0,
+              4093
+            ],
+            [
+              4093,
+              7
+            ],
+            [
+              4100,
+              252
+            ],
+            [
+              4352,
+              0
+            ]
+          ],
+          "expected": "fcfdfeff00010203",
+          "actual": "fcfdfeff00010203",
+          "steps": [
+            {
+              "length": 1,
+              "counter": 1,
+              "staged": "fc00000000000000"
+            },
+            {
+              "length": 7,
+              "counter": 8,
               "staged": "fcfdfeff00010203"
             }
           ]
@@ -164,7 +211,7 @@
       ]
     },
     "finalise": {
-      "binary": "53442a9b70b561f4a8e60cd0f17ae033f3e6b61d22e7bcb25484a6c0490304a9",
+      "binary": "70a8d3d07f8a1e928ebc564f52ee81c17daf0252e494d558787c1cc154034a3f",
       "copySite": {
         "matches": false,
         "flowMatches": false,
@@ -224,6 +271,13 @@
           "status": "proved",
           "maxCopies": 8
         },
+        "firstComplete": {
+          "status": "counterexample",
+          "plan": [
+            4094,
+            6
+          ]
+        },
         "perCopy": {
           "status": "counterexample",
           "plan": [
@@ -232,7 +286,7 @@
           ]
         }
       },
-      "probeBinary": "a8148f81c403f6829b2a3454f2a0132a920700575a7142ea30ed664114fb0baf",
+      "probeBinary": "9ca67a2ca346d3e03cf2679cf382b00e53b8d8c62bfe1ffe5def4c8c805043a7",
       "replays": [
         {
           "plan": [
@@ -262,6 +316,44 @@
           "steps": [
             {
               "length": 8,
+              "counter": 8,
+              "staged": "fcfdfeff00010203"
+            }
+          ]
+        },
+        {
+          "plan": [
+            4093,
+            7
+          ],
+          "trace": [
+            [
+              0,
+              4093
+            ],
+            [
+              4093,
+              7
+            ],
+            [
+              4100,
+              252
+            ],
+            [
+              4352,
+              0
+            ]
+          ],
+          "expected": "fcfdfeff00010203",
+          "actual": "fcfdfeff00010203",
+          "steps": [
+            {
+              "length": 1,
+              "counter": 1,
+              "staged": "fc00000000000000"
+            },
+            {
+              "length": 7,
               "counter": 8,
               "staged": "fcfdfeff00010203"
             }
@@ -307,8 +399,194 @@
         }
       ]
     },
+    "completionOnly": {
+      "binary": "68d3eed2a5032add92b0b57da50a5f50475da071b376114351d4db0aeb68921b",
+      "copySite": {
+        "matches": false,
+        "flowMatches": false,
+        "listingHash": "e0173732414f59d1f7fab8f027bc22a4947827e6c69f7ed90f676200d3a4f003",
+        "destinationCalls": 1,
+        "paths": {
+          "last == 4100": false,
+          "last != 4100": false
+        },
+        "listing": ".method public hidebysig static\nuint8[] Read (\nclass [System.Runtime]System.IO.Stream input,\nstring expected\n) cil managed\n{\n.custom instance void [System.Runtime]System.Runtime.CompilerServices.NullableContextAttribute::.ctor(uint8) = (\n01 00 01 00 00\n)\n.param [0]\n.custom instance void [System.Runtime]System.Runtime.CompilerServices.NullableAttribute::.ctor(uint8) = (\n01 00 02 00 00\n)\n.maxstack 4\n.locals init (\n[0] class [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash,\n[1] uint8[],\n[2] uint8[],\n[3] int32,\n[4] int32,\n[5] string,\n[6] int32,\n[7] int32,\n[8] int32,\n[9] uint8[],\n[10] int32,\n[11] valuetype [System.Runtime]System.Span`1<uint8>\n)\nIL_0000: call valuetype [System.Security.Cryptography]System.Security.Cryptography.HashAlgorithmName [System.Security.Cryptography]System.Security.Cryptography.HashAlgorithmName::get_SHA256()\nIL_0005: call class [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash::CreateHash(valuetype [System.Security.Cryptography]System.Security.Cryptography.HashAlgorithmName)\nIL_000a: stloc.0\n.try\n{\nIL_000b: ldc.i4 4096\nIL_0010: newarr [System.Runtime]System.Byte\nIL_0015: stloc.1\nIL_0016: ldc.i4.8\nIL_0017: newarr [System.Runtime]System.Byte\nIL_001c: stloc.2\nIL_001d: ldc.i4.0\nIL_001e: stloc.3\nIL_001f: ldc.i4.0\nIL_0020: stloc.s 4\nIL_0022: ldarg.0\nIL_0023: ldloc.1\nIL_0024: ldc.i4.0\nIL_0025: ldloc.1\nIL_0026: ldlen\nIL_0027: conv.i4\nIL_0028: callvirt instance int32 [System.Runtime]System.IO.Stream::Read(uint8[], int32, int32)\nIL_002d: stloc.s 6\nIL_002f: ldloc.s 6\nIL_0031: brfalse IL_00cb\nIL_0036: ldloc.s 6\nIL_0038: ldc.i4 10485760\nIL_003d: ldloc.3\nIL_003e: sub\nIL_003f: ble.s IL_0049\nIL_0041: ldnull\nIL_0042: stloc.s 9\nIL_0044: leave IL_00fc\nIL_0049: ldloc.0\nIL_004a: ldloc.1\nIL_004b: ldc.i4.0\nIL_004c: ldloc.s 6\nIL_004e: callvirt instance void [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash::AppendData(uint8[], int32, int32)\nIL_0053: ldloc.3\nIL_0054: call int32 Reader::First(int32)\nIL_0059: stloc.s 7\nIL_005b: ldloc.3\nIL_005c: ldloc.s 6\nIL_005e: call int32 Reader::Last(int32, int32)\nIL_0063: stloc.s 8\nIL_0065: ldloc.s 7\nIL_0067: ldloc.s 8\nIL_0069: bge.s IL_00c1\nIL_006b: ldloc.s 8\nIL_006d: ldc.i4 4100\nIL_0072: bne.un.s IL_0082\nIL_0074: ldc.i4.8\nIL_0075: ldloc.s 4\nIL_0077: sub\nIL_0078: ldloc.s 8\nIL_007a: ldloc.s 7\nIL_007c: sub\nIL_007d: sub\nIL_007e: stloc.s 10\nIL_0080: br.s IL_0089\nIL_0082: ldloc.s 7\nIL_0084: ldloc.s 8\nIL_0086: sub\nIL_0087: stloc.s 10\nIL_0089: ldloc.1\nIL_008a: ldloc.s 7\nIL_008c: ldloc.3\nIL_008d: call int32 Reader::Source(int32, int32)\nIL_0092: ldloc.s 8\nIL_0094: ldloc.s 7\nIL_0096: sub\nIL_0097: call valuetype [System.Runtime]System.Span`1<!!0> [System.Memory]System.MemoryExtensions::AsSpan<uint8>(!!0[], int32, int32)\nIL_009c: stloc.s 11\nIL_009e: ldloca.s 11\nIL_00a0: ldloc.2\nIL_00a1: ldloc.s 7\nIL_00a3: ldloc.s 8\nIL_00a5: call int32 Reader::Destination(int32, int32)\nIL_00aa: call valuetype [System.Runtime]System.Span`1<!!0> [System.Memory]System.MemoryExtensions::AsSpan<uint8>(!!0[], int32)\nIL_00af: call instance void valuetype [System.Runtime]System.Span`1<uint8>::CopyTo(valuetype [System.Runtime]System.Span`1<!0>)\nIL_00b4: ldloc.s 4\nIL_00b6: ldloc.s 8\nIL_00b8: ldloc.s 7\nIL_00ba: sub\nIL_00bb: ldloc.s 10\nIL_00bd: add\nIL_00be: add\nIL_00bf: stloc.s 4\nIL_00c1: ldloc.3\nIL_00c2: ldloc.s 6\nIL_00c4: add\nIL_00c5: stloc.3\nIL_00c6: br IL_0022\nIL_00cb: ldloc.0\nIL_00cc: callvirt instance uint8[] [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash::GetHashAndReset()\nIL_00d1: call string [System.Runtime]System.Convert::ToHexStringLower(uint8[])\nIL_00d6: stloc.s 5\nIL_00d8: ldloc.3\nIL_00d9: ldloc.s 4\nIL_00db: ldloc.s 5\nIL_00dd: ldarg.1\nIL_00de: call bool [System.Runtime]System.String::op_Equality(string, string)\nIL_00e3: call bool Reader::CanRelease(int32, int32, bool)\nIL_00e8: brtrue.s IL_00ed\nIL_00ea: ldnull\nIL_00eb: br.s IL_00ee\nIL_00ed: ldloc.2\nIL_00ee: stloc.s 9\nIL_00f0: leave.s IL_00fc\n} // end .try\nfinally\n{\nIL_00f2: ldloc.0\nIL_00f3: brfalse.s IL_00fb\nIL_00f5: ldloc.0\nIL_00f6: callvirt instance void [System.Runtime]System.IDisposable::Dispose()\nIL_00fb: endfinally\n} // end handler\nIL_00fc: ldloc.s 9\nIL_00fe: ret\n} // end of method Reader::Read\n"
+      },
+      "proofs": {
+        "ByteOrder": "proved",
+        "CopyBounds": "proved",
+        "Intersection": "proved",
+        "Progress": "proved",
+        "Release": "proved"
+      },
+      "interval": [
+        4092,
+        4100
+      ],
+      "allocatedBytes": [
+        4720,
+        4720,
+        4720,
+        4776,
+        4720
+      ],
+      "outcomes": {
+        "stable": "correct",
+        "wrongPin": "rejected",
+        "delay": "correct",
+        "beforeUse": "correct",
+        "split-1": "correct",
+        "split-3": "correct",
+        "split-4": "correct",
+        "split-5": "correct",
+        "split-7": "correct",
+        "split-8": "correct",
+        "split-11": "correct",
+        "split-12": "correct",
+        "split-13": "correct",
+        "split-4093": "correct",
+        "split-4095": "correct",
+        "split-4096": "correct",
+        "exact": "correct",
+        "short": "rejected",
+        "empty": "rejected",
+        "interrupted": "rejected",
+        "oversize": "rejected",
+        "watch": "correct",
+        "lastByteChanged": "rejected"
+      },
+      "contracts": {
+        "finalOutput": {
+          "status": "proved",
+          "maxCopies": 8
+        },
+        "firstComplete": {
+          "status": "proved",
+          "maxCopies": 8
+        },
+        "perCopy": {
+          "status": "counterexample",
+          "plan": [
+            4093,
+            7
+          ]
+        }
+      },
+      "probeBinary": "6a8daf0d3e0564270eaa841dd667e49ab44cc34806d873612fcb06f013110c2f",
+      "replays": [
+        {
+          "plan": [
+            6,
+            4094
+          ],
+          "trace": [
+            [
+              0,
+              6
+            ],
+            [
+              6,
+              4094
+            ],
+            [
+              4100,
+              252
+            ],
+            [
+              4352,
+              0
+            ]
+          ],
+          "expected": "fcfdfeff00010203",
+          "actual": "fcfdfeff00010203",
+          "steps": [
+            {
+              "length": 8,
+              "counter": 8,
+              "staged": "fcfdfeff00010203"
+            }
+          ]
+        },
+        {
+          "plan": [
+            4093,
+            7
+          ],
+          "trace": [
+            [
+              0,
+              4093
+            ],
+            [
+              4093,
+              7
+            ],
+            [
+              4100,
+              252
+            ],
+            [
+              4352,
+              0
+            ]
+          ],
+          "expected": "fcfdfeff00010203",
+          "actual": "fcfdfeff00010203",
+          "steps": [
+            {
+              "length": 1,
+              "counter": 0,
+              "staged": "fc00000000000000"
+            },
+            {
+              "length": 7,
+              "counter": 8,
+              "staged": "fcfdfeff00010203"
+            }
+          ]
+        },
+        {
+          "plan": [
+            4094,
+            6
+          ],
+          "trace": [
+            [
+              0,
+              4094
+            ],
+            [
+              4094,
+              6
+            ],
+            [
+              4100,
+              252
+            ],
+            [
+              4352,
+              0
+            ]
+          ],
+          "expected": "fcfdfeff00010203",
+          "actual": "fcfdfeff00010203",
+          "steps": [
+            {
+              "length": 2,
+              "counter": 0,
+              "staged": "fcfd000000000000"
+            },
+            {
+              "length": 6,
+              "counter": 8,
+              "staged": "fcfdfeff00010203"
+            }
+          ]
+        }
+      ]
+    },
     "direct": {
-      "binary": "42a155b3456b8e069ff2a6d28e0ef15ee57a291b956384465eadc4eb30112287",
+      "binary": "f839678b5e57435b667dfc24277f15ece6e5952d81dd99cf85003364175c02fb",
       "copySite": {
         "matches": true,
         "flowMatches": true,
@@ -363,12 +641,16 @@
           "status": "proved",
           "maxCopies": 8
         },
+        "firstComplete": {
+          "status": "proved",
+          "maxCopies": 8
+        },
         "perCopy": {
           "status": "proved",
           "maxCopies": 8
         }
       },
-      "probeBinary": "70b2d79fe584c8cb9d9dd2ab3547007f0fa65015bb49e65dafd3deff0b40ec64",
+      "probeBinary": "50f33251b0b729a674c64f5779581e9ef25bffaea5145bbc3ac2be2d289dbfcf",
       "replays": [
         {
           "plan": [
@@ -398,6 +680,44 @@
           "steps": [
             {
               "length": 8,
+              "counter": 8,
+              "staged": "fcfdfeff00010203"
+            }
+          ]
+        },
+        {
+          "plan": [
+            4093,
+            7
+          ],
+          "trace": [
+            [
+              0,
+              4093
+            ],
+            [
+              4093,
+              7
+            ],
+            [
+              4100,
+              252
+            ],
+            [
+              4352,
+              0
+            ]
+          ],
+          "expected": "fcfdfeff00010203",
+          "actual": "fcfdfeff00010203",
+          "steps": [
+            {
+              "length": 1,
+              "counter": 1,
+              "staged": "fc00000000000000"
+            },
+            {
+              "length": 7,
               "counter": 8,
               "staged": "fcfdfeff00010203"
             }
@@ -446,6 +766,7 @@
   },
   "selected": {
     "finalOutput": "finalise",
+    "firstComplete": "completionOnly",
     "perCopy": "direct"
   }
 }

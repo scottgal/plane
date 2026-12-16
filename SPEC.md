@@ -289,3 +289,9 @@ Next, can a parent depend on progress indirectly through a decision while return
 [Conditional parent replay](fetch/composition/README.md#can-progress-matter-when-the-parent-returns-only-bytes) followed a first-count comparison through compiled calls. SingleCopy needed perCopy because the comparison controlled delivery. EitherWay needed finalOutput because both arms returned the same bytes. The forced weaker reader delivered a correct slice on a schedule where SingleCopy should have withheld it.
 
 Next, can the child establish just the predicate the parent relies on? Check whether the first reported count equals eight exactly when the first copy completed the slice, even if other counts are inaccurate.
+
+## Does the parent need the whole count?
+
+[First-completion replay](fetch/composition/README.md#how-much-progress-information-is-enough) separated the truth of the first completion decision from exact counts. The completionOnly reader qualified for SingleCopy while failing History. The bounded check still requires final delivery and rules out both premature and missed completion.
+
+Next, can two parents sharing one child combine their requirements and invalidate the selection when one begins exposing a history?

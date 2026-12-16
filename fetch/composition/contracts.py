@@ -1,4 +1,4 @@
-"""Compare release-only and running-count obligations on the same managed readers."""
+"""Compare release, first-copy completion and running-count obligations on the same managed readers."""
 import json
 from pathlib import Path
 import re
@@ -58,6 +58,10 @@ def query(update, bounds, contract, count):
                       f'(assert (and (> p{j} {start}) (<= p{j} 10485760)))',
                       f'(assert ({"<" if j < count else ">="} p{j} {end}))',
                       f'(define-fun c{j} () Int (step p{i} n{i} {first} {last} c{i}))'])
+        if contract == 'firstComplete' and j == 1:
+            # The parent only tests equality. Compare that Boolean in both
+            # directions, while retaining the final release obligation below.
+            errors.append(f'(xor (= c1 {end-start}) (>= p1 {end}))')
         if contract == 'perCopy' or j == count:
             errors.append(f'(distinct c{j} (- {last} {start}))')
     lines.extend(['(assert (or '+' '.join(errors)+'))','(minimize prefix)','(check-sat)'])
@@ -65,7 +69,7 @@ def query(update, bounds, contract, count):
 
 
 def check(site, bounds, contract):
-    if bounds != [4092,4100] or contract not in ('finalOutput','perCopy'):
+    if bounds != [4092,4100] or contract not in ('finalOutput','firstComplete','perCopy'):
         return {'status':'unknown'}
     def solve(script):
         return subprocess.check_output(['z3','-in'],input=script,text=True,timeout=5).strip()
@@ -120,13 +124,13 @@ def run(root,sdk,core):
         row['contracts'] = {key:check(site,interval(recipe),key) for key in recipe['contracts']}
         rows[name] = row
     selected = {key:select_contract(recipe,rows,key) for key in recipe['contracts']}
-    if selected != {'finalOutput':'finalise','perCopy':'direct'}:
+    if selected != {'finalOutput':'finalise','firstComplete':'completionOnly','perCopy':'direct'}:
         raise ValueError(selected)
     # Replay every distinct counterexample against all candidates after selection.
     plans = sorted({tuple(result['plan']) for row in rows.values()
                     for result in row['contracts'].values() if result['status']=='counterexample'})
-    if len(plans) != 2:
-        raise ValueError('Expected two distinct schedules')
+    if len(plans) < 2:
+        raise ValueError('Expected multiple schedules')
     for name,row in rows.items():
         work = root/name
         cmd = [sdk,work/'out/reader.dll']

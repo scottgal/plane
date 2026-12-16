@@ -14,7 +14,7 @@ class ParentTests(unittest.TestCase):
     def test_infer_from_compiled_results(self):
         for entry,contract,candidate in [('Download','finalOutput','finalise'),
                                          ('History','perCopy','direct'),
-                                         ('SingleCopy','perCopy','direct'),
+                                         ('SingleCopy','firstComplete','completionOnly'),
                                          ('EitherWay','finalOutput','finalise'),
                                          ('Unsupported',None,None)]:
             decision = choose(self.methods,entry,self.recipe,self.rows)
@@ -22,7 +22,7 @@ class ParentTests(unittest.TestCase):
             saved = self.report['decisions'][entry]
             self.assertEqual({k:saved[k] for k in decision},decision)
             if candidate:
-                self.assertEqual(len(saved['outputs']),2)
+                self.assertEqual(len(saved['outputs']),3)
                 self.assertTrue(all(output['correct'] for output in saved['outputs']))
             else:
                 self.assertNotIn('outputs',saved)
@@ -80,8 +80,14 @@ class ParentTests(unittest.TestCase):
         self.assertEqual(single[(6,4094)],'fcfdfeff00010203')
         self.assertEqual(single[(4094,6)],'withheld')
         self.assertEqual(control[(4094,6)],'fcfdfeff00010203')
-        self.assertEqual(control,either)
+        self.assertEqual(control[(6,4094)],either[(6,4094)])
+        self.assertEqual(control[(4094,6)],either[(4094,6)])
+        self.assertEqual(control[(4093,7)],'withheld')
+        self.assertEqual(single[(4093,7)],'withheld')
+        self.assertEqual(either[(4093,7)],'fcfdfeff00010203')
         del self.rows['direct']
+        self.assertEqual(choose(self.methods,'SingleCopy',self.recipe,self.rows)['selected'],'completionOnly')
+        del self.rows['completionOnly']
         self.assertIsNone(choose(self.methods,'SingleCopy',self.recipe,self.rows)['selected'])
         self.assertEqual(choose(self.methods,'EitherWay',self.recipe,self.rows)['selected'],'finalise')
 
@@ -100,3 +106,18 @@ class ParentTests(unittest.TestCase):
         self.methods['EitherWay'] = [op.replace('Parents::Download','Parents::Unsupported')
                                      for op in self.methods['EitherWay']]
         self.assertIsNone(infer(self.methods,'EitherWay')['required'])
+
+    def test_completion_only_is_enough_for_decision_but_not_history(self):
+        decisions = self.report['decisions']
+        single = next(r for r in decisions['SingleCopy']['outputs'] if r['plan'][0] == 4093)
+        self.assertEqual(single['data'],'withheld')
+        coarse = next(r for r in self.report['historyWithCompletionOnly'] if r['plan'] == single['plan'])
+        self.assertFalse(coarse['correct'])
+        self.assertEqual(coarse['counts'],'0,8')
+        del self.rows['completionOnly']
+        self.assertEqual(choose(self.methods,'SingleCopy',self.recipe,self.rows)['selected'],'direct')
+
+    def test_returning_history_on_either_arm_still_requires_per_copy(self):
+        self.methods['Decide'] = [op.replace('Parents::Payload','Parents::Forward')
+                                  for op in self.methods['Decide']]
+        self.assertEqual(infer(self.methods,'SingleCopy')['required'],'perCopy')

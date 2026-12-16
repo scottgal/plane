@@ -79,7 +79,7 @@ def copy_expression(ops, span):
 
 
 def copy_paths(block):
-    """Split one size or offset comparison into both paths, including the common suffix."""
+    """Split one size, offset or overlap-end comparison into both paths, including the common suffix."""
     labels, ops = zip(*(line.split(': ',1) for line in block))
     if len(set(labels)) != len(labels):
         raise ValueError('Duplicate instruction')
@@ -87,7 +87,7 @@ def copy_paths(block):
         return {'direct': ops}
     # This fixture starts the block with an empty stack. The comparison consumes
     # exactly the two loads. No side effects or residual stack cross the guard.
-    variable = {'ldloc.s 6':'size', 'ldloc.3':'offset'}[ops[0]]
+    variable = {'ldloc.s 6':'size', 'ldloc.3':'offset', 'ldloc.s 8':'last'}[ops[0]]
     if not re.fullmatch(r'ldc.i4 [0-9]+',ops[1]):
         raise ValueError('Unknown guard operands')
     guard = re.fullmatch(r'(bne.un|beq)(?:\.s)? (IL_[0-9a-f]+)',ops[2])
