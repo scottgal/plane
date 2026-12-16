@@ -1,0 +1,89 @@
+{
+  "same": {
+    "queries": 61,
+    "readers": {
+      "remaining": {
+        "queries": 30,
+        "hits": 0,
+        "status": "proved",
+        "failure": null
+      },
+      "pendingOne": {
+        "queries": 5,
+        "hits": 25,
+        "status": "proved",
+        "failure": null
+      },
+      "finalise": {
+        "queries": 13,
+        "hits": 1,
+        "status": "counterexample",
+        "failure": "early"
+      },
+      "catchUp": {
+        "queries": 13,
+        "hits": 1,
+        "status": "counterexample",
+        "failure": "late"
+      }
+    }
+  },
+  "reorderedRaw": {
+    "queries": 83,
+    "readers": {
+      "remaining": {
+        "queries": 30,
+        "hits": 0,
+        "status": "proved",
+        "failure": null
+      },
+      "pendingOne": {
+        "queries": 27,
+        "hits": 3,
+        "status": "proved",
+        "failure": null
+      },
+      "finalise": {
+        "queries": 13,
+        "hits": 1,
+        "status": "counterexample",
+        "failure": "early"
+      },
+      "catchUp": {
+        "queries": 13,
+        "hits": 1,
+        "status": "counterexample",
+        "failure": "late"
+      }
+    }
+  },
+  "reorderedCanonical": {
+    "queries": 61,
+    "readers": {
+      "remaining": {
+        "queries": 30,
+        "hits": 0,
+        "status": "proved",
+        "failure": null
+      },
+      "pendingOne": {
+        "queries": 5,
+        "hits": 25,
+        "status": "proved",
+        "failure": null
+      },
+      "finalise": {
+        "queries": 13,
+        "hits": 1,
+        "status": "counterexample",
+        "failure": "early"
+      },
+      "catchUp": {
+        "queries": 13,
+        "hits": 1,
+        "status": "counterexample",
+        "failure": "late"
+      }
+    }
+  }
+}

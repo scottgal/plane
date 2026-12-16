@@ -37,6 +37,31 @@ def extract(site,methods,entries):
     return update,terms
 
 
+def canonical(pairs,states):
+    """Order equalities by operand names and move the corresponding bits with them."""
+    columns = sorted((tuple(sorted(pair)),i) for i,pair in enumerate(pairs))
+    keys = [pair for pair,_ in columns]
+    if not keys or len(set(keys)) != len(keys) or any(
+            len(pair) != 2 or pair[0] == pair[1] for pair in keys):
+        raise ValueError('Expected distinct binary comparisons')
+    rows = set()
+    for state in states:
+        if len(state) != len(keys) or set(state)-{'0','1'}:
+            raise ValueError('Invalid truth assignment')
+        rows.add(''.join(state[i] for _,i in columns))
+    return keys,sorted(rows)
+
+
+def render(pairs,states,position,counter):
+    values = dict(coverage=f'(covered {position})',count=counter,length='(- end start)')
+    tests = [f'(= {values[a]} {values[b]})' for a,b in pairs]
+    arms = []
+    for state in states:
+        literals = [test if bit == '1' else f'(not {test})' for bit,test in zip(state,tests)]
+        arms.append('(and '+' '.join(literals)+')')
+    return '(or '+' '.join(arms)+')' if arms else 'false'
+
+
 class Vocabulary:
     def __init__(self,terms,*,omit=()):
         self.pairs = [pair for pair in combinations(terms,2) if pair not in omit]
@@ -47,13 +72,8 @@ class Vocabulary:
         return ''.join('1' if values[a] == values[b] else '0' for a,b in self.pairs)
 
     def relation(self,states,position,counter):
-        values = dict(coverage=f'(covered {position})',count=counter,length='(- end start)')
-        tests = [f'(= {values[a]} {values[b]})' for a,b in self.pairs]
-        arms = []
-        for state in sorted(states):
-            literals = [test if bit == '1' else f'(not {test})' for bit,test in zip(state,tests)]
-            arms.append('(and '+' '.join(literals)+')')
-        return '(or '+' '.join(arms)+')'
+        pairs,rows = canonical(self.pairs,states)
+        return render(pairs,rows,position,counter)
 
     def sample(self,replay,length):
         coverage = 0

@@ -686,3 +686,19 @@ The first two readers reach the same abstract relations. For each of three predi
 An abstract mismatch can be possible even when no execution produces it. Each reader still has to establish its own transitions and check any suspected first-copy failure against its own code. The faulty finalise reader shared only the initial-state premise. It still reported eight bytes after copying two.
 
 Only definitive answers to identical questions are eligible. Classification questions can reuse either satisfiable or unsatisfiable results. The cache publishes each reader's entries after its search, so repetitions inside that search cannot inflate the measured cross-reader saving. The comparison uses the saved eight-byte fixtures and counts solver launches, including routing. It does not measure elapsed speed.
+
+## Can equivalent predicate layouts share evidence?
+
+Run `python3 fetch/composition/normalise_relations.py` to reproduce the [four-reader comparison](stream/normalisation-observed.json). The experiment changes the order of the comparisons and swaps the operands of each equality after the first reader. The compiled updates and selected predicates stay fixed.
+
+Suppose the first comparison asks whether coverage equals length and the second asks whether the reported count equals length. An early report gives the bits 01. Swap the questions and the same observation becomes 10. Sorting the questions without moving their answers would turn an early report into a late one.
+
+Plane orders the operands of each equality, sorts the comparisons and moves the corresponding bits in each state. It removes repeated states and puts the alternatives in a stable order before generating the solver query. The shared cache still requires identical query text including the arithmetic model and bounds.
+
+| Predicate layout | Solver calls across four readers | Shared answers for pendingOne |
+| --- | ---: | ---: |
+| Same throughout | 61 | 25 |
+| Reordered without normalisation | 83 | 3 |
+| Reordered with normalisation | 61 | 25 |
+
+The early and late controls still fail in their respective directions. The tests compare each of eight truth assignments across all 48 layouts of the three equalities. Z3 found no case where a rewrite changed the result. This covers permutations and equality symmetry within the supplied vocabulary. It does not establish equivalence between arbitrary formulas.

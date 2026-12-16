@@ -367,3 +367,9 @@ Next, can the refinement path separate common predicate questions from implement
 [Shared refinement](fetch/composition/README.md#can-different-counters-share-a-weaker-invariant) reduced the two weaker readers and an early-completion control from 74 to 48 solver calls. The second valid reader needed five fresh queries, all containing its compiled counter update. The control still failed when run first or last.
 
 Next, can equivalent relations with different predicate orderings share a canonical representation? Check that normalisation preserves distinctions between early and late completion.
+
+## Can different predicate layouts share verification evidence?
+
+[Predicate normalisation](fetch/composition/README.md#can-equivalent-predicate-layouts-share-evidence) restored 22 lost cache hits when equality operands and predicate order changed. Across four readers the search returned from 83 to 61 solver calls. Z3 checked 384 layout and assignment combinations. Early and late completion remained distinct.
+
+Next, can Plane recognise equivalent relations when one vocabulary adds a redundant equality? Compare two and three predicates, keeping the counterexamples separate.
