@@ -1,0 +1,24 @@
+// One instance per sequential import stream. Only completed results inform the next decision.
+internal sealed class Adaptive
+{
+    internal bool UsePrefix { get; private set; } = true;
+    private int seen, hits;
+
+    internal (int, int)? Find(string[] values)
+    {
+        var result = UsePrefix ? Shortcut(values) : Search.Find(values);
+        if (result is (0, <= WIDTH)) hits++;
+        if (++seen == 32)
+        {
+            if (hits <= LOW) UsePrefix = false;
+            if (hits >= HIGH) UsePrefix = true;
+            seen = hits = 0;
+        }
+        return result;
+    }
+
+    private static (int, int)? Shortcut(string[] values)
+    {
+PREFIX        return Search.Find(values);
+    }
+}

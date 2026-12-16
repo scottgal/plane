@@ -746,3 +746,42 @@ python3 -m unittest verify_cutover
 ```
 
 Use `performance/training.json` with `--frozen` to reproduce the saved choice. Fresh training may select a different width. This spike optimises measured time for these synthetic lists. It makes no allocation guarantee and leaves the budgeted prompt selector's candidate set unchanged.
+
+## Can Plane notice a change without trying both implementations?
+
+Every completed search gives us a useful observation. If the first duplicate is (0,6), the nine-comparison shortcut would have found it. If the answer is (1,2) or unique, it would have fallen back to the dictionary. Even while running the dictionary alone we can count how often the shortcut would have succeeded.
+
+The [adaptive client](performance/Adaptive.cs.txt) starts with the shortcut enabled. Each search runs one strategy and updates two counters afterwards. A decision applies to the next 32 valid imports on that stream. An invalid line never enters the search. Use one instance per sequential stream.
+
+| Hits in the last completed block of 32 | Next block |
+| --- | --- |
+| 0 to 4 | Dictionary only |
+| 5 to 7 | Keep the current strategy |
+| 8 to 32 | Try the first nine pairs before the dictionary |
+
+[Calibration](adaptive.py) uses the earlier timing difference at zero hits and at 729 hits per thousand. Linear interpolation estimates a break-even hit rate of about 20%. The 32-import blocks and five percentage points of margin on either side are experimental choices. Hit rate is a proxy for cost. It doesn't capture how far down the list the dictionary searches.
+
+### Does switching pay for itself?
+
+The [stream harness](performance/Stream.cs.txt) compares both fixed strategies with the adaptive client on fresh synthetic imports of 128 references. It checks each result against the generated answer. A separate Python replay checks the switch decisions. Timing includes the adaptive counters and excludes input creation and parsing. Each pass starts with fresh state.
+
+| Stream | Dictionary | Frozen nine checks | Adaptive |
+| --- | ---: | ---: | ---: |
+| Long phases, 2,021 imports | 876 ns | 839 ns | 836 ns |
+| Alternating every 32 imports, 1,024 imports | 857 ns | 848 ns | 905 ns |
+
+These are [local median times per import](performance/adaptive.json) across three runs of eleven timed passes each. The first stream lost its early matches after 503 imports. The client disabled the shortcut after 544. Early matches returned after 1,512 imports and the shortcut came back after 1,536. The small difference from the frozen strategy changed sign across runs.
+
+On the alternating stream each completed block described precisely the wrong workload for the next block. The policy changed state 31 times including the final boundary. It was slower than both fixed strategies in all three runs. The experiment gives us a way to detect change, but little reason to enable this policy by default.
+
+Run from this directory. The first command repeats the experiment. The second checks the saved evidence and emits the tested client offline. Its input format is one tab-separated list per line.
+
+```sh
+folder=$(mktemp -d)
+python3 adaptive.py > "$folder/fresh.json"
+python3 adaptive.py --emit "$folder/app"
+printf 'A\tB\tB\tA\nA\tB\n' | dotnet run -c Release --project "$folder/app"
+python3 -m unittest verify_adaptive
+```
+
+The client passed 4,144 behavioural examples. The switch policy has test coverage only. The experiment leaves the normal recipe selector unchanged.

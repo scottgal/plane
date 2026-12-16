@@ -563,3 +563,9 @@ Next, can Plane derive a useful cutover from observed first-match positions? Cho
 [Cutover training](intervals/README.md#can-plane-learn-where-to-switch) chose nine checks on a synthetic distribution whose first-row matches were limited to positions 1 through 9. The frozen client took 371 ns per import on held-out data against 583 ns for the dictionary. Moving all duplicates away from the first row reversed the result, 1,333 ns against 1,253 ns. These are local medians. The selected source passed 4,144 behavioural comparisons before evaluation.
 
 Next, can Plane recognise when the training assumptions stop applying? Test whether observed shortcut hits and fallback costs justify switching back to the dictionary on a changing stream. Keep future outcomes hidden until after each decision.
+
+## Can the last decision tell us enough to make the next one?
+
+[Adaptive search](intervals/README.md#can-plane-notice-a-change-without-trying-both-implementations) counted shortcut opportunities from completed results, including while using the dictionary. It responded to a sustained change after 41 imports and to recovery after 24. The frozen and adaptive timings were close on long phases. On a stream alternating every 32 imports, adaptation lost to both fixed strategies in every run. Keep the policy experimental.
+
+Next, can a policy identify when the previous block has stopped predicting the next one? Compare the cost of switching against staying with the frozen implementation, using new streams and recording prediction errors before any adjustment.

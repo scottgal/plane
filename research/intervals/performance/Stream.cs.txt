@@ -1,0 +1,56 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+
+var inputs = new List<string[]>();
+var expected = new List<(int, int)?>();
+int start = START_ID;
+foreach (var (i,j) in new (int,int)[] { POSITIONS })
+{
+    var values = Enumerable.Range(0,128).Select(x => $"INV-{start*128+x:D8}").ToArray();
+    if (i >= 0) values[j] = new string(values[i].ToCharArray());
+    inputs.Add(values);
+    expected.Add(i < 0 ? null : (i,j));
+    start++;
+}
+
+var policy = new Adaptive();
+var switches = new List<int>();
+int shortcuts = 0;
+for (int k = 0; k < inputs.Count; k++)
+{
+    bool selected = policy.UsePrefix;
+    if (selected) shortcuts++;
+    var actual = policy.Find(inputs[k]);
+    if (actual != expected[k] || Frozen.Find(inputs[k]) != actual || Search.Find(inputs[k]) != actual)
+        throw new Exception($"Disagreement at {k}");
+    if (selected != policy.UsePrefix) switches.Add(k+1);
+}
+
+var order = new[] { "dictionary", "frozen", "adaptive" };
+var times = order.ToDictionary(key => key, _ => new List<double>());
+var random = new Random(543);
+for (int round = -3; round < 11; round++)
+{
+    random.Shuffle(order);
+    foreach (string name in order)
+    {
+        Func<string[], (int,int)?> find = name switch {
+            "dictionary" => Search.Find,
+            "frozen" => Frozen.Find,
+            _ => new Adaptive().Find
+        };
+        int checksum = 0;
+        long begin = Stopwatch.GetTimestamp();
+        foreach (var values in inputs)
+            checksum ^= find(values)?.Item2 ?? -1;
+        long elapsed = Stopwatch.GetTimestamp() - begin;
+        GC.KeepAlive(checksum);
+        if (round >= 0) times[name].Add(elapsed * 1e9 / Stopwatch.Frequency / inputs.Count);
+    }
+}
+Console.WriteLine(JsonSerializer.Serialize(new {
+    runtime = RuntimeInformation.FrameworkDescription, os = RuntimeInformation.OSDescription,
+    architecture = RuntimeInformation.ProcessArchitecture.ToString(), switches, shortcuts,
+    ns = times.ToDictionary(x => x.Key, x => Math.Round(x.Value.Order().ElementAt(5),2))
+}));

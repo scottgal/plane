@@ -1,0 +1,152 @@
+{
+  "config": {
+    "width": 9,
+    "breakEven": 0.19979962976929108,
+    "disable": 4,
+    "enable": 8
+  },
+  "priorHash": "95b70c853bdedcf55e20d1cfb72db8dbae8809b270a3f6bbd6d660e5b8012f8d",
+  "clientHash": "094c4c59eec71221e0c30b51a43911fb84dff90b4b6575567a1637c3fd33f710",
+  "harnessHash": "4d678fb7a185ba4cf9067603964bd1033dbc13a834eedf4cb4ab8c61308cba39",
+  "examplesHash": "18c8a068238425116ef407667cd6f85f735f7a2a8b8909a54eaef012e80e008e",
+  "comparisons": 4144,
+  "streams": [
+    {
+      "runtime": ".NET 10.0.5",
+      "os": "macOS 27.2.0",
+      "architecture": "Arm64",
+      "switches": [
+        544,
+        1536
+      ],
+      "shortcuts": 1029,
+      "runs": [
+        {
+          "dictionary": 875.41,
+          "frozen": 834.36,
+          "adaptive": 841.25
+        },
+        {
+          "dictionary": 886.46,
+          "frozen": 838.94,
+          "adaptive": 831.91
+        },
+        {
+          "dictionary": 875.82,
+          "frozen": 845.29,
+          "adaptive": 836.05
+        }
+      ],
+      "ns": {
+        "dictionary": 875.82,
+        "frozen": 838.94,
+        "adaptive": 836.05
+      },
+      "seed": 491,
+      "phaseLengths": [
+        503,
+        1009,
+        509
+      ],
+      "positionsHash": "f51145a49812f93aa93808a04d70680ae55737fac6af9f7811cb9d21a5b54a04"
+    },
+    {
+      "runtime": ".NET 10.0.5",
+      "os": "macOS 27.2.0",
+      "architecture": "Arm64",
+      "switches": [
+        64,
+        96,
+        128,
+        160,
+        192,
+        224,
+        256,
+        288,
+        320,
+        352,
+        384,
+        416,
+        448,
+        480,
+        512,
+        544,
+        576,
+        608,
+        640,
+        672,
+        704,
+        736,
+        768,
+        800,
+        832,
+        864,
+        896,
+        928,
+        960,
+        992,
+        1024
+      ],
+      "shortcuts": 544,
+      "runs": [
+        {
+          "dictionary": 908.16,
+          "frozen": 912.11,
+          "adaptive": 967.65
+        },
+        {
+          "dictionary": 856.24,
+          "frozen": 823.81,
+          "adaptive": 904.54
+        },
+        {
+          "dictionary": 856.65,
+          "frozen": 848.1,
+          "adaptive": 896.24
+        }
+      ],
+      "ns": {
+        "dictionary": 856.65,
+        "frozen": 848.1,
+        "adaptive": 904.54
+      },
+      "seed": 619,
+      "phaseLengths": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "positionsHash": "56a0ff85256e7ea2d2484bce47ba8950f55207a7276d79822eca177d074b93cc"
+    }
+  ],
+  "digest": "f08d2956c6016aa591f2e4f9146af2d5fa600ef25c44484c462773dbab0f5819"
+}
