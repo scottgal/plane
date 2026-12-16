@@ -105,3 +105,9 @@ Which facts about a source allow reuse across chunk sizes? Compare byte-position
 [Controlled faults](khloe/STREAM.md#generate-the-fault-from-observed-runs) separated call-dependent behaviour from aligned byte faults. The solver recovered the earlier witness and found another at a different split. [Two BenchmarkDotNet runs](khloe/perf/README.md) showed a repeatable 8 KiB allocation saving for a small response. All three readers allocated about 32 MiB to reject 10 MiB plus one byte.
 
 Can we reduce allocations on rejection without losing all-or-nothing publication? Compare bounded staging strategies under the same fault probes. Include the cost of retained buffers as well as allocations per call.
+
+## Compiled guard review
+
+[DotNetProve checked the emitted IL](khloe/il/README.md) and replayed a boundary error and an overflow. The guard proof depends on the input contract. Removing the count bound makes the same compiled addition unsafe. The jagged-array publication check was skipped.
+
+Can we verify the publication decision on a smaller state representation and separately demonstrate that the real adapter implements that transition? Preserve the distinction between the abstract state proof and the unresolved collection and iteration behaviour.

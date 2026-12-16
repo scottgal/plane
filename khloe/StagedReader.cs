@@ -17,13 +17,13 @@ sealed record StagedReader(int Limit)
     public static string Snapshot(string name) => string.Join("\n",
         File.ReadLines($"khloe/{name}.txt").Where(line => !line.StartsWith("```")));
 
-    public string Emit(bool clearOnReject = false) => $$"""
+    public string Emit(bool clearOnReject = false, bool useHelper = false) => $$"""
         public static bool ReadChecked(IEnumerable<byte[]> input, List<byte> sink)
         {
             List<byte> buffer = new List<byte>();
             foreach (var part in input)
             {
-                if (buffer.Count + part.Length > {{Limit}}) { {{(clearOnReject ? "buffer.Clear(); " : "")}}return false; }
+                if ({{(useHelper ? "Reject(buffer.Count, part.Length)" : $"buffer.Count + part.Length > {Limit}")}}) { {{(clearOnReject ? "buffer.Clear(); " : "")}}return false; }
                 buffer.AddRange(part);
             }
             sink.AddRange(buffer);

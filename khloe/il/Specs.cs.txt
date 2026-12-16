@@ -1,0 +1,63 @@
+[AttributeUsage(AttributeTargets.Method)]
+sealed class ProveAttribute : Attribute;
+[AttributeUsage(AttributeTargets.Method)]
+sealed class DecisionTableAttribute : Attribute;
+[AttributeUsage(AttributeTargets.Method)]
+sealed class NoAllocAttribute : Attribute;
+static class Prove
+{
+    public static void Assume(bool c) { }
+    public static void Rule(string name, bool matches) { }
+}
+
+static class Specs
+{
+    // Separate oracle and bounds for the pinned publication recipe.
+    const int Limit = 10 * 1024 * 1024;
+    const int MaxChunk = 8192;
+
+    [Prove]
+    static bool WithinDomain(int count, int length)
+    {
+        Prove.Assume(count >= 0 && count <= Limit && length > 0 && length <= MaxChunk);
+        return Candidate.Reject(count, length) == (length > Limit - count);
+    }
+
+    [Prove]
+    static bool PreservesBound(int count, int length)
+    {
+        Prove.Assume(count >= 0 && count <= Limit && length > 0 && length <= MaxChunk);
+        return Candidate.Reject(count, length) || (count + length >= 0 && count + length <= Limit);
+    }
+
+    [DecisionTable]
+    static void Decisions(int count, int length, int kind)
+    {
+        Prove.Assume(count >= 0 && count <= Limit && length > 0 && length <= MaxChunk && kind >= 0 && kind <= 2);
+        Prove.Rule("continue", kind == 0 && !Candidate.Reject(count, length));
+        Prove.Rule("reject", kind == 0 && Candidate.Reject(count, length));
+        Prove.Rule("publish", kind == 1);
+        Prove.Rule("interrupt", kind == 2);
+    }
+
+    [Prove]
+    static bool StrictMutant(int count, int length)
+    {
+        Prove.Assume(count >= 0 && count <= Limit && length > 0 && length <= MaxChunk);
+        return (count + length >= Limit) == (length > Limit - count);
+    }
+
+    [Prove]
+    static bool MissingInvariant(int count, int length)
+    {
+        Prove.Assume(count >= 0 && length > 0 && length <= MaxChunk);
+        return Candidate.Reject(count, length) == (length > Limit - count);
+    }
+
+    [Prove]
+    static bool NoLeak(byte[][] chunks)
+    {
+        var output = new List<byte>();
+        return Candidate.ReadChecked(chunks, output) || output.Count == 0;
+    }
+}

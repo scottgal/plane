@@ -1,0 +1,16 @@
+static class Candidate
+{
+    [NoAlloc]
+    public static bool Reject(int count, int length) => count + length > 10485760;
+    public static bool ReadChecked(IEnumerable<byte[]> input, List<byte> sink)
+    {
+        List<byte> buffer = new List<byte>();
+        foreach (var part in input)
+        {
+            if (Reject(buffer.Count, part.Length)) { return false; }
+            buffer.AddRange(part);
+        }
+        sink.AddRange(buffer);
+        return true;
+    }
+}

@@ -1,0 +1,59 @@
+{
+  "tool": "DotNetProve 0.1.6",
+  "assemblySha256": "422e88bbf42709de239f8e59b061117eab64336ec0e47f7c8918dce4f74f95a0",
+  "checks": [
+    {
+      "method": "Reject",
+      "width": 64,
+      "status": "proved",
+      "message": "proved",
+      "replays": []
+    },
+    {
+      "method": "WithinDomain",
+      "width": 64,
+      "status": "proved",
+      "message": "proved",
+      "replays": []
+    },
+    {
+      "method": "PreservesBound",
+      "width": 64,
+      "status": "proved",
+      "message": "proved",
+      "replays": []
+    },
+    {
+      "method": "Decisions",
+      "width": 64,
+      "status": "proved",
+      "message": "proved (decision table)",
+      "replays": []
+    },
+    {
+      "method": "StrictMutant",
+      "width": 64,
+      "status": "refuted",
+      "message": "returns false at Specs::StrictMutant when count = 10483712 (0x9FF800), length = 2048 (0x800)",
+      "replays": [
+        "replay #1 confirmed (returned false)"
+      ]
+    },
+    {
+      "method": "MissingInvariant",
+      "width": 64,
+      "status": "refuted",
+      "message": "returns false at Specs::MissingInvariant when count = 2147482851 (0x7FFFFCE3), length = 7075 (0x1BA3)",
+      "replays": [
+        "replay #1 confirmed (returned false)"
+      ]
+    },
+    {
+      "method": "NoLeak",
+      "width": 64,
+      "status": "skipped",
+      "message": "skipped: a value of type Byte[][]",
+      "replays": []
+    }
+  ]
+}

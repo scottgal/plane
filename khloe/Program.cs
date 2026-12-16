@@ -3,8 +3,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-if (args is not ["specialise", _, _] && (args.Length != 1 || args[0] is not ("contract" or "generate" or "repair" or "guided" or "transfer" or "steps" or "render" or "roundtrip" or "emit" or "test")))
-    throw new ArgumentException("Run from Plane root with contract, generate, repair, guided, transfer, steps, render, roundtrip, emit, test or specialise FILE METHOD");
+if (args is not ["specialise", _, _] && (args.Length != 1 || args[0] is not ("contract" or "generate" or "repair" or "guided" or "transfer" or "steps" or "render" or "roundtrip" or "emit" or "emit-il" or "test")))
+    throw new ArgumentException("Run from Plane root with contract, generate, repair, guided, transfer, steps, render, roundtrip, emit, emit-il, test or specialise FILE METHOD");
 
 var recipe = JsonNode.Parse(File.ReadAllText("web/publication.recipe.json"))!;
 var expected = JsonNode.Parse("""
@@ -44,6 +44,20 @@ if (!Partition(rows)) throw new InvalidDataException("Missing or overlapping dec
 if (args is ["specialise", var file, var method])
 {
     Console.WriteLine(Specialise.Project(File.ReadAllText(file), method, limit, cap));
+    return;
+}
+if (args[0] == "emit-il")
+{
+    var reader = StagedReader.Read(StagedReader.Snapshot("guided"));
+    if (reader is null || reader.Limit != limit) throw new InvalidDataException("Reader drift");
+    Console.WriteLine($$"""
+        static class Candidate
+        {
+            [NoAlloc]
+            public static bool Reject(int count, int length) => count + length > {{reader.Limit}};
+            {{reader.Emit(useHelper: true).Replace("\n", "\n    ")}}
+        }
+        """);
     return;
 }
 if (args[0] == "emit")
