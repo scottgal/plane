@@ -8,7 +8,7 @@ import subprocess
 import sys
 from threading import Thread
 
-from copy_site import accepts, inspect_copy
+from copy_site import accepts, inspect_copy, eligible_copy, reachability
 from assumptions import digest, experiment
 from recompose import challenge, handoff, requested
 from run import FETCH, HERE, OriginWithPattern, ThreadingHTTPServer
@@ -32,19 +32,23 @@ def render(stem, recipe):
     return template.substitute(start=start, end=end, length=end-start)
 
 
+GUARDS = {'branch':'size == 4094', 'badBranch':'size == 4094',
+          'overWidth':'size == 4097', 'afterRange':'offset == 4100'}
+
+
 def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, mutation=None):
     work.mkdir()
     source = {'Whole':'Whole', 'Streamed':'Reader'}[name]
     shutil.copy(FETCH/'Fetch.csproj', work/'Fetch.csproj')
     shutil.copy(SOURCE/'Program.cs.txt', work/'Program.cs')
     code = render(source, recipe)
-    if mutation in ('temporary','overwrite','branch','badBranch'):
+    if mutation in ('temporary','overwrite',*GUARDS):
         marker = 'buffer.AsSpan(Source(first, offset), last - first)'
         code = code.replace('result.AsSpan(Destination(first, last))', 'result.AsSpan(target)')
         setup = 'var target = Destination(first, last);\n                '
-        if mutation in ('branch','badBranch'):
+        if mutation in GUARDS:
             rare = 'Destination(first, last)' if mutation == 'branch' else 'Destination(first, last) + 1'
-            setup = (f'int target;\n                if (size == 4094) target = {rare};\n'
+            setup = (f'int target;\n                if ({GUARDS[mutation]}) target = {rare};\n'
                      '                else target = Destination(first, last);\n                ')
         if mutation == 'overwrite':
             setup += 'target = End - last - target + target;\n                '
@@ -135,7 +139,7 @@ def select(recipe, rows):
         if name == 'Streamed':
             if row.get('proofs') != dict.fromkeys(OBLIGATIONS,'proved'):
                 continue
-            if not accepts(row.get('copySite')):
+            if not eligible_copy(row.get('copySite'), interval(recipe), row.get('reachability')):
                 continue
         if row.get('outcomes') == EXPECTED:
             return name
@@ -177,15 +181,27 @@ def branch_control(root,sdk,core,recipe,payload,mutation):
     cmd, binary = compile_reader(work,sdk,'Streamed',recipe,mutation=mutation)
     row = dict(binary=binary, proofs=prove(root,cmd[-1],core),
                copySite=inspect_copy(root,cmd[-1]), **probe(work,cmd,payload,recipe))
-    good = mutation == 'branch'
-    paths = row['copySite']['paths']
-    if paths != {'size == 4094':good, 'size != 4094':True} or row['outcomes'] != EXPECTED:
-        raise ValueError(paths)
+    guard = GUARDS[mutation]
+    site = row['copySite']
+    expected = {guard:mutation == 'branch', guard.replace('==','!='):True}
+    if site['paths'] != expected or row['outcomes'] != EXPECTED:
+        raise ValueError(site)
+    paths = reachability(site,interval(recipe))
+    if paths:
+        row['reachability'] = paths
+    good = mutation != 'badBranch'
     if (select(recipe,{'Streamed':row}) == 'Streamed') != good:
         raise ValueError('Unexpected branch decision')
-    # Challenge the decision separately, after the original suite and selection.
-    guard, = [g for g in paths if '==' in g]
-    width = int(guard.split()[-1])
+    if paths and paths[guard]['status'] == 'unsat':
+        return row
+    # Only the fixture whose first read hits the differing arm supports a fixed cap.
+    if paths:
+        model = paths[guard]
+        if model['status'] != 'sat' or model['offset'] != 0:
+            raise ValueError(model)
+        width = model['size']
+    else:
+        width = int(guard.split()[-1])
     data = bytes(range(256)) * 17
     path, output = work/'challenge', work/'witness'
     path.write_bytes(data)
@@ -242,7 +258,7 @@ def run(root,sdk,core,base,mode):
         if temp['copySite']['matches'] or select(recipe,{'Streamed':temp}) != 'Streamed':
             raise ValueError('Expected a distinct, eligible temporary-local implementation')
         report['temporaryReader'] = temp
-        for variant in ('branch','badBranch'):
+        for variant in GUARDS:
             report[variant] = branch_control(root,sdk,core,recipe,payload,variant)
     return report
 

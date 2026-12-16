@@ -235,3 +235,9 @@ Next, what happens when two branches assign the offset? Require every path reach
 [The branch experiment](fetch/composition/README.md#what-if-only-one-branch-changes-the-offset) accepted the equivalent two-arm caller and rejected a one-byte adjustment on a single path. Both passed all five helper proofs and all 23 existing runtime checks. After selection, a read width taken from the IL condition reproduced the discrepancy.
 
 Next, can Plane distinguish an unreachable bad arm from a reachable one using the reader's size and overlap constraints? Keep unknown cases ineligible and produce a concrete read schedule for reachable differences.
+
+## Which copy paths are possible?
+
+[Reachability replay](fetch/composition/README.md#can-the-differing-branch-actually-run) checked the differing arms against the read and overlap constraints. Z3 ruled out size 4,097 and offset 4,100 for [4092,4100). Size 4,094 was feasible at offset zero and its replay produced the wrong bytes. Shifting both bounds one byte makes offset 4,100 feasible again.
+
+Next, can we turn a model with a nonzero offset into a sequence of short reads and independently reproduce a defect that only occurs after the first chunk?

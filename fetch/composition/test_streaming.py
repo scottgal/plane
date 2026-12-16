@@ -1,8 +1,9 @@
 import json
 import re
 import unittest
+from unittest.mock import patch
 
-from copy_site import BASELINE, accepts, evidence
+from copy_site import BASELINE, accepts, evidence, solve_path, eligible_copy
 from streaming import SOURCE, EXPECTED, OBLIGATIONS, select, render, digest
 
 
@@ -111,6 +112,31 @@ class CrossingTests(StreamingTests):
                 self.assertEqual(witness['expected'],'fcfdfeff00010203')
                 self.assertEqual(witness['actual'],'fcfdfeff00010203' if valid else '00fcfeff00010203')
 
+    def test_unreachable_paths_require_replayable_evidence(self):
+        for name,guard in [('overWidth','size == 4097'),('afterRange','offset == 4100')]:
+            row = self.report[name]
+            self.assertFalse(accepts(row['copySite']))
+            self.assertFalse(row['copySite']['paths'][guard])
+            self.assertEqual(row['reachability'],{guard:{'status':'unsat'}})
+            self.assertNotIn('witness',row)
+            self.assertEqual(select(self.recipe,{'Streamed':row}), 'Streamed')
+            self.assertIsNone(select(self.recipe,{'Streamed':dict(row,reachability=None)}))
+            with patch('copy_site.subprocess.check_output', return_value='unknown'):
+                self.assertIsNone(select(self.recipe,{'Streamed':row}))
+            with patch('copy_site.subprocess.check_output', side_effect=FileNotFoundError()):
+                self.assertIsNone(select(self.recipe,{'Streamed':row}))
+
+    def test_recheck_path_in_context(self):
+        row = self.report['afterRange']
+        self.assertFalse(eligible_copy(row['copySite'],[4093,4101],row['reachability']))
+        text = row['copySite']['listing'].replace('ldc.i4 4096','ldc.i4 8192')
+        self.assertFalse(eligible_copy(evidence(text),self.recipe['range'],row['reachability']))
+        bad = self.report['badBranch']
+        self.assertEqual(bad['reachability']['size == 4094'],
+                         dict(status='sat',offset=0,size=bad['witness']['width']))
+        forged = dict(bad,reachability={'size == 4094':{'status':'unsat'}})
+        self.assertIsNone(select(self.recipe,{'Streamed':forged}))
+
     def test_branch_direction_and_unsupported_flow(self):
         text = self.report['badBranch']['copySite']['listing']
         reverse = evidence(text.replace('bne.un.s ', 'beq.s '))
@@ -189,3 +215,17 @@ class FlowTests(unittest.TestCase):
             with self.subTest(change=new):
                 self.assertIn(old,baseline)
                 self.assertFalse(accepts(evidence(baseline.replace(old,new))))
+
+
+class PathTests(unittest.TestCase):
+    def test_boundary_conditions(self):
+        for guard in ('size == 4096','size == 1','offset == 4099','size != 4094'):
+            model = solve_path(guard,[4092,4100])
+            self.assertEqual(model['status'],'sat')
+            self.assertLess(model['offset'],4100)
+            self.assertGreater(model['offset']+model['size'],4092)
+        for guard in ('size == 0','size == 4097','offset == 4100'):
+            self.assertEqual(solve_path(guard,[4092,4100]),{'status':'unsat'})
+        self.assertEqual(solve_path('offset == 0',[4096,4104]),{'status':'unsat'})
+        self.assertEqual(solve_path('offset == 1',[4096,4104])['size'],4096)
+        self.assertEqual(solve_path('size >= 4097',[4092,4100]),{'status':'unknown'})

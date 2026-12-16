@@ -293,7 +293,7 @@ The [crossing replay](stream/crossing-observed.json) retains the alternative lis
 
 Both managed readers call Destination on either side of a read-size comparison. One adds 1 to its result when a read returns exactly 4,094 bytes. The two paths rejoin before the same span copy. The original 23 cases and all five helper proofs passed for both readers.
 
-The [IL analyser](copy_site.py) follows both arms through the shared copy and compares each pair of span expressions with the reviewed pair. Selection requires agreement on every arm. The [replay](stream/crossing-observed.json) records the listings and per-path results before trying a new read schedule.
+The [IL analyser](copy_site.py) follows both arms through the shared copy and compares each pair of span expressions with the reviewed pair. The initial selection rule required agreement on every arm. The [replay](stream/crossing-observed.json) records the listings and per-path results before trying a new read schedule.
 
 | Variant | size != 4094 | size == 4094 | Selected in isolation | Targeted output |
 |---|---|---|---|---|
@@ -302,4 +302,26 @@ The [IL analyser](copy_site.py) follows both arms through the shared copy and co
 
 The harness takes the equality value from the compiled guard and uses it as the read cap on a local fixture. The first read contributes bytes fc and fd. The faulty path writes them one place late, leaving position zero empty. The next read starts at output position two and overwrites fd.
 
-Run `sh fetch/composition/run.sh --stream-crossing` to reproduce the comparison. Both variants run as managed code. This check recognises one forward equality or inequality comparison of read size with a constant, two arms and one join. Unsupported control flow is ineligible. It checks both arms even if a condition is unreachable. A different expression on its own does not prove a defect. Here the independent slice comparison demonstrates one.
+Run `sh fetch/composition/run.sh --stream-crossing` to reproduce the comparison. Both variants run as managed code. The initial check recognised one forward comparison of read size with a constant, two arms and one join. It checked both arms even if a condition was unreachable. A different expression on its own does not prove a defect. Here the independent slice comparison demonstrates one.
+
+## Can the differing branch actually run?
+
+Apply the same one-byte adjustment under three different guards. Each reader passes the five helper obligations and the same 23 ordinary cases. Only the conditions under which it changes the destination differ.
+
+| Guard in the copy block | Z3 result for [4092,4100) | Decision in isolation |
+|---|---|---|
+| size == 4094 | Feasible at offset zero | Reject. The targeted read corrupts the output. |
+| size == 4097 | Exceeds the requested read count | Eligible |
+| offset == 4100 | The read starts after the last requested byte | Eligible |
+
+The [analyser](copy_site.py) checks the surrounding caller against the reviewed IL and decodes one equality or inequality on size or offset. For a differing arm it asks Z3 whether any integer offset and size satisfy that guard and all these constraints.
+
+* The offset is nonnegative and the read returns 1 through 4,096 bytes. This assumes a stream that honours the requested count.
+* The chunk ends at or before the reader's 10 MiB limit.
+* The offset is below the recipe end and the chunk ends strictly beyond the recipe start. The Intersection proof connects this overlap rule to the reader's copy guard.
+
+Only an unsatisfiable query can excuse a differing arm. Selection rechecks the saved listing and solver result for the current interval. A changed outer caller, unsupported branch, missing solver or unknown answer leaves the difference unresolved. Moving the range to [4093,4101) makes offset 4,100 feasible with a single byte.
+
+A satisfying assignment describes a possible chunk. It does not establish that a particular stream produces that chunk or that a differing expression changes the result. For the reachable fixture the model gives a first-read cap of 4,094. The subsequent replay confirms the error. The harness currently handles this first-read witness only.
+
+Run `sh fetch/composition/run.sh --stream-crossing` with `z3` on PATH (tested with 4.16.0). The [record](stream/crossing-observed.json) preserves both the mismatched expressions' path results and the reachability decisions.

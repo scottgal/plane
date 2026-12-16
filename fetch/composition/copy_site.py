@@ -71,7 +71,7 @@ def copy_expression(ops, span):
 
 
 def copy_paths(block):
-    """Split one size comparison into both paths, including the common suffix."""
+    """Split one size or offset comparison into both paths, including the common suffix."""
     labels, ops = zip(*(line.split(': ',1) for line in block))
     if len(set(labels)) != len(labels):
         raise ValueError('Duplicate instruction')
@@ -79,7 +79,8 @@ def copy_paths(block):
         return {'direct': ops}
     # This fixture starts the block with an empty stack. The comparison consumes
     # exactly the two loads. No side effects or residual stack cross the guard.
-    if ops[0] != 'ldloc.s 6' or not re.fullmatch(r'ldc.i4 [0-9]+',ops[1]):
+    variable = {'ldloc.s 6':'size', 'ldloc.3':'offset'}[ops[0]]
+    if not re.fullmatch(r'ldc.i4 [0-9]+',ops[1]):
         raise ValueError('Unknown guard operands')
     guard = re.fullmatch(r'(bne.un|beq)(?:\.s)? (IL_[0-9a-f]+)',ops[2])
     if not guard:
@@ -95,7 +96,7 @@ def copy_paths(block):
     if guard[1] == 'beq':
         left, right = right, left
     width = int(ops[1].split()[1])
-    return {f'size == {width}':left, f'size != {width}':right}
+    return {f'{variable} == {width}':left, f'{variable} != {width}':right}
 
 
 def normalise(text):
@@ -128,7 +129,9 @@ def evidence(actual):
         reviewed, expected = normalise(baseline)
         outer, paths = normalise(actual)
         checks = {guard:expr == expected['direct'] for guard,expr in paths.items()}
-        equivalent = outer == reviewed and all(checks.values())
+        if outer != reviewed:
+            raise ValueError('Surrounding code changed')
+        equivalent = all(checks.values())
     except (ValueError, KeyError, IndexError, TypeError):
         equivalent, checks = False, {}
     result = dict(matches=actual == baseline, flowMatches=equivalent,
@@ -150,3 +153,54 @@ def accepts(site):
 
 def inspect_copy(root, dll):
     return evidence(listing(root/'tools/ilspycmd', dll))
+
+
+def solve_path(guard, bounds):
+    """Overapproximate reads entering the reviewed copy block under Stream.Read's contract."""
+    match = re.fullmatch(r'(size|offset) (==|!=) ([0-9]+)', guard)
+    start, end = bounds
+    if (not match or type(start) != int or type(end) != int
+            or not 0 <= start < end <= 10485760):
+        return {'status':'unknown'}
+    variable, relation, value = match.groups()
+    op = '=' if relation == '==' else 'distinct'
+    query = f"""(set-logic QF_LIA)
+(declare-const offset Int)
+(declare-const size Int)
+(assert (and (<= 0 offset) (<= 1 size) (<= size 4096)
+             (<= (+ offset size) 10485760)
+             (< offset {end}) (> (+ offset size) {start})))
+(assert ({op} {variable} {value}))
+(minimize offset)
+(minimize size)
+(check-sat)
+"""
+    def run(script):
+        return subprocess.check_output(['z3','-in'],input=script,text=True,timeout=3).strip()
+    try:
+        answer = run(query)
+        if answer == 'unsat':
+            return {'status':'unsat'}
+        if answer == 'sat':
+            response = run(query + '(get-value (offset size))')
+            values = re.fullmatch(r'sat\s+\(\(offset (\d+)\)\s+\(size (\d+)\)\)',response)
+            if values:
+                return dict(status='sat',offset=int(values[1]),size=int(values[2]))
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return {'status':'unknown'}
+
+
+def reachability(site, bounds):
+    # Never drop an arm on the basis of a caller-supplied path summary.
+    text = site.get('listing') if isinstance(site,dict) else None
+    if not isinstance(text,str) or site != evidence(text) or 'paths' not in site:
+        return {}
+    return {guard:solve_path(guard,bounds) for guard,ok in site['paths'].items() if not ok}
+
+
+def eligible_copy(site, bounds, recorded):
+    if accepts(site):
+        return True
+    paths = reachability(site,bounds)
+    return bool(paths) and recorded == paths and all(p['status']=='unsat' for p in paths.values())
