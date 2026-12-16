@@ -13,7 +13,7 @@ from recompose import challenge, handoff, requested
 from run import FETCH, HERE, OriginWithPattern, ThreadingHTTPServer
 
 SOURCE = HERE/'stream'
-OBLIGATIONS = {'Intersection','CopyBounds','Progress','Release'}
+OBLIGATIONS = {'Intersection','CopyBounds','ByteOrder','Progress','Release'}
 
 
 def interval(recipe):
@@ -31,12 +31,18 @@ def render(stem, recipe):
     return template.substitute(start=start, end=end, length=end-start)
 
 
-def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None):
+def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, mirror=False):
     work.mkdir()
     source = {'Whole':'Whole', 'Streamed':'Reader'}[name]
     shutil.copy(FETCH/'Fetch.csproj', work/'Fetch.csproj')
     shutil.copy(SOURCE/'Program.cs.txt', work/'Program.cs')
-    (work/(source+'.cs')).write_text(render(source, recipe))
+    code = render(source, recipe)
+    if mirror:
+        marker = 'Destination(int first, int last) => first - Start;'
+        if code.count(marker) != 1:
+            raise ValueError('Missing destination helper')
+        code = code.replace(marker, 'Destination(int first, int last) => End - last;')
+    (work/(source+'.cs')).write_text(code)
     if name == 'Streamed' and not native:
         (work/'Proof.cs').write_text(render('Proof', proof_recipe or recipe))
     cmd = [sdk,'publish' if native else 'build',work/'Fetch.csproj','-c','Release',
@@ -48,11 +54,12 @@ def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None):
     return ([exe] if native else [sdk,exe]), digest(exe.read_bytes())
 
 
-def prove(root, dll, core, expected='proved'):
+def prove(root, dll, core, refuted=()):
     results = {}
     for name in sorted(OBLIGATIONS):
         proc = subprocess.run([root/'tools/dotnet-prove',dll,'--corelib',core,
                                        '--only',name,'--report','json'],timeout=60,stdout=subprocess.PIPE)
+        expected = 'refuted' if name in refuted else 'proved'
         if expected == 'proved':
             proc.check_returncode()
         report = json.loads(proc.stdout)
@@ -122,6 +129,26 @@ EXPECTED.update({f'split-{n}':'correct' for n in WIDTHS})
 EXPECTED.update({k:'rejected' for k in ('wrongPin','short','empty','interrupted','oversize','lastByteChanged')})
 
 
+def mirror_control(root, sdk, core, recipe):
+    work = root/'mirror'
+    command, binary = compile_reader(work,sdk,'Streamed',recipe,mirror=True)
+    proofs = prove(root,command[-1],core,refuted={'ByteOrder'})
+    # The same bytes pass in one chunk, swap halves in two, and reverse in eight.
+    data = bytes(range(256)) * 17
+    path = work/'input'
+    path.write_bytes(data)
+    reference = requested(recipe,data)
+    outputs = {}
+    for width, expected in [(2050,reference), (4096,reference[4:]+reference[:4]), (1,reference[::-1])]:
+        output = work/str(width)
+        subprocess.run([*command,path,digest(data),f'split-{width}',output],check=True,timeout=20)
+        actual = output.read_bytes()
+        if actual != expected:
+            raise ValueError((width,actual,expected))
+        outputs[width] = actual.hex()
+    return dict(binary=binary, proofs=proofs, reference=reference.hex(), outputs=outputs)
+
+
 def run(root,sdk,core,base,mode):
     filename = {'--stream':'recipe.json', '--stream-crossing':'crossing.json'}[mode]
     recipe = json.loads((SOURCE/filename).read_text())
@@ -155,7 +182,8 @@ def run(root,sdk,core,base,mode):
         old = json.loads((SOURCE/'recipe.json').read_text())
         stale, binary = compile_reader(root/'stale',sdk,'Streamed',old,proof_recipe=recipe)
         report['staleReader'] = dict(interval=interval(old), binary=binary,
-                                     proofs=prove(root,stale[-1],core,expected='refuted'))
+                                     proofs=prove(root,stale[-1],core,refuted=OBLIGATIONS - {'CopyBounds'}))
+        report['mirroredReader'] = mirror_control(root,sdk,core,recipe)
     return report
 
 

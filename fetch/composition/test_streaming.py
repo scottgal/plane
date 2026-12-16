@@ -65,7 +65,26 @@ class CrossingTests(StreamingTests):
         stale = self.report['staleReader']
         self.assertEqual(self.recipe['range'], [4092,4100])
         self.assertEqual(stale['interval'], [4,12])
-        self.assertEqual(stale['proofs'], dict.fromkeys(OBLIGATIONS,'refuted'))
+        expected = dict.fromkeys(OBLIGATIONS,'refuted')
+        expected['CopyBounds'] = 'proved'
+        self.assertEqual(stale['proofs'], expected)
+
+    def test_order_is_independent_of_bounds(self):
+        mirror = self.report['mirroredReader']
+        expected = dict.fromkeys(OBLIGATIONS,'proved')
+        expected['ByteOrder'] = 'refuted'
+        self.assertEqual(mirror['proofs'], expected)
+        data = bytes(range(256)) * 17
+        reference = data[4092:4100]
+        self.assertEqual(mirror['reference'], reference.hex())
+        self.assertEqual(mirror['outputs'], {
+            '2050': reference.hex(),
+            '4096': (reference[4:] + reference[:4]).hex(),
+            '1': reference[::-1].hex(),
+        })
+        # Even if every recorded fixture passed, a refutation must prevent selection.
+        self.rows['Streamed']['proofs'] = mirror['proofs']
+        self.assertIsNone(select(self.recipe,self.rows))
 
 
 class GenerationTests(unittest.TestCase):
@@ -78,4 +97,4 @@ class GenerationTests(unittest.TestCase):
     def test_width_is_derived(self):
         proof = render('Proof', {'range':[4094,4105]})
         self.assertIn('copied == 11', proof)
-        self.assertIn('first - 4094 + count <= 11', proof)
+        self.assertIn('(long)destination + count <= 11', proof)

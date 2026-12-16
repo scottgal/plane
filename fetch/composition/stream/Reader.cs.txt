@@ -7,6 +7,9 @@ static class Reader
     public static int First(int offset) => offset < Start ? Start : offset;
     public static int Last(int offset, int size) => offset + size > End ? End : offset + size;
 
+    public static int Source(int first, int offset) => first - offset;
+    public static int Destination(int first, int last) => first - Start;
+
     public static bool CanRelease(int total, int copied, bool matches) =>
         matches && total >= End && total <= Limit && copied == End - Start;
 
@@ -27,7 +30,8 @@ static class Reader
             var last = Last(offset, size);
             if (first < last)
             {
-                buffer.AsSpan(first - offset, last - first).CopyTo(result.AsSpan(first - Start));
+                buffer.AsSpan(Source(first, offset), last - first)
+                    .CopyTo(result.AsSpan(Destination(first, last)));
                 copied += last - first;
             }
             offset += size;

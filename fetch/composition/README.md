@@ -227,7 +227,7 @@ The [recipe](stream/recipe.json) prefers Whole and allows 65,536 bytes of manage
 
 The budget rules out Whole. The [measurements](stream/observed.json) cover opening, reading, hashing, extracting and disposing on the calling thread after one warm-up. They exclude output, test fixture changes and unmanaged allocations. They do not measure process peak memory or the publisher.
 
-DotNetProve checked four managed IL obligations. For offsets from zero through 10 MiB and chunk sizes from 1 through 4,096, the intersection selects exactly the overlapping indices and the copy fits both buffers. Progress checks that adding the chunk overlap to the expected prefix count gives the expected count at the next offset. The release predicate requires a matching digest, an allowed length and eight copied bytes. The proof treats digest equality as an input. Loop progression, hashing, file operations and native execution rely on runtime evidence.
+DotNetProve checked five managed IL obligations. For offsets from zero through 10 MiB and chunk sizes from 1 through 4,096, the intersection selects exactly the overlapping indices and the copy fits both buffers. ByteOrder checks the source and destination of each included index. Progress checks that adding the chunk overlap to the expected prefix count gives the expected count at the next offset. The release predicate requires a matching digest, an allowed length and eight copied bytes. The proof treats digest equality as an input. Loop progression, hashing, file operations and native execution rely on runtime evidence.
 
 The probe forces short reads, interrupts the stream after 4 KiB and checks for premature output between reads. It also tries a corrupted final byte. In the integrated replay the native consumer delivered the requested slice even after replacement of the published file. Both candidates use reviewed C# templates specialised to the recipe interval.
 
@@ -237,10 +237,24 @@ Run `sh fetch/composition/run.sh --stream` to rebuild, prove and replay. Run `cd
 
 Change the recipe from [4,12) to [4092,4100). On full reads the first chunk contributes four bytes and the second contributes four. A shorter first read can change that split. The expected result is always the same Python slice of the original document.
 
-The [crossing recipe](stream/crossing.json) supplies two integers. Plane validates them, computes the length and renders the reader, whole-file control and four IL checks. The proof describes the interval in document coordinates independently of the reader's clipping helpers. A separate prefix calculation counts how many requested bytes precede a given position. Checking that count for one step still leaves the actual loop and byte order to runtime tests.
+The [crossing recipe](stream/crossing.json) supplies two integers. Plane validates them, computes the length and renders the reader, whole-file control and five IL checks. The proof describes the interval in document coordinates independently of the reader's clipping helpers. A separate prefix calculation counts how many requested bytes precede a given position. Checking that count for one step still leaves the actual loop and byte order to runtime tests.
 
 In the [crossing replay](stream/crossing-observed.json) both managed readers and the native streaming build matched all 23 expectations each, including 12 forced read widths. Those fixtures use deterministic SHAKE-256 output because the published test document repeats every 256 bytes. An incorrect page offset could otherwise return identical bytes. The native build again allocated 4,704 managed bytes in each of five measured reads.
 
-As a negative control, Plane compiled the new checks against the old reader. All four were refuted. The result length alone would have accepted either range. Selection also rejects saved observations for a different interval.
+As a negative control, Plane compiled the new checks against the old reader. Four were refuted. CopyBounds now checks the actual offset helpers and correctly passes for either eight-byte interval. An old reader can fit its output array perfectly while extracting the wrong bytes. Selection also rejects saved observations for a different interval.
 
-Run `sh fetch/composition/run.sh --stream-crossing` for the experiment and negative control. The generator specialises reviewed templates. This experiment covers two intervals and leaves arbitrary source synthesis open.
+Run `sh fetch/composition/run.sh --stream-crossing` for the experiment and both negative controls. The generator specialises reviewed templates. This experiment covers two intervals and leaves arbitrary source synthesis open.
+
+## Can the reader put the right bytes in the wrong order?
+
+Change the destination of each chunk from `first - Start` to `End - last`. The interval, number of bytes, buffer bounds and release rule all still pass. The reader validates the document digest in every run. Only the read schedule changes.
+
+| Maximum read size | Requested bytes per chunk | Result in hex |
+|---:|---|---|
+| 2,050 | All eight in the second read | `fcfdfeff00010203` (correct) |
+| 4,096 | Four in each of two reads | `00010203fcfdfeff` (halves swapped) |
+| 1 | One per read | `03020100fffefdfc` (reversed) |
+
+For any included document index i, ByteOrder adds its displacement within the overlap to each offset returned by the reader. The source must equal i minus the chunk offset and the destination must equal i minus the recipe start. DotNetProve refuted this property for the [mirrored reader](stream/crossing-observed.json) before the runtime replay. Selection requires all five proofs even when the examples pass.
+
+This proves the helper arithmetic under the stated bounds. The replay still exercises the actual Span copy. A change that bypassed the helpers at the call site could escape the arithmetic checks.

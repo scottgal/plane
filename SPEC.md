@@ -211,3 +211,9 @@ Next, can the recipe generate those checks for a different interval? Request eig
 [Crossing replay](fetch/composition/README.md#what-if-the-requested-bytes-cross-a-buffer-boundary) generated both readers and four proof obligations for [4092,4100). All four proved for the specialised reader and all four were refuted against the old [4,12) implementation. Each build passed 23 runtime cases. The native streaming reader stayed within the allocation budget.
 
 Next, keep the interval correct but alter the destination offset of a copy. Can we catch a byte-order error that preserves the count and stays inside the output array?
+
+## Does a safe copy preserve order?
+
+[The mirrored reader](fetch/composition/README.md#can-the-reader-put-the-right-bytes-in-the-wrong-order) passed intersection, bounds, progress and release checks. The new ByteOrder obligation refuted its destination mapping. Changing only read size produced the correct slice, swapped halves or a complete reversal. Both ordinary recipes passed all five checks.
+
+Next, can we establish that the compiled copy actually uses the proved offsets? Keep the helpers correct and substitute a different expression at the call site.
