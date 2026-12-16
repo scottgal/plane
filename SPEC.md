@@ -247,3 +247,9 @@ Next, can we turn a model with a nonzero offset into a sequence of short reads a
 [Multi-read replay](fetch/composition/README.md#what-if-the-first-reachable-example-works) reached offset 4,097 after reads of 4,096 and one byte. A one-byte third read returned the correct slice. Excluding that single model gave a two-byte third read that corrupted the output. The observed positions and lengths matched both schedules through EOF. The four-trial search budget applies only to generating examples.
 
 Next, can we derive the condition for a different destination from the IL expressions and ask Z3 for a distinguishing read directly? Test against a harmless arithmetic rewrite where both destinations always agree.
+
+## Can a reachable rewrite preserve the same destination?
+
+[Expression comparison](fetch/composition/README.md#can-we-ask-for-the-first-read-that-changes-the-destination) asked Z3 for a different destination under the compiled branch guard. It accepted D + size - size for all modelled reads. For D + size - 1 it generated 4,096, 1, 2 on the first attempt. The observed slice was wrong. Both managed candidates passed the five helper obligations and 23 ordinary cases.
+
+Next, compare the source index and copy length too. Can a reader deliver different bytes while preserving the destination, length, bounds and document digest?

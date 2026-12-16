@@ -342,3 +342,20 @@ After the first match the search excludes just the pair (4097, 1). The branch re
 The [record](stream/crossing-observed.json) keeps the first model, matching trial and counterexample separately. The harness allows four trials per control. Exhausting that budget leaves a difference unresolved and fails the expected-defect experiment. Exclusions never enter the solver query used by selection.
 
 Run `sh fetch/composition/run.sh --stream-crossing` to replay. The branch controls run on managed .NET 11. The ordinary NativeAOT allocation measurement now includes 16 additional bytes per read for the probe's schedule fields.
+
+## Can we ask for the first read that changes the destination?
+
+The previous search asked whether a read could enter the branch. For the new experiment both callers take the same branch at offset 4,097. Let D be the result of the reviewed Destination call. Plane reconstructs the expression passed to the destination span from each compiled caller.
+
+| Expression | Smallest reachable size | Smallest size giving a different index | Selection |
+|---|---:|---:|---|
+| D + size - size | 1 | None | Eligible |
+| D + size - 1 | 1 | 2 | Reject |
+
+The [solver query](copy_site.py) keeps the read, overlap and branch constraints. It adds a requirement that the candidate index differs from D modulo 2^32. This models unchecked 32-bit addition and subtraction, including intermediate wraparound. Both expressions share the same D. Leaving D unconstrained allows the comparison to stand for every result of that call.
+
+For the faulty variant, the very first distinguishing schedule is 4,096, 1, 2. The managed reader returns `fcfdfeff00000103` instead of `fcfdfeff00010203`. The harness then runs the older reachability-only model as a control. Its one-byte third read returns the expected result.
+
+For the rewrite, Z3 reports the branch reachable and the difference query unsatisfiable. The selector rechecks both results against the listing and recipe. The source span, destination array, helper arguments and surrounding code must still match the reviewed fixture. Unsupported expressions and unknown answers remain ineligible. A possible offset difference alone cannot establish different output bytes, so the replay remains necessary.
+
+Run `sh fetch/composition/run.sh --stream-crossing` and compare `rewrite` with `lateBranch` in the [record](stream/crossing-observed.json).

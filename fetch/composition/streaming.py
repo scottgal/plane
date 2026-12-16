@@ -8,7 +8,7 @@ import subprocess
 import sys
 from threading import Thread
 
-from copy_site import accepts, inspect_copy, eligible_copy, reachability, solve_path
+from copy_site import accepts, inspect_copy, eligible_copy, reachability, solve_path, differences
 from assumptions import digest, experiment
 from recompose import challenge, handoff, requested
 from run import FETCH, HERE, OriginWithPattern, ThreadingHTTPServer
@@ -33,7 +33,7 @@ def render(stem, recipe):
 
 
 GUARDS = {'branch':'size == 4094', 'badBranch':'size == 4094',
-          'lateBranch':'offset == 4097', 'overWidth':'size == 4097', 'afterRange':'offset == 4100'}
+          'rewrite':'offset == 4097', 'lateBranch':'offset == 4097', 'overWidth':'size == 4097', 'afterRange':'offset == 4100'}
 
 
 def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, mutation=None):
@@ -48,6 +48,8 @@ def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, 
         setup = 'var target = Destination(first, last);\n                '
         if mutation in GUARDS:
             rare = 'Destination(first, last)' if mutation == 'branch' else 'Destination(first, last) + 1'
+            if mutation == 'rewrite':
+                rare = 'Destination(first, last) + size - size'
             if mutation == 'lateBranch':
                 rare = 'Destination(first, last) + size - 1'
             setup = (f'int target;\n                if ({GUARDS[mutation]}) target = {rare};\n'
@@ -141,7 +143,8 @@ def select(recipe, rows):
         if name == 'Streamed':
             if row.get('proofs') != dict.fromkeys(OBLIGATIONS,'proved'):
                 continue
-            if not eligible_copy(row.get('copySite'), interval(recipe), row.get('reachability')):
+            if not eligible_copy(row.get('copySite'), interval(recipe),
+                                 row.get('reachability'), row.get('differences')):
                 continue
         if row.get('outcomes') == EXPECTED:
             return name
@@ -191,14 +194,19 @@ def branch_control(root,sdk,core,recipe,payload,mutation):
     paths = reachability(site,interval(recipe))
     if paths:
         row['reachability'] = paths
+    checks = differences(site,interval(recipe),paths)
+    if checks:
+        row['differences'] = checks
     good = mutation not in ('badBranch','lateBranch')
     if (select(recipe,{'Streamed':row}) == 'Streamed') != good:
         raise ValueError('Unexpected branch decision')
     if paths and paths[guard]['status'] == 'unsat':
         return row
-    # Selection used only the original path constraints. Blocking a trial below
-    # guides the search for a counterexample and never changes eligibility.
-    model = paths.get(guard) or solve_path(guard,interval(recipe))
+    # Replay the distinguishing model first. Only then run the old
+    # reachability-only model for comparison, without feeding it back.
+    model = checks.get(guard)
+    if model is None or model['status'] == 'unsat':
+        model = paths.get(guard) or solve_path(guard,interval(recipe))
     tried = []
     for attempt in range(4):
         if model['status'] != 'sat':
@@ -206,12 +214,14 @@ def branch_control(root,sdk,core,recipe,payload,mutation):
         trial = replay_model(work,cmd,recipe,model,attempt)
         if (trial['actual'] == trial['expected']) == good:
             row['witness'] = trial
+            if not good and model != paths[guard]:
+                row['reachabilityTrial'] = replay_model(work,cmd,recipe,paths[guard],'baseline')
             return row
         if good:
             raise ValueError('Correct control changed bytes')
         row.setdefault('matchingTrials',[]).append(trial)
         tried.append((model['offset'],model['size']))
-        model = solve_path(guard,interval(recipe),exclude=tried)
+        model = differences(site,interval(recipe),paths,exclude=tried)[guard]
     raise ValueError('Expected counterexample missing within four trials')
 
 

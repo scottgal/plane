@@ -3,7 +3,7 @@ import re
 import unittest
 from unittest.mock import patch
 
-from copy_site import BASELINE, accepts, evidence, solve_path, eligible_copy
+from copy_site import BASELINE, accepts, evidence, solve_path, eligible_copy, DESTINATION
 from streaming import SOURCE, EXPECTED, OBLIGATIONS, select, render, digest, read_plan, check_trace
 
 
@@ -112,17 +112,32 @@ class CrossingTests(StreamingTests):
                 self.assertEqual(witness['expected'],'fcfdfeff00010203')
                 self.assertEqual(witness['actual'],'fcfdfeff00010203' if valid else '00fcfeff00010203')
 
-    def test_late_branch_refines_a_matching_trial(self):
+    def test_reachable_equivalent_rewrite(self):
+        row = self.report['rewrite']
+        guard = 'offset == 4097'
+        self.assertFalse(row['copySite']['paths'][guard])
+        self.assertEqual(row['reachability'][guard]['status'],'sat')
+        self.assertEqual(row['differences'],{guard:{'status':'unsat'}})
+        self.assertEqual(select(self.recipe,{'Streamed':row}),'Streamed')
+        self.assertEqual(row['witness']['actual'],row['witness']['expected'])
+        self.assertIsNone(select(self.recipe,{'Streamed':dict(row,differences=None)}))
+        bad = dict(self.report['lateBranch'],differences=row['differences'])
+        self.assertIsNone(select(self.recipe,{'Streamed':bad}))
+
+    def test_late_branch_distinguished_on_first_trial(self):
         row = self.report['lateBranch']
         self.assertEqual(row['outcomes'],EXPECTED)
         self.assertEqual(row['proofs'],dict.fromkeys(OBLIGATIONS,'proved'))
         self.assertIsNone(select(self.recipe,{'Streamed':row}))
-        first, = row['matchingTrials']
+        self.assertNotIn('matchingTrials',row)
+        first = row['reachabilityTrial']
         second = row['witness']
         guard = 'offset == 4097'
         original = row['reachability'][guard]
         self.assertEqual(solve_path(guard,self.recipe['range']),original)
-        retry = solve_path(guard,self.recipe['range'],exclude=[(4097,1)])
+        retry = row['differences'][guard]
+        self.assertEqual(retry,dict(status='sat',offset=4097,size=2))
+        self.assertEqual(retry,solve_path(guard,self.recipe['range'],exclude=[(4097,1)]))
         for trial,model,size in [(first,original,1),(second,retry,2)]:
             self.assertEqual(trial['plan'],[4096,1,size])
             self.assertEqual(read_plan(model),trial['plan'])
@@ -265,3 +280,22 @@ class ScheduleTests(unittest.TestCase):
                       [[0,2],[2,2],[4,0]],[[0,3],[3,1],[4,0],[4,0]]):
             with self.assertRaises(ValueError):
                 check_trace([3,1],trace,4)
+
+
+class DifferenceTests(unittest.TestCase):
+    def test_unchecked_addition_wraps(self):
+        # 2 * Int32.MaxValue + 2 is zero modulo 2^32.
+        twice = ('add', ('add', DESTINATION, 2147483647), 2147483647)
+        for delta,expected in [(2,'unsat'),(1,'sat')]:
+            result = solve_path('size == 4094',[4092,4100],differing=('add',twice,delta))
+            self.assertEqual(result['status'],expected)
+
+    def test_equivalence_depends_on_guard(self):
+        modified = ('sub',('add',DESTINATION,'size'),4094)
+        for guard,status in [('size == 4094','unsat'),('size != 4094','sat')]:
+            self.assertEqual(solve_path(guard,[4092,4100],differing=modified)['status'],status)
+
+    def test_unsupported_destination_is_unknown(self):
+        for term in [('destination','last','first'),('mul',DESTINATION,1),'first']:
+            result = solve_path('offset == 4097',[4092,4100],differing=term)
+            self.assertEqual(result,{'status':'unknown'})

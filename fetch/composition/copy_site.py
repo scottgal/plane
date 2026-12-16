@@ -155,7 +155,25 @@ def inspect_copy(root, dll):
     return evidence(listing(root/'tools/ilspycmd', dll))
 
 
-def solve_path(guard, bounds, *, exclude=()):
+DESTINATION = ('destination','first','last')
+
+
+def scalar(term):
+    # For unchecked add/sub the low 32 bits depend only on the low bits of
+    # the operands. Reduce once at comparison, even when intermediates wrap.
+    if term == DESTINATION:
+        return 'destination'
+    if term in ('size','offset'):
+        return term
+    if type(term) is int and 0 <= term <= 2147483647:
+        return str(term)
+    if isinstance(term, tuple) and len(term) == 3 and term[0] in ('add','sub'):
+        op = '+' if term[0] == 'add' else '-'
+        return f'({op} {scalar(term[1])} {scalar(term[2])})'
+    raise ValueError('Unsupported destination expression')
+
+
+def solve_path(guard, bounds, *, exclude=(), differing=None):
     """Overapproximate reads entering the reviewed copy block under Stream.Read's contract."""
     match = re.fullmatch(r'(size|offset) (==|!=) ([0-9]+)', guard)
     start, end = bounds
@@ -164,6 +182,16 @@ def solve_path(guard, bounds, *, exclude=()):
         return {'status':'unknown'}
     variable, relation, value = match.groups()
     op = '=' if relation == '==' else 'distinct'
+    comparison = ''
+    if differing is not None:
+        try:
+            candidate = scalar(differing)
+        except ValueError:
+            return {'status':'unknown'}
+        # The same reviewed helper with the same arguments has one shared
+        # result. Leave that value unconstrained to avoid assuming its body.
+        comparison = f"""(declare-const destination Int)
+(assert (distinct (mod (- {candidate} destination) 4294967296) 0))"""
     blocked = []
     for offset, size in exclude:
         if type(offset) != int or type(size) != int or offset < 0 or size < 1:
@@ -176,6 +204,7 @@ def solve_path(guard, bounds, *, exclude=()):
              (<= (+ offset size) 10485760)
              (< offset {end}) (> (+ offset size) {start})))
 (assert ({op} {variable} {value}))
+{comparison}
 {' '.join(blocked)}
 (minimize offset)
 (minimize size)
@@ -205,8 +234,31 @@ def reachability(site, bounds):
     return {guard:solve_path(guard,bounds) for guard,ok in site['paths'].items() if not ok}
 
 
-def eligible_copy(site, bounds, recorded):
+def differences(site, bounds, paths, *, exclude=()):
+    """Only relax the destination of an otherwise identical span copy."""
+    if not paths:
+        return {}
+    _, expressions = normalise(site['listing'])
+    _, reference = normalise(BASELINE.read_text())
+    source, tail = reference['direct']
+    results = {}
+    for guard, path in paths.items():
+        if path['status'] != 'sat':
+            continue
+        src, dst = expressions[guard]
+        if (src != source or not isinstance(dst,tuple) or len(dst) != 3
+                or dst[:2] != tail[:2]):
+            results[guard] = {'status':'unknown'}
+        else:
+            results[guard] = solve_path(guard,bounds,differing=dst[2],exclude=exclude)
+    return results
+
+
+def eligible_copy(site, bounds, recorded, comparison=None):
     if accepts(site):
         return True
     paths = reachability(site,bounds)
-    return bool(paths) and recorded == paths and all(p['status']=='unsat' for p in paths.values())
+    if not paths or recorded != paths or any(p['status']=='unknown' for p in paths.values()):
+        return False
+    checks = differences(site,bounds,paths)
+    return not checks or (comparison == checks and all(p['status']=='unsat' for p in checks.values()))
