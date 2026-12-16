@@ -56,7 +56,7 @@ def copy_expression(ops, span):
             stack.append((op,stack.pop(),right))
         elif op == 'pop':
             stack.pop()
-        elif op in ('ldc.i4.0','ldc.i4.1'):
+        elif re.fullmatch(r'ldc[.]i4[.][0-8]', op):
             stack.append(int(op[-1]))
         elif op.startswith('ldc.i4 '):
             stack.append(int(op.split()[1]))

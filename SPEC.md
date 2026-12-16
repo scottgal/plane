@@ -271,3 +271,9 @@ Next, can Plane propagate the actual counter state across multiple reads and pre
 [Stateful replay](fetch/composition/README.md#can-two-wrong-increments-produce-the-right-answer) predicted the next counter from the previous reported value and the compiled expression. All 128 chosen schedules delivered the right result, but 32 violated the intermediate progress obligation. The diagnostic build agreed with all 576 predicted copy steps.
 
 Next, can the recipe distinguish a final-output requirement from a per-step progress requirement and ask for the evidence appropriate to each?
+
+## Which progress contract does the consumer need?
+
+[Contract replay](fetch/composition/README.md#which-observations-does-the-caller-depend-on) selected finalise for final output and direct for accurate per-copy progress under a fixed experimental preference. Z3 found a missing prefix case in the previous sweep. Reading six bytes before a 4,094-byte read makes catchUp withhold a complete result. The check covers one through eight overlapping reads for this eight-byte recipe.
+
+Next, can a parent recipe infer which progress guarantee it requires from how it consumes the child result?

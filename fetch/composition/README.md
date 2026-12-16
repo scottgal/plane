@@ -415,3 +415,25 @@ Run `sh fetch/composition/run.sh --progress` to reproduce the [partition experim
 All 128 schedules returned the correct slice. The 32 that split after byte two without a split after byte one misreported progress. Predictions agreed with the observed span lengths and counters across 576 copy steps. This covers one schedule per partition on a 4,352-byte local file, with a reviewed caller and helper semantics. Other prefix schedules can produce different results for the same partition.
 
 Run `sh fetch/composition/run.sh --stream-crossing` for the full recipe selection and proof replay, including the [catchUp example](stream/crossing-observed.json).
+
+## Which observations does the caller depend on?
+
+The [contract recipe](stream/contracts.json) asks two questions of the same three managed readers. With finalOutput the caller only sees the published slice. With perCopy it can also rely on the running count after each completed copy. Both require the reviewed byte placement, the five helper checks, the allocation limit and the ordinary runtime cases.
+
+| Candidate | Final output | Per-copy progress |
+|---|---|---|
+| catchUp | Fails | Fails |
+| finalise | Passes | Fails |
+| direct | Passes | Passes |
+
+The recipe deliberately puts direct last so the experiment exposes a change in eligibility. With that preference Plane selects finalise for finalOutput and direct for perCopy. Both could serve the final-output caller. This ordering makes no claim about comparative performance.
+
+The previous partition sweep missed a useful example. Read six bytes, then 4,094. The second read covers all eight requested bytes and is the last read that can update the counter. The catchUp reader counts seven and withholds the correct slice. Reverse the read sizes and it counts one, then eight, releasing the correct slice. The finalise variant always sets its count to eight on a 4,094-byte overlap and otherwise derives the total from the interval position. In the reversed schedule it reports eight after only two bytes. The direct reader reports two, then eight.
+
+### Why eight steps suffice here
+
+The [bounded check](contracts.py) uses the compiled counter expressions and the reviewed copy semantics. It allows any prefix ending at or before byte 4,092. Every subsequent overlapping read must contribute at least one new byte. There are eight bytes to cover, so one through eight consecutive overlapping reads exhaust the possibilities. Z3 varies each read size from 1 through 4,096, including reads extending past the interval. Reads entirely outside the interval leave the counter alone.
+
+For complete inputs with a matching digest, finalOutput asks whether the final counter could differ from eight. PerCopy asks whether any counter could differ from the cumulative overlap. Each queried counter uses the previous value and wraps at 32 bits. Selection rechecks the required obligation and declines unknown results. This argument assumes the reviewed stream and release rules. It covers the fixed interval and supported managed IL only. File operations, digest computation and the diagnostic observations have runtime evidence.
+
+Run `sh fetch/composition/run.sh --contracts` with Z3 on PATH. The [results](stream/contracts-observed.json) include both schedules against all three readers, with separate instrumented builds for intermediate observations.

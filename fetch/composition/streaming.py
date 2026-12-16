@@ -45,20 +45,22 @@ def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, 
     shutil.copy(FETCH/'Fetch.csproj', work/'Fetch.csproj')
     shutil.copy(SOURCE/'Program.cs.txt', work/'Program.cs')
     code = render(source, recipe)
-    if mutation in COPY_VARIANTS:
+    if mutation in COPY_VARIANTS or mutation == 'finalise':
         # Modify the actual copy and its accounting independently.
         source, length, dest = 'Source(first, offset)', 'last - first', 'Destination(first, last)'
         marker = f'buffer.AsSpan({source}, {length})'
         limit = 4094 if mutation in ('rewriteCopy','rewriteCount') else 4095
-        setup = (f'int delta;\n                if ({GUARDS[mutation]}) delta = size - {limit};\n'
+        setup = (f'int delta;\n                if (size == 4094) delta = size - {limit};\n'
                  '                else delta = 0;\n                ')
-        if mutation == 'catchUp':
+        if mutation in ('catchUp','finalise'):
             setup = setup.replace('else delta = 0;', 'else delta = first - Start - copied;')
+        if mutation == 'finalise':
+            setup = setup.replace('size - 4095', 'End - Start - copied - (last - first)')
         if mutation in ('shiftSource','rewriteCopy'):
             source += ' + delta'
         if mutation in ('shortCopy','matchedShort','rewriteCopy'):
             length += ' + delta'
-        if mutation in COUNT_VARIANTS:
+        if mutation in COUNT_VARIANTS or mutation == 'finalise':
             code = code.replace('copied += last - first;', 'copied += last - first + delta;')
         if mutation == 'rewriteCopy':
             code = code.replace(f'result.AsSpan({dest})',f'result.AsSpan({dest} + delta)')

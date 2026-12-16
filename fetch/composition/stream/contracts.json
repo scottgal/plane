@@ -1,0 +1,6 @@
+{
+  "range": [4092, 4100],
+  "maxAllocatedBytes": 65536,
+  "preference": ["catchUp", "finalise", "direct"],
+  "contracts": ["finalOutput", "perCopy"]
+}
