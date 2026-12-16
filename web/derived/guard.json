@@ -1,0 +1,41 @@
+{
+  "id": "3f4d861b4fac50d0cbd1ef574504515fd2cffdfb5c3898d8ae24559dc26219e9",
+  "contract": {
+    "version": 1,
+    "inputs": [
+      "nonnegative-i64"
+    ],
+    "condition": [
+      ">",
+      {
+        "arg": 0
+      },
+      10485760
+    ],
+    "whenTrue": "reject",
+    "whenFalse": "accept"
+  },
+  "source": {
+    "methodName": "ReadContentWithLimitAsync",
+    "operand": "totalRead",
+    "op": ">",
+    "limit": 10485760,
+    "effect": "throw",
+    "file": "WebFetcher.cs",
+    "line": 761,
+    "sha256": "712E565196B0133512FFEFCF42752FFF00F67EB26E9AE593EF5603C40B2C30AA"
+  },
+  "rejected": [
+    {
+      "op": "<",
+      "witness": "sat\n((x 10485760))"
+    }
+  ],
+  "revision": "f4e48947db66dd5611c5053e2f1441435335d85b",
+  "role": "cumulative response bytes",
+  "adapters": {
+    "csharp": "throw rejects, fallthrough passes guard",
+    "python": "False rejects"
+  },
+  "domain": "nonnegative signed 64-bit cumulative byte counts"
+}

@@ -1,6 +1,6 @@
 # Which bit of code did the test exercise?
 
-Living research spec · 16 December 2026 · Spike 1 complete · Next spike proposed
+Living research spec · 16 December 2026 · Attribution and first cross-language probe complete
 
 [Original question and frozen protocol](SPIKE-01.md) · [Results and counterexamples](RESULTS.md)
 
@@ -10,7 +10,7 @@ We asked whether extracting setup, actions and assertions made useful source eas
 
 All five searches found the right rota test first. All five then showed the developer three constructors for setup. The useful code was further down the same test. In the array example the constructor itself was the interesting operation.
 
-## Next question
+## Attribution experiment (completed)
 
 Can we follow a value backwards from a check and give the developer the three declarations most worth reading? The developer needs a reason for each lead. A static relationship alone doesn't certify a behaviour.
 
@@ -19,3 +19,10 @@ Can we follow a value backwards from a check and give the developer the three de
 Use the rota and arrays cases for development. Freeze fresh independently labelled examples before claiming an improvement. Include a constructor that really matters, a helper hiding the operation and an unrelated fixture called by most tests. Compare the same three-symbol budget and review lost hits. Reject a new rule that merely removes constructors or invents a relationship. If the improvement only holds on examples used to design the rule, record it as inconclusive.
 
 No model changes, HNSW adoption or source assembly in this experiment. If the ranking problem persists, inspect the labels and source links before adding machinery.
+
+
+## Review and next question
+
+[Attribution tied at five hits each](SPIKE-02.md). Keep paths as explanations. Local identifier slots helped one implementation search overall while losing a test hit. Keep the original name channel too. [The web experiment](web/README.md) derived a Python predicate for a C# guard. I had to identify the counter, domain and meaning of rejection.
+
+Can Plane distinguish a limit on the whole response from a limit on one chunk? Both can contain exactly the same comparison. A recipe asking for a cumulative limit needs the initialization, update and effect order. Start with the compiled reader and a control which resets the counter each iteration. Replay the same payload under several chunkings. Require a counterexample for the reset version and preserve unknown when the update can't be established. Keep this a local research spike.

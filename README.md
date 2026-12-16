@@ -4,6 +4,8 @@ Can we find the smallest piece of existing code worth investigating for a Clean 
 
 Ask for “adjacent solids”. The lexical client misses it. The local vector search returns TwoCubesCanTouchButCannotOccupyTheSamePosition first. Follow the [test](https://github.com/scottgal/mostlylucid.packing/blob/f8e9ffd69bdd9392012ee71bb5e40112ba2f9544/tests/Mostlylucid.Packing.Tests/BoxPackingTests.cs#L12) through BoxPacking.Generate to [BoxGeometry.Overlaps](https://github.com/scottgal/mostlylucid.packing/blob/f8e9ffd69bdd9392012ee71bb5e40112ba2f9544/src/Mostlylucid.Packing/Spatial/BoxGeometry.cs#L35). The original test solves an entire packing problem. The useful candidate for a collision query is a predicate with two placed boxes as input. It still relies on validation, coordinate types and numeric semantics.
 
+[Web fetch and cross-language derivation](web/README.md) · [Attribution and name normalisation](SPIKE-02.md)
+
 [Current research question](SPEC.md) · [First spike results](RESULTS.md) · [SQLite and HNSW](STORAGE.md)
 
 Run `sh run-spike.sh ../mostlylucid.packing` for the complete first comparison. The original eight-query pilot below is separate.

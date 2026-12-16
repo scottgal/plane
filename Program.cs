@@ -8,7 +8,11 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Security.Cryptography;
 
-if (args is ["index", var project, var output])
+if (args is ["guard", var sourceFile, var methodName, var operand])
+{
+    Console.WriteLine(JsonSerializer.Serialize(Guard.Read(sourceFile,methodName,operand)));
+}
+else if (args is ["index", var project, var output])
 {
     MSBuildLocator.RegisterDefaults();
     await Index(Path.GetFullPath(project), output);
@@ -37,7 +41,7 @@ else if (args is [("find" or "rank"), var file, var query])
 }
 else
 {
-    Console.Error.WriteLine("index TEST.csproj INDEX.json | find INDEX.json 'query'");
+    Console.Error.WriteLine("index TEST.csproj INDEX.json | find INDEX.json 'query' | guard FILE METHOD LOCAL");
     Environment.ExitCode = 2;
 }
 
@@ -79,7 +83,7 @@ static async Task Index(string project, string output)
                     .Select(c => c.ToString()).ToArray();
                 var loc = Path.GetRelativePath(root,tree.FilePath) + ":" + (symbol.Locations[0].GetLineSpan().StartLinePosition.Line+1);
                 var digest = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(method.ToString())));
-                methods[Key(symbol)] = new(symbol.ToString()!,loc,digest,edges,checks,isTest,p.Id == tests.Id, isTest ? method.ToString() : "", isTest ? Extract.From(method,model) : []);
+                methods[Key(symbol)] = new(symbol.ToString()!,loc,digest,edges,checks,isTest,p.Id == tests.Id, isTest ? method.ToString() : "", isTest ? Extract.From(method,model) : [], isTest ? Attribution.Trace(method,model) : [], isTest ? Normalise.Body(method,model) : new("", ""));
             }
         }
     }
@@ -92,13 +96,15 @@ static async Task Index(string project, string output)
             foreach (var next in target.Calls.Where(methods.ContainsKey).Select(k => methods[k]).Where(m => !m.InTests))
                 paths.Add(new(target.Name,next.Name,next.Location,next.Hash));
         }
-        cards.Add(new(test.Name,test.Location,test.Hash,test.Checks,paths.ToArray(),test.Source,test.Observations));
+        cards.Add(new(test.Name,test.Location,test.Hash,test.Checks,paths.ToArray(),test.Source,test.Observations,
+            test.Leads.Select(l => l.Target!=null && !paths.Any(p => p.Via=="test" && p.Target==l.Target)
+                ? l with { Target=null, Steps=[..l.Steps,"outside indexed direct calls"] } : l).ToArray(),test.Normalised));
     }
     if (cards.Count == 0) throw new Exception("No xUnit methods found.");
     File.WriteAllText(output,JsonSerializer.Serialize(cards,new JsonSerializerOptions { WriteIndented = true }));
     Console.WriteLine($"{cards.Count} test methods, {cards.Count(c=>c.Paths.Length>0)} with production calls");
 }
 
-record Method(string Name,string Location,string Hash,string[] Calls,string[] Checks,bool IsTest,bool InTests,string Source,Observation[] Observations);
-record Card(string Test,string Location,string Hash,string[] Assertions,Edge[] Paths,string Source,Observation[] Observations);
+record Method(string Name,string Location,string Hash,string[] Calls,string[] Checks,bool IsTest,bool InTests,string Source,Observation[] Observations,Lead[] Leads,Views Normalised);
+record Card(string Test,string Location,string Hash,string[] Assertions,Edge[] Paths,string Source,Observation[] Observations,Lead[] Leads,Views Normalised);
 record Edge(string Via,string Target,string Location,string Hash);

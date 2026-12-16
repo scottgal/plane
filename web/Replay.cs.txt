@@ -1,0 +1,19 @@
+using System.Reflection;
+using Mostlylucid.DocSummarizer.Config;
+using Mostlylucid.DocSummarizer.Services;
+var instance = new WebFetcher(new WebFetchConfig());
+var read = typeof(WebFetcher).GetMethod("ReadContentWithLimitAsync", BindingFlags.NonPublic | BindingFlags.Instance)!;
+foreach (var count in args.Select(int.Parse))
+{
+    using var response = new HttpResponseMessage {Content = new ByteArrayContent(new byte[count])};
+    try
+    {
+        var bytes = await (Task<byte[]>)read.Invoke(instance,[response])!;
+        if (bytes.Length != count) throw new Exception("length mismatch");
+        Console.WriteLine($"result {count} accept");
+    }
+    catch (Mostlylucid.DocSummarizer.Services.SecurityException ex) when (ex.Message.StartsWith("Response exceeded size limit"))
+    {
+        Console.WriteLine($"result {count} reject");
+    }
+}

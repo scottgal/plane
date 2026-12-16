@@ -1,0 +1,5 @@
+(set-logic QF_LIA)
+(declare-const x Int)
+(assert (and (<= 0 x) (<= x 9223372036854775807)))
+(assert (xor (not (> x 10485760)) (<= x 10485760)))
+(check-sat)

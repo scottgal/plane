@@ -1,0 +1,409 @@
+[
+  {
+    "request": 1,
+    "test": 2,
+    "before": 2,
+    "after": 5,
+    "baseline": [
+      "Mostlylucid.Packing.Calendar.Period.Period(System.DateTimeOffset, System.DateTimeOffset)",
+      "Mostlylucid.Packing.Calendar.CalendarDefinition.CalendarDefinition(string, Mostlylucid.Packing.Calendar.Period, System.TimeSpan, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Calendar.CalendarResource>, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Calendar.Client>, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Calendar.Service>, int)",
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.SqliteCalendarStore(string, Mostlylucid.Packing.Calendar.CalendarDefinition, System.TimeProvider?)"
+    ],
+    "proposed": [
+      {
+        "symbol": "Mostlylucid.Packing.Calendar.RotaSpace.FindBest(System.DateTimeOffset, System.DateTimeOffset, System.TimeSpan, Mostlylucid.Packing.Calendar.ShiftRequirements)",
+        "test": "Mostlylucid.Packing.Tests.FacadeTests.RotaAssignmentsRespectSkillsAvailabilityAndExistingReservations()",
+        "line": 26,
+        "via": [
+          "EmployeeId",
+          "Assert.Single",
+          "Assignments",
+          "result@25",
+          "FindBest"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Calendar.RotaSpace.Fits(string, Mostlylucid.Packing.Calendar.Period, Mostlylucid.Packing.Calendar.ShiftRequirements)",
+        "test": "Mostlylucid.Packing.Tests.FacadeTests.RotaAssignmentsRespectSkillsAvailabilityAndExistingReservations()",
+        "line": 28,
+        "via": [
+          "Fits",
+          "Fits"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Calendar.RotaSpace.Plan(System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.ShiftRequest>, System.TimeSpan, System.Threading.CancellationToken)",
+        "test": "Mostlylucid.Packing.Tests.FacadeTests.RotaAssignmentsRespectSkillsAvailabilityAndExistingReservations()",
+        "line": 37,
+        "via": [
+          "Status",
+          "Summary",
+          "plan@33",
+          "Plan"
+        ]
+      }
+    ]
+  },
+  {
+    "request": 2,
+    "test": null,
+    "before": 10,
+    "after": 10,
+    "baseline": [
+      "Mostlylucid.Packing.Calendar.CalendarSpace.FindBest(System.DateTimeOffset, System.DateTimeOffset, System.TimeSpan, Mostlylucid.Packing.Calendar.BookingRequirements)",
+      "Mostlylucid.Packing.Calendar.CalendarQuery.OfSize(System.TimeSpan)",
+      "Mostlylucid.Packing.Calendar.CalendarQuery.Where(Mostlylucid.Packing.Calendar.BookingRequirements)"
+    ],
+    "proposed": [
+      {
+        "symbol": "Mostlylucid.Packing.Calendar.CalendarSpace.FindBest(System.DateTimeOffset, System.DateTimeOffset, System.TimeSpan, Mostlylucid.Packing.Calendar.BookingRequirements)",
+        "test": "Mostlylucid.Packing.Tests.CalendarTests.SearchIncludesResetTimeAndCannotShortenTheService()",
+        "line": 34,
+        "via": [
+          "Best",
+          "FindBest"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Calendar.CalendarQuery.OfSize(System.TimeSpan)",
+        "test": "Mostlylucid.Packing.Tests.CalendarTests.SearchIncludesResetTimeAndCannotShortenTheService()",
+        "line": 38,
+        "via": [
+          "OfSize"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Calendar.CalendarQuery.Where(Mostlylucid.Packing.Calendar.BookingRequirements)",
+        "test": "Mostlylucid.Packing.Tests.CalendarTests.SearchIncludesResetTimeAndCannotShortenTheService()",
+        "line": null,
+        "via": [
+          "source order fallback"
+        ]
+      }
+    ]
+  },
+  {
+    "request": 3,
+    "test": 1,
+    "before": 1,
+    "after": 1,
+    "baseline": [
+      "Mostlylucid.Packing.Spatial.BoxPacking.Generate(Mostlylucid.Packing.Spatial.Box3D, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Spatial.BoxItem>, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Spatial.Point3D>, int)",
+      "Mostlylucid.Packing.Spatial.BoxGeometry.Orientations(Mostlylucid.Packing.Spatial.Box3D)",
+      "Mostlylucid.Packing.Spatial.BoxGeometry.FitsInside(Mostlylucid.Packing.Spatial.Box3D, Mostlylucid.Packing.Spatial.PlacedBox)"
+    ],
+    "proposed": [
+      {
+        "symbol": "Mostlylucid.Packing.Spatial.BoxPacking.Generate(Mostlylucid.Packing.Spatial.Box3D, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Spatial.BoxItem>, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Spatial.Point3D>, int)",
+        "test": "Mostlylucid.Packing.Tests.BoxPackingTests.RotationsAreGeneratedAndCandidateLimitsAreExplicit()",
+        "line": 41,
+        "via": [
+          "Size",
+          "Assert.Single",
+          "Values",
+          "Placements",
+          "choices@40",
+          "Generate"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Spatial.BoxGeometry.Orientations(Mostlylucid.Packing.Spatial.Box3D)",
+        "test": "Mostlylucid.Packing.Tests.BoxPackingTests.RotationsAreGeneratedAndCandidateLimitsAreExplicit()",
+        "line": null,
+        "via": [
+          "source order fallback"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Spatial.BoxGeometry.FitsInside(Mostlylucid.Packing.Spatial.Box3D, Mostlylucid.Packing.Spatial.PlacedBox)",
+        "test": "Mostlylucid.Packing.Tests.BoxPackingTests.RotationsAreGeneratedAndCandidateLimitsAreExplicit()",
+        "line": null,
+        "via": [
+          "source order fallback"
+        ]
+      }
+    ]
+  },
+  {
+    "request": 4,
+    "test": 1,
+    "before": 2,
+    "after": 1,
+    "baseline": [
+      "Mostlylucid.Packing.Planning.PackingProblem.PackingProblem(System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Planning.Capacity>, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Planning.Request>, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Planning.Candidate>, System.Collections.Generic.IReadOnlyList<long>?, Mostlylucid.Packing.Planning.PlanningSnapshot?, bool, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Planning.CandidateConflict>?)",
+      "Mostlylucid.Packing.OrTools.CpSatPackingSolver.Solve(Mostlylucid.Packing.Planning.PackingProblem, System.TimeSpan, System.Threading.CancellationToken)",
+      "Mostlylucid.Packing.Planning.PackingProblem.BoundedNonnegative(long)"
+    ],
+    "proposed": [
+      {
+        "symbol": "Mostlylucid.Packing.OrTools.CpSatPackingSolver.Solve(Mostlylucid.Packing.Planning.PackingProblem, System.TimeSpan, System.Threading.CancellationToken)",
+        "test": "Mostlylucid.Packing.Tests.PackingSolverTests.EveryDimensionMustFitAndPreferencesOnlyBreakCountTies()",
+        "line": 24,
+        "via": [
+          "Status",
+          "result@23",
+          "Solve"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Planning.PackingProblem.PackingProblem(System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Planning.Capacity>, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Planning.Request>, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Planning.Candidate>, System.Collections.Generic.IReadOnlyList<long>?, Mostlylucid.Packing.Planning.PlanningSnapshot?, bool, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Planning.CandidateConflict>?)",
+        "test": "Mostlylucid.Packing.Tests.PackingSolverTests.EveryDimensionMustFitAndPreferencesOnlyBreakCountTies()",
+        "line": null,
+        "via": [
+          "source order fallback"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Planning.PackingProblem.BoundedNonnegative(long)",
+        "test": "Mostlylucid.Packing.Tests.PackingSolverTests.EveryDimensionMustFitAndPreferencesOnlyBreakCountTies()",
+        "line": null,
+        "via": [
+          "source order fallback"
+        ]
+      }
+    ]
+  },
+  {
+    "request": 5,
+    "test": 1,
+    "before": 30,
+    "after": 30,
+    "baseline": [
+      "Mostlylucid.Packing.Calendar.CalendarDefinition.CalendarDefinition(string, Mostlylucid.Packing.Calendar.Period, System.TimeSpan, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Calendar.CalendarResource>, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Calendar.Client>, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Calendar.Service>, int)",
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.SqliteCalendarStore(string, Mostlylucid.Packing.Calendar.CalendarDefinition, System.TimeProvider?)",
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.SetCapacity(System.Guid, string, Mostlylucid.Packing.Calendar.Period, int)"
+    ],
+    "proposed": [
+      {
+        "symbol": "Mostlylucid.Packing.Calendar.CalendarSpace.FindBest(System.DateTimeOffset, System.DateTimeOffset, System.TimeSpan, Mostlylucid.Packing.Calendar.BookingRequirements)",
+        "test": "Mostlylucid.Packing.Tests.FacadeTests.ExhaustedCandidateBudgetReportsIncompleteInsteadOfNoAvailability()",
+        "line": 77,
+        "via": [
+          "Outcome",
+          "result@75",
+          "FindBest"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Calendar.CalendarDefinition.CalendarDefinition(string, Mostlylucid.Packing.Calendar.Period, System.TimeSpan, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Calendar.CalendarResource>, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Calendar.Client>, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Calendar.Service>, int)",
+        "test": "Mostlylucid.Packing.Tests.FacadeTests.ExhaustedCandidateBudgetReportsIncompleteInsteadOfNoAvailability()",
+        "line": null,
+        "via": [
+          "source order fallback"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.SqliteCalendarStore(string, Mostlylucid.Packing.Calendar.CalendarDefinition, System.TimeProvider?)",
+        "test": "Mostlylucid.Packing.Tests.FacadeTests.ExhaustedCandidateBudgetReportsIncompleteInsteadOfNoAvailability()",
+        "line": null,
+        "via": [
+          "source order fallback"
+        ]
+      }
+    ]
+  },
+  {
+    "request": 6,
+    "test": 1,
+    "before": 3,
+    "after": 3,
+    "baseline": [
+      "Mostlylucid.Packing.Calendar.CalendarSpace.FindBest(System.DateTimeOffset, System.DateTimeOffset, System.TimeSpan, Mostlylucid.Packing.Calendar.BookingRequirements)",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.TryHold(System.Guid, string, Mostlylucid.Packing.Calendar.CalendarMatch, System.TimeSpan)",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.Fits(System.DateTimeOffset, System.TimeSpan, Mostlylucid.Packing.Calendar.BookingRequirements)"
+    ],
+    "proposed": [
+      {
+        "symbol": "Mostlylucid.Packing.Calendar.CalendarSpace.FindBest(System.DateTimeOffset, System.DateTimeOffset, System.TimeSpan, Mostlylucid.Packing.Calendar.BookingRequirements)",
+        "test": "Mostlylucid.Packing.Tests.CalendarTests.StagesReleaseTheTechnicianDuringDryingAndRetainContinuity()",
+        "line": 21,
+        "via": [
+          "match@19",
+          "Best",
+          "FindBest"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Calendar.CalendarSpace.TryHold(System.Guid, string, Mostlylucid.Packing.Calendar.CalendarMatch, System.TimeSpan)",
+        "test": "Mostlylucid.Packing.Tests.CalendarTests.StagesReleaseTheTechnicianDuringDryingAndRetainContinuity()",
+        "line": 23,
+        "via": [
+          "Success",
+          "TryHold"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Calendar.CalendarSpace.Fits(System.DateTimeOffset, System.TimeSpan, Mostlylucid.Packing.Calendar.BookingRequirements)",
+        "test": "Mostlylucid.Packing.Tests.CalendarTests.StagesReleaseTheTechnicianDuringDryingAndRetainContinuity()",
+        "line": 24,
+        "via": [
+          "Fits",
+          "Fits"
+        ]
+      }
+    ]
+  },
+  {
+    "request": 7,
+    "test": 1,
+    "before": 5,
+    "after": 1,
+    "baseline": [
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.SqliteCalendarStore(string, Mostlylucid.Packing.Calendar.CalendarDefinition, System.TimeProvider?)",
+      "Mostlylucid.Packing.Pack.Calendar(Mostlylucid.Packing.Calendar.CalendarDefinition, Mostlylucid.Packing.Calendar.ICalendarStore, Mostlylucid.Packing.Planning.IPackingSolver?)",
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.SetCapacity(System.Guid, string, Mostlylucid.Packing.Calendar.Period, int)"
+    ],
+    "proposed": [
+      {
+        "symbol": "Mostlylucid.Packing.Relevance.RelevanceQuery.TopKAsync(int, System.Threading.CancellationToken)",
+        "test": "Mostlylucid.Packing.Tests.RelevanceBridgeTests.RankerSeesOnlyFeasibleChoicesAndRanksBeforeTopK()",
+        "line": 29,
+        "via": [
+          "Start",
+          "Match",
+          "Best",
+          "result@27",
+          "TopKAsync"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.SqliteCalendarStore(string, Mostlylucid.Packing.Calendar.CalendarDefinition, System.TimeProvider?)",
+        "test": "Mostlylucid.Packing.Tests.RelevanceBridgeTests.RankerSeesOnlyFeasibleChoicesAndRanksBeforeTopK()",
+        "line": null,
+        "via": [
+          "source order fallback"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Pack.Calendar(Mostlylucid.Packing.Calendar.CalendarDefinition, Mostlylucid.Packing.Calendar.ICalendarStore, Mostlylucid.Packing.Planning.IPackingSolver?)",
+        "test": "Mostlylucid.Packing.Tests.RelevanceBridgeTests.RankerSeesOnlyFeasibleChoicesAndRanksBeforeTopK()",
+        "line": null,
+        "via": [
+          "source order fallback"
+        ]
+      }
+    ]
+  },
+  {
+    "request": 8,
+    "test": 2,
+    "before": 25,
+    "after": 25,
+    "baseline": [
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.SqliteCalendarStore(string, Mostlylucid.Packing.Calendar.CalendarDefinition, System.TimeProvider?)",
+      "Mostlylucid.Packing.Pack.Calendar(Mostlylucid.Packing.Calendar.CalendarDefinition, Mostlylucid.Packing.Calendar.ICalendarStore, Mostlylucid.Packing.Planning.IPackingSolver?)",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.FindTogether(System.DateTimeOffset, System.DateTimeOffset, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.BookingRequirements>, int)"
+    ],
+    "proposed": [
+      {
+        "symbol": "Mostlylucid.Packing.Calendar.CalendarSpace.Confirm(System.Guid, string, System.Guid)",
+        "test": "Mostlylucid.Packing.Tests.CalendarTests.SeparateConnectionsAllowOnlyOneCompetingGroupAndPersistOnReopen()",
+        "line": 171,
+        "via": [
+          "Success",
+          "Confirm"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.GetBlocks(Mostlylucid.Packing.Calendar.Period, System.Collections.Generic.IReadOnlyList<string>, int)",
+        "test": "Mostlylucid.Packing.Tests.CalendarTests.SeparateConnectionsAllowOnlyOneCompetingGroupAndPersistOnReopen()",
+        "line": 174,
+        "via": [
+          "Blocks",
+          "GetBlocks"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Calendar.CalendarSpace.Fits(System.DateTimeOffset, System.TimeSpan, Mostlylucid.Packing.Calendar.BookingRequirements)",
+        "test": "Mostlylucid.Packing.Tests.CalendarTests.SeparateConnectionsAllowOnlyOneCompetingGroupAndPersistOnReopen()",
+        "line": 175,
+        "via": [
+          "Fits",
+          "Fits"
+        ]
+      }
+    ]
+  },
+  {
+    "request": 9,
+    "test": 1,
+    "before": 1,
+    "after": 1,
+    "baseline": [
+      "Mostlylucid.Packing.Calendar.CalendarSpace.FindTogether(System.DateTimeOffset, System.DateTimeOffset, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.BookingRequirements>, int)",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.TryHold(System.Guid, string, Mostlylucid.Packing.Calendar.CalendarMatch, System.TimeSpan)",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.Fits(System.DateTimeOffset, System.TimeSpan, Mostlylucid.Packing.Calendar.BookingRequirements)"
+    ],
+    "proposed": [
+      {
+        "symbol": "Mostlylucid.Packing.Calendar.CalendarSpace.FindTogether(System.DateTimeOffset, System.DateTimeOffset, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.BookingRequirements>, int)",
+        "test": "Mostlylucid.Packing.Tests.CalendarTests.FriendsHaveOneStartAndOneAtomicHold()",
+        "line": 48,
+        "via": [
+          "Count",
+          "Appointments",
+          "match@46",
+          "Best",
+          "FindTogether"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Calendar.CalendarSpace.TryHold(System.Guid, string, Mostlylucid.Packing.Calendar.CalendarMatch, System.TimeSpan)",
+        "test": "Mostlylucid.Packing.Tests.CalendarTests.FriendsHaveOneStartAndOneAtomicHold()",
+        "line": 50,
+        "via": [
+          "Success",
+          "TryHold"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Calendar.CalendarSpace.Fits(System.DateTimeOffset, System.TimeSpan, Mostlylucid.Packing.Calendar.BookingRequirements)",
+        "test": "Mostlylucid.Packing.Tests.CalendarTests.FriendsHaveOneStartAndOneAtomicHold()",
+        "line": 51,
+        "via": [
+          "Fits",
+          "Fits"
+        ]
+      }
+    ]
+  },
+  {
+    "request": 10,
+    "test": 2,
+    "before": 25,
+    "after": 25,
+    "baseline": [
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.SqliteCalendarStore(string, Mostlylucid.Packing.Calendar.CalendarDefinition, System.TimeProvider?)",
+      "Mostlylucid.Packing.Relevance.RelevanceQuery.TopKAsync(int, System.Threading.CancellationToken)",
+      "Mostlylucid.Packing.Relevance.RelevanceExtensions.WithRelevance(Mostlylucid.Packing.Calendar.CalendarQuery, Mostlylucid.Packing.Relevance.RelevanceRanker)"
+    ],
+    "proposed": [
+      {
+        "symbol": "Mostlylucid.Packing.Relevance.RelevanceQuery.TopKAsync(int, System.Threading.CancellationToken)",
+        "test": "Mostlylucid.Packing.Tests.RelevanceBridgeTests.ExplicitRankingExclusionsArePreserved()",
+        "line": 67,
+        "via": [
+          "Matches",
+          "result@65",
+          "TopKAsync"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.SqliteCalendarStore(string, Mostlylucid.Packing.Calendar.CalendarDefinition, System.TimeProvider?)",
+        "test": "Mostlylucid.Packing.Tests.RelevanceBridgeTests.ExplicitRankingExclusionsArePreserved()",
+        "line": null,
+        "via": [
+          "source order fallback"
+        ]
+      },
+      {
+        "symbol": "Mostlylucid.Packing.Relevance.RelevanceExtensions.WithRelevance(Mostlylucid.Packing.Calendar.CalendarQuery, Mostlylucid.Packing.Relevance.RelevanceRanker)",
+        "test": "Mostlylucid.Packing.Tests.RelevanceBridgeTests.ExplicitRankingExclusionsArePreserved()",
+        "line": null,
+        "via": [
+          "source order fallback"
+        ]
+      }
+    ]
+  }
+]
