@@ -43,4 +43,16 @@ Run `sh fetch/check.sh --native` for the full comparison. This also needs a defa
 
 [Ten measured launches per build](osx-arm64.json) on an Apple M5 gave a median 11.0 ms native and 53.6 ms managed. Each process fetched a tiny loopback response into a fresh directory. The measurement includes launch, HTTP, hashing, file writes and exit. The script alternates order and excludes one warmup per build. This is a local CLI comparison with warm filesystem caches. It cannot predict internet download speeds.
 
-The 5,809,368-byte Arm64 executable ran alone in a temporary directory and refreshed the two live HTTPS examples. The macOS linker reported missing Swift module debug metadata and a duplicate debug map entry. Native debugging may have incomplete symbols. The local build is not notarised for distribution. Other platforms remain untested.
+The 5,809,368-byte Arm64 executable ran alone in a temporary directory and refreshed the two live HTTPS examples. The macOS linker reported missing Swift module debug metadata and a duplicate debug map entry. Native debugging may have incomplete symbols. The local build is not notarised for distribution.
+
+### Windows x64
+
+Use PowerShell 7.3+, Python 3, the .NET 11 SDK and Visual Studio C++ build tools. The separate proof run also needs the .NET 10 runtime for DotNetProve 0.1.6.
+
+```powershell
+pwsh -NoProfile -File fetch/native.ps1
+pwsh -NoProfile -File fetch/prove.ps1
+./fetch/bin/Release/net11.0/win-x64/publish/plane-fetch.exe fetch/example.json ./downloads
+```
+
+[Ten launches per build](win-x64.json) on a Ryzen 9 9950X gave a median 25.6 ms native and 87.1 ms managed for the same one-document loopback task. Both passed the publication suite. The unsigned 4,885,504-byte executable published both live HTTPS documents and reported both unchanged on a second run. All four IL checks passed against .NET 11.0.1 CoreLib. Compare builds within each host because the hardware and runtime patches differ.
