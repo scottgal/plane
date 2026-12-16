@@ -1,0 +1,6 @@
+var data = File.ReadAllBytes(path);
+if (!Matches(data)) return null;
+var part = data[5..13];
+delay();
+beforeUse();
+return part;

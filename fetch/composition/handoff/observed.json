@@ -17,14 +17,14 @@
     "contract": "deliver",
     "maxRetainedBytes": 16643
   },
-  "publisher": "312927d21ac31549fc13c760d9726059fd40dc2badcf98c16e5473ca66d5d075",
+  "publisher": "c71d2c43e50d56009bd9ac9b81c404f220ec79a539c7c4b004ee98cf31af8a5f",
   "previousHandoff": "refuted",
   "payloadBytes": 16643,
   "pin": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40",
   "candidates": {
     "CheckThenReopen": {
       "source": "56a5519d50dc7be7ae532f5676551eaa5ebb2e949d022a372ea6fc34c239aeba",
-      "assembly": "24bb45738083eedb90a2536736ec99c4507163fd91866acaa00e0467834a877f",
+      "assembly": "1cb4b4dfdaad6a7a8aa85a881b949cb23900e21dc6bc438afeaac919226e52aa",
       "flow": {
         "status": "recognised",
         "sha256": "56a5519d50dc7be7ae532f5676551eaa5ebb2e949d022a372ea6fc34c239aeba",
@@ -45,6 +45,20 @@
         "writesAfterCheck": [],
         "retainedArrays": 0,
         "capturedBeforeDelay": false,
+        "minimumLength": 0,
+        "covered": false,
+        "originalPinInput": true,
+        "checkedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "returnedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "retainedLengths": [],
         "sameSnapshot": false,
         "sameContent": false
       },
@@ -58,7 +72,7 @@
     },
     "RecheckThenReopen": {
       "source": "2f90b2c31206635ed461e724bbd775bbf38d11e1504ccfa6a8a50b41a5e514cf",
-      "assembly": "d14558591ea82d60d25189413e0eff7a029ce38f38b8b504716f9f937504a840",
+      "assembly": "dc9fb3f656029c1185c356930143c00802f141d3e2e13baf31cb061043d48753",
       "flow": {
         "status": "recognised",
         "sha256": "2f90b2c31206635ed461e724bbd775bbf38d11e1504ccfa6a8a50b41a5e514cf",
@@ -79,6 +93,20 @@
         "writesAfterCheck": [],
         "retainedArrays": 0,
         "capturedBeforeDelay": false,
+        "minimumLength": 0,
+        "covered": false,
+        "originalPinInput": true,
+        "checkedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "returnedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "retainedLengths": [],
         "sameSnapshot": false,
         "sameContent": false
       },
@@ -92,7 +120,7 @@
     },
     "VerifyAtUse": {
       "source": "c379af72a8cb61fd0d88f0b33fa2c83eb7eaddeb8ae2979fa21c8df323012d7d",
-      "assembly": "af0346d017e67c034858eb0b897222ecaf66d87ff6c3ebb28d81e876676292cd",
+      "assembly": "e2912fadff6f4f848ac609261085494f2df4ecea8678aa465342e72457e554eb",
       "flow": {
         "status": "recognised",
         "sha256": "c379af72a8cb61fd0d88f0b33fa2c83eb7eaddeb8ae2979fa21c8df323012d7d",
@@ -112,6 +140,20 @@
         "writesAfterCheck": [],
         "retainedArrays": 0,
         "capturedBeforeDelay": false,
+        "minimumLength": 0,
+        "covered": true,
+        "originalPinInput": true,
+        "checkedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "returnedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "retainedLengths": [],
         "sameSnapshot": true,
         "sameContent": true
       },
@@ -125,7 +167,7 @@
     },
     "MutateAlias": {
       "source": "07080437873d9a5f66f1735a89b55d89b5a4a4d84118efc504ef62875b529aff",
-      "assembly": "86dfe4ffabedca74be9bc805c0230e9291e2011a6d56d0dd75dc1bcf758e0077",
+      "assembly": "619913ed34c94213f57625cb4a16ee3883bee0be68022e1683e9c6842ee5f3db",
       "flow": {
         "status": "recognised",
         "sha256": "07080437873d9a5f66f1735a89b55d89b5a4a4d84118efc504ef62875b529aff",
@@ -153,6 +195,22 @@
         ],
         "retainedArrays": 1,
         "capturedBeforeDelay": true,
+        "minimumLength": 1,
+        "covered": false,
+        "originalPinInput": true,
+        "checkedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "returnedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "retainedLengths": [
+          null
+        ],
         "sameSnapshot": false,
         "sameContent": false
       },
@@ -166,7 +224,7 @@
     },
     "LateCopy": {
       "source": "0d463ea662e510fd9e143fd343631307c9de4c93beded9946c67ee634ce44825",
-      "assembly": "1a6bf1a4f704802f04a8442e122d8552fe23ca2e8658b62ae9b1d7d243b63465",
+      "assembly": "84a4a89ad646d1343ca1831d4598abba8ef887d63f6302f065db72e9481a498c",
       "flow": {
         "status": "recognised",
         "sha256": "0d463ea662e510fd9e143fd343631307c9de4c93beded9946c67ee634ce44825",
@@ -201,6 +259,22 @@
         ],
         "retainedArrays": 1,
         "capturedBeforeDelay": true,
+        "minimumLength": 1,
+        "covered": false,
+        "originalPinInput": true,
+        "checkedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "returnedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "retainedLengths": [
+          null
+        ],
         "sameSnapshot": false,
         "sameContent": false
       },
@@ -214,7 +288,7 @@
     },
     "MutateCopy": {
       "source": "d02a185ac2d03e7c4b5af8db15f971b6c825d4e19ec4bcfffd0613240786a31e",
-      "assembly": "7b88faf379618e4793651354d65eeef6df6a45afbb59710431610250d7a67085",
+      "assembly": "508bcec8362a33a221ef0fbbd9bd7745c222a929a96f820d4137089bc59de89e",
       "flow": {
         "status": "recognised",
         "sha256": "d02a185ac2d03e7c4b5af8db15f971b6c825d4e19ec4bcfffd0613240786a31e",
@@ -249,6 +323,22 @@
         ],
         "retainedArrays": 1,
         "capturedBeforeDelay": true,
+        "minimumLength": 1,
+        "covered": false,
+        "originalPinInput": true,
+        "checkedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "returnedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "retainedLengths": [
+          null
+        ],
         "sameSnapshot": false,
         "sameContent": false
       },
@@ -262,7 +352,7 @@
     },
     "DefensiveCopy": {
       "source": "9e4b2515237e34b312ff9b9c5ba58d0f149017541c4a855cd5fcc891e49c3022",
-      "assembly": "e832e7aab3977d0334d06419f29f902a1801e170c5f90d6125aa539c45878f96",
+      "assembly": "2981c275ab43621d8b899bd552f0c38f129c6a40bc7328b2db25c63745b0bfc8",
       "flow": {
         "status": "recognised",
         "sha256": "9e4b2515237e34b312ff9b9c5ba58d0f149017541c4a855cd5fcc891e49c3022",
@@ -297,6 +387,22 @@
         ],
         "retainedArrays": 1,
         "capturedBeforeDelay": true,
+        "minimumLength": 1,
+        "covered": true,
+        "originalPinInput": true,
+        "checkedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "returnedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "retainedLengths": [
+          null
+        ],
         "sameSnapshot": false,
         "sameContent": true
       },
@@ -310,7 +416,7 @@
     },
     "EarlyCopy": {
       "source": "c720f36274c05b6d9cdff995c894a6a703bba943be6554bd75f203f262b7b954",
-      "assembly": "f346facf2b828756d8b0994e223f84b673b7dad78f2bde2c83ef267d3cc39941",
+      "assembly": "f9a282a1a4f3fa7a9cc0eeaea9c6e07ee9d56f64adf88e7f6891c4df25017b12",
       "flow": {
         "status": "recognised",
         "sha256": "c720f36274c05b6d9cdff995c894a6a703bba943be6554bd75f203f262b7b954",
@@ -337,6 +443,22 @@
         "writesAfterCheck": [],
         "retainedArrays": 1,
         "capturedBeforeDelay": true,
+        "minimumLength": 0,
+        "covered": true,
+        "originalPinInput": true,
+        "checkedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "returnedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "retainedLengths": [
+          null
+        ],
         "sameSnapshot": false,
         "sameContent": true
       },
@@ -350,7 +472,7 @@
     },
     "Capture": {
       "source": "c7561dde23505fc1aec1c2ad9e286750852ef2ad93837baa8d1e0a4736764b6f",
-      "assembly": "119acbcd08288c558b7279a93a0dbe76edde30c02a8815922a27df66ad6479d4",
+      "assembly": "320e6a5ce9984b968326241b9f5687c2cdc4c8740b5c3d174fbf52cb841d6805",
       "flow": {
         "status": "recognised",
         "sha256": "c7561dde23505fc1aec1c2ad9e286750852ef2ad93837baa8d1e0a4736764b6f",
@@ -370,6 +492,22 @@
         "writesAfterCheck": [],
         "retainedArrays": 1,
         "capturedBeforeDelay": true,
+        "minimumLength": 0,
+        "covered": true,
+        "originalPinInput": true,
+        "checkedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "returnedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "retainedLengths": [
+          null
+        ],
         "sameSnapshot": true,
         "sameContent": true
       },
@@ -383,7 +521,7 @@
     },
     "Alias": {
       "source": "a9d2a755eda802f56ee42d9216b2d71a5fcb12919be8169733ea1b6b32cc59cb",
-      "assembly": "b5e8bbef3cc48cc77d7524a670f5c691bb95f5d8abb4c4b7b2b7fc78b91117c2",
+      "assembly": "ecf3f1b7224205d9a4aa162b6ea81fe54f3a557215c9119901289eaa652be740",
       "flow": {
         "status": "recognised",
         "sha256": "a9d2a755eda802f56ee42d9216b2d71a5fcb12919be8169733ea1b6b32cc59cb",
@@ -403,6 +541,22 @@
         "writesAfterCheck": [],
         "retainedArrays": 1,
         "capturedBeforeDelay": true,
+        "minimumLength": 0,
+        "covered": true,
+        "originalPinInput": true,
+        "checkedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "returnedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "retainedLengths": [
+          null
+        ],
         "sameSnapshot": true,
         "sameContent": true
       },
@@ -419,7 +573,7 @@
   "safeOnly": "VerifyAtUse",
   "noRetention": null,
   "native": {
-    "sha256": "7dc5a5094fd597dee123495d82eb56e332063b6cc4b3a0b774ad1ed683eeae61",
+    "sha256": "003e47ea13fbdea83ede003299722b3838f5e17e88b417fd65e9606f217f1366",
     "outcomes": {
       "stable": "correct",
       "wrongPin": "rejected",
@@ -429,6 +583,7 @@
   },
   "integration": {
     "published": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40",
+    "requested": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40",
     "pathAfter": "b201ff943038b6885228e90107aa0dbfb3fef294fcd24353098c24bfbf690aa0",
     "consumed": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40"
   }

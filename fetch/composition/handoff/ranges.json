@@ -1,0 +1,8 @@
+{
+  "capability": "deliver ordered bytes [4,12) from a pinned document",
+  "range": [4,12],
+  "current": "Shifted",
+  "preference": ["Shifted", "Reversed", "Inside", "Outside", "Nested"],
+  "contract": "deliver",
+  "maxRetainedBytes": 8
+}

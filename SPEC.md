@@ -187,3 +187,9 @@ Next, test a defensive copy. Different array identities can preserve identical b
 [Defensive copy replay](fetch/composition/README.md#does-a-defensive-copy-preserve-verification) separated object identity from content version. Moving the same write across Clone changed both eligibility and the observed bytes. The selected native consumer returned the published value despite changes to the original array and the file. The analysis is conservative about independent reads and unrecognised transformations.
 
 Next, compare full-buffer copies with slices. Can the analyser infer exactly which byte range the digest covers and whether the consumer receives that range in order?
+
+## Does coverage imply the requested result?
+
+[Range replay](fetch/composition/README.md#which-bytes-are-still-covered) separated provenance from the requested offset and order. A shift and a reversal kept checked bytes but failed the recipe. A write at index 11 invalidated [4,12), while a write at index 12 left that interval intact. The native consumer delivered eight bytes from the pinned document after its path was replaced.
+
+Next, compare a copying array slice with a view over the original storage. Can a view meet the same integrity and retention budget when the backing array is still live?

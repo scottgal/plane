@@ -1,0 +1,7 @@
+var data = File.ReadAllBytes(path);
+if (!Matches(data)) return null;
+var part = data[4..12];
+Array.Reverse(part);
+delay();
+beforeUse();
+return part;

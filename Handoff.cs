@@ -12,6 +12,25 @@ static class Handoff
         public int Created { get; } = created;
         public int Read { get; } = read;
         public int Version { get; set; } = version;
+        public int Start { get; init; }
+        public int? End { get; init; }
+        public bool Reversed { get; set; }
+        // Source coordinates, even after a slice. A write gets a fresh version.
+        public Dictionary<int,int> Changes { get; init; } = new();
+
+        public Snapshot Slice(int pos, int start, int? end) => new(pos, Read, Version)
+        {
+            Start = start, End = end, Reversed = Reversed,
+            Changes = Changes.Where(k => k.Key >= start && (end == null || k.Key < end))
+                .ToDictionary(k => k.Key, k => k.Value)
+        };
+
+        public bool Covers(Snapshot target) =>
+            Read == target.Read && Start <= target.Start &&
+            (End == null || target.End <= End) &&
+            target.Changes.All(k => Changes.GetValueOrDefault(k.Key) == k.Value) &&
+            Changes.All(k => k.Key < target.Start || k.Key >= target.End ||
+                target.Changes.GetValueOrDefault(k.Key) == k.Value);
     }
 
     public static object Read(string file)
@@ -43,6 +62,8 @@ static class Handoff
         var arrays = new Dictionary<int, Snapshot>();
         var copies = new List<(int From, int To, int Version, int Offset)>();
         var writes = new List<(int Id, int Version, int Offset)>();
+        Snapshot? checkedBytes = null;
+        var minimumLength = 0;
         int version = 0, verifiedVersion = 0;
         int Line(int offset) => tree.GetText().Lines.GetLineFromPosition(offset).LineNumber + 1;
         var retained = new HashSet<int>();
@@ -62,6 +83,22 @@ static class Handoff
                 arrays.Add(arrays.Count + 1, new Snapshot(line, line, ++version));
                 return arrays.Count;
             }
+            if (value is ElementAccessExpressionSyntax {
+                    Expression: IdentifierNameSyntax input,
+                    ArgumentList.Arguments: [{ Expression: RangeExpressionSyntax {
+                        LeftOperand: LiteralExpressionSyntax { Token.Value: int lo },
+                        RightOperand: LiteralExpressionSyntax { Token.Value: int hi } } }] })
+            {
+                var from = Origin(input, line);
+                if (from == 0 || hi <= lo || lo < 0) return 0;
+                var source = arrays[from];
+                if (source.Reversed || hi > (source.End ?? int.MaxValue) - source.Start) return 0;
+                minimumLength = Math.Max(minimumLength, source.Start + hi);
+                var to = arrays.Count + 1;
+                arrays.Add(to, source.Slice(line, source.Start + lo, source.Start + hi));
+                copies.Add((from, to, source.Version, line));
+                return to;
+            }
             if (value is CastExpressionSyntax { Expression: InvocationExpressionSyntax {
                     Expression: MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax receiver }
                 } clone } &&
@@ -72,7 +109,7 @@ static class Handoff
                 if (from == 0) return 0;
                 var source = arrays[from];
                 var to = arrays.Count + 1;
-                arrays.Add(to, new Snapshot(line, source.Read, source.Version));
+                arrays.Add(to, source.Slice(line, source.Start, source.End));
                 copies.Add((from, to, source.Version, line));
                 return to;
             }
@@ -98,7 +135,9 @@ static class Handoff
             {
                 verified = Origin(call.ArgumentList.Arguments[0].Expression, pos);
                 if (verified == 0) return Unknown("unresolved checked array");
-                verifiedVersion = arrays[verified].Version;
+                var snapshot = arrays[verified];
+                checkedBytes = snapshot.Slice(pos, snapshot.Start, snapshot.End);
+                verifiedVersion = snapshot.Version;
                 checkLine = pos;
             }
             else if (SyntaxFactory.AreEquivalent(statement, SyntaxFactory.ParseStatement("delay();")) && delay == 0)
@@ -106,14 +145,31 @@ static class Handoff
             else if (SyntaxFactory.AreEquivalent(statement, SyntaxFactory.ParseStatement("beforeUse();")) &&
                      delay != 0 && beforeUse == 0)
                 beforeUse = pos;
+            else if (statement is ExpressionStatementSyntax { Expression: InvocationExpressionSyntax {
+                ArgumentList.Arguments: [{ Expression: IdentifierNameSyntax reversed }] } reverse } &&
+                SyntaxFactory.AreEquivalent(statement, SyntaxFactory.ParseStatement($"Array.Reverse({reversed});")) &&
+                model.GetSymbolInfo(reverse).Symbol is IMethodSymbol { ContainingType.SpecialType: SpecialType.System_Array })
+            {
+                var id = Origin(reversed, pos);
+                if (id == 0) return Unknown("unresolved reverse");
+                arrays[id].Reversed = !arrays[id].Reversed;
+                arrays[id].Version = ++version;
+                writes.Add((id, version, pos));
+            }
             else if (statement is ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax {
-                Left: ElementAccessExpressionSyntax { Expression: IdentifierNameSyntax array } } change } &&
+                Left: ElementAccessExpressionSyntax { Expression: IdentifierNameSyntax array,
+                    ArgumentList.Arguments: [{ Expression: LiteralExpressionSyntax { Token.Value: int index } }] } } change } &&
                 change.IsKind(SyntaxKind.ExclusiveOrAssignmentExpression) &&
-                SyntaxFactory.AreEquivalent(statement, SyntaxFactory.ParseStatement($"{array}[0] ^= 1;")))
+                SyntaxFactory.AreEquivalent(statement, SyntaxFactory.ParseStatement($"{array}[{index}] ^= 1;")))
             {
                 var id = Origin(array, pos);
                 if (id == 0) return Unknown("unresolved mutation");
-                arrays[id].Version = ++version;
+                var target = arrays[id];
+                if (target.Reversed || index < 0 || index >= (target.End ?? int.MaxValue) - target.Start)
+                    return Unknown("unresolved mutation index");
+                minimumLength = Math.Max(minimumLength, target.Start + index + 1);
+                target.Changes[target.Start + index] = ++version;
+                target.Version = version;
                 writes.Add((id, version, pos));
             }
             else if (statement is ReturnStatementSyntax { Expression: { } result } &&
@@ -121,7 +177,11 @@ static class Handoff
             {
                 var returned = Origin(result, pos);
                 if (returned == 0) return Unknown("unresolved return");
-                var returnedVersion = arrays[returned].Version;
+                var output = arrays[returned];
+                var returnedVersion = output.Version;
+                var covered = checkedBytes!.Covers(output);
+                var same = covered && checkedBytes.Start == output.Start &&
+                    checkedBytes.End == output.End && checkedBytes.Reversed == output.Reversed;
                 return new {
                     status = "recognised", sha256, verified, returned,
                     readLines = arrays.Values.Where(a => a.Created == a.Read).Select(a => Line(a.Read)), verifiedLine = Line(checkLine), delayLine = Line(delay),
@@ -131,8 +191,12 @@ static class Handoff
                     mutations = writes.Select(w => new { id = w.Id, version = w.Version, line = Line(w.Offset) }),
                     writesAfterCheck = writes.Where(w => w.Offset > checkLine).Select(w => Line(w.Offset)),
                     retainedArrays = retained.Count, capturedBeforeDelay = arrays[returned].Read < delay,
-                    sameSnapshot = verified == returned && verifiedVersion == returnedVersion,
-                    sameContent = verifiedVersion == returnedVersion
+                    minimumLength, covered, originalPinInput = checkedBytes.Changes.Count == 0,
+                    checkedRange = new { start = checkedBytes.Start, end = checkedBytes.End, reversed = checkedBytes.Reversed },
+                    returnedRange = new { start = output.Start, end = output.End, reversed = output.Reversed },
+                    retainedLengths = retained.Select(id => arrays[id].End - arrays[id].Start),
+                    sameSnapshot = verified == returned && same,
+                    sameContent = same
                 };
             }
             else return Unknown("unsupported control flow, alias or effect");

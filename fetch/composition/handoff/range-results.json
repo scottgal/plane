@@ -1,0 +1,353 @@
+{
+  "recipe": {
+    "capability": "deliver ordered bytes [4,12) from a pinned document",
+    "range": [
+      4,
+      12
+    ],
+    "current": "Shifted",
+    "preference": [
+      "Shifted",
+      "Reversed",
+      "Inside",
+      "Outside",
+      "Nested"
+    ],
+    "contract": "deliver",
+    "maxRetainedBytes": 8
+  },
+  "publisher": "112604de93bcb45ea9791fada0d48198e8b261d985c1f4f9cbaf7fb3a3a15c6e",
+  "previousHandoff": "refuted",
+  "payloadBytes": 16643,
+  "pin": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40",
+  "candidates": {
+    "Shifted": {
+      "source": "e4222a847f61e3f24ca8653842a48bf51851586736f80479b826625913d49c4e",
+      "assembly": "5eb605e5fa82863707100a5d7cead72d29bebb078a38b077e94bca6597775e97",
+      "flow": {
+        "status": "recognised",
+        "sha256": "e4222a847f61e3f24ca8653842a48bf51851586736f80479b826625913d49c4e",
+        "verified": 1,
+        "returned": 2,
+        "readLines": [
+          17
+        ],
+        "verifiedLine": 18,
+        "delayLine": 20,
+        "beforeUseLine": 21,
+        "returnedLine": 22,
+        "verifiedVersion": 1,
+        "returnedVersion": 1,
+        "copies": [
+          {
+            "fromId": 1,
+            "toId": 2,
+            "version": 1,
+            "line": 19
+          }
+        ],
+        "mutations": [],
+        "writesAfterCheck": [],
+        "retainedArrays": 1,
+        "capturedBeforeDelay": true,
+        "minimumLength": 13,
+        "covered": true,
+        "originalPinInput": true,
+        "checkedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "returnedRange": {
+          "start": 5,
+          "end": 13,
+          "reversed": false
+        },
+        "retainedLengths": [
+          8
+        ],
+        "sameSnapshot": false,
+        "sameContent": false
+      },
+      "payloadBytes": 16643,
+      "outcomes": {
+        "stable": "wrong bytes",
+        "wrongPin": "rejected",
+        "delay": "wrong bytes",
+        "beforeUse": "wrong bytes"
+      }
+    },
+    "Reversed": {
+      "source": "eae90cc01c8071ff354e76b65f9bcb5fb6ea46b87362c01a0d3801a66701e2fb",
+      "assembly": "fe971c423d87ed54598479c3cbb8d123280b296e600e025325692f48faa8524b",
+      "flow": {
+        "status": "recognised",
+        "sha256": "eae90cc01c8071ff354e76b65f9bcb5fb6ea46b87362c01a0d3801a66701e2fb",
+        "verified": 1,
+        "returned": 2,
+        "readLines": [
+          17
+        ],
+        "verifiedLine": 18,
+        "delayLine": 21,
+        "beforeUseLine": 22,
+        "returnedLine": 23,
+        "verifiedVersion": 1,
+        "returnedVersion": 2,
+        "copies": [
+          {
+            "fromId": 1,
+            "toId": 2,
+            "version": 1,
+            "line": 19
+          }
+        ],
+        "mutations": [
+          {
+            "id": 2,
+            "version": 2,
+            "line": 20
+          }
+        ],
+        "writesAfterCheck": [
+          20
+        ],
+        "retainedArrays": 1,
+        "capturedBeforeDelay": true,
+        "minimumLength": 12,
+        "covered": true,
+        "originalPinInput": true,
+        "checkedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "returnedRange": {
+          "start": 4,
+          "end": 12,
+          "reversed": true
+        },
+        "retainedLengths": [
+          8
+        ],
+        "sameSnapshot": false,
+        "sameContent": false
+      },
+      "payloadBytes": 16643,
+      "outcomes": {
+        "stable": "wrong bytes",
+        "wrongPin": "rejected",
+        "delay": "wrong bytes",
+        "beforeUse": "wrong bytes"
+      }
+    },
+    "Inside": {
+      "source": "76f507b13a6fa8e90d345b6932eed0681711f9933b8b077c65334587302cbe09",
+      "assembly": "6f105badc691abe3f8c16f6c0cda9ea642361d6105d40ccc640f165952260c4d",
+      "flow": {
+        "status": "recognised",
+        "sha256": "76f507b13a6fa8e90d345b6932eed0681711f9933b8b077c65334587302cbe09",
+        "verified": 1,
+        "returned": 2,
+        "readLines": [
+          17
+        ],
+        "verifiedLine": 18,
+        "delayLine": 22,
+        "beforeUseLine": 23,
+        "returnedLine": 24,
+        "verifiedVersion": 1,
+        "returnedVersion": 2,
+        "copies": [
+          {
+            "fromId": 1,
+            "toId": 2,
+            "version": 2,
+            "line": 21
+          }
+        ],
+        "mutations": [
+          {
+            "id": 1,
+            "version": 2,
+            "line": 20
+          }
+        ],
+        "writesAfterCheck": [
+          20
+        ],
+        "retainedArrays": 1,
+        "capturedBeforeDelay": true,
+        "minimumLength": 12,
+        "covered": false,
+        "originalPinInput": true,
+        "checkedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "returnedRange": {
+          "start": 4,
+          "end": 12,
+          "reversed": false
+        },
+        "retainedLengths": [
+          8
+        ],
+        "sameSnapshot": false,
+        "sameContent": false
+      },
+      "payloadBytes": 16643,
+      "outcomes": {
+        "stable": "wrong bytes",
+        "wrongPin": "rejected",
+        "delay": "wrong bytes",
+        "beforeUse": "wrong bytes"
+      }
+    },
+    "Outside": {
+      "source": "72d437c159ae117ba0bfedd9ef4eec72ee271584371383a6d63c1ea3e2fb95c7",
+      "assembly": "1dfdfdbdef5a0a064cb3ef6d04ff286afe11eb9bc4968caa7499da22a4efa142",
+      "flow": {
+        "status": "recognised",
+        "sha256": "72d437c159ae117ba0bfedd9ef4eec72ee271584371383a6d63c1ea3e2fb95c7",
+        "verified": 1,
+        "returned": 2,
+        "readLines": [
+          17
+        ],
+        "verifiedLine": 18,
+        "delayLine": 22,
+        "beforeUseLine": 23,
+        "returnedLine": 24,
+        "verifiedVersion": 1,
+        "returnedVersion": 2,
+        "copies": [
+          {
+            "fromId": 1,
+            "toId": 2,
+            "version": 2,
+            "line": 21
+          }
+        ],
+        "mutations": [
+          {
+            "id": 1,
+            "version": 2,
+            "line": 20
+          }
+        ],
+        "writesAfterCheck": [
+          20
+        ],
+        "retainedArrays": 1,
+        "capturedBeforeDelay": true,
+        "minimumLength": 13,
+        "covered": true,
+        "originalPinInput": true,
+        "checkedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "returnedRange": {
+          "start": 4,
+          "end": 12,
+          "reversed": false
+        },
+        "retainedLengths": [
+          8
+        ],
+        "sameSnapshot": false,
+        "sameContent": false
+      },
+      "payloadBytes": 16643,
+      "outcomes": {
+        "stable": "correct",
+        "wrongPin": "rejected",
+        "delay": "correct",
+        "beforeUse": "correct"
+      }
+    },
+    "Nested": {
+      "source": "8784dba978e97a56933a61943cbc5335ea40ea8a92fb5788ca3ea32700d8c827",
+      "assembly": "e2fa9368eae9136bdd15817a71f8fb8320ab369005f3268898dff765ec88713c",
+      "flow": {
+        "status": "recognised",
+        "sha256": "8784dba978e97a56933a61943cbc5335ea40ea8a92fb5788ca3ea32700d8c827",
+        "verified": 1,
+        "returned": 3,
+        "readLines": [
+          17
+        ],
+        "verifiedLine": 18,
+        "delayLine": 21,
+        "beforeUseLine": 22,
+        "returnedLine": 23,
+        "verifiedVersion": 1,
+        "returnedVersion": 1,
+        "copies": [
+          {
+            "fromId": 1,
+            "toId": 2,
+            "version": 1,
+            "line": 19
+          },
+          {
+            "fromId": 2,
+            "toId": 3,
+            "version": 1,
+            "line": 20
+          }
+        ],
+        "mutations": [],
+        "writesAfterCheck": [],
+        "retainedArrays": 1,
+        "capturedBeforeDelay": true,
+        "minimumLength": 14,
+        "covered": true,
+        "originalPinInput": true,
+        "checkedRange": {
+          "start": 0,
+          "end": null,
+          "reversed": false
+        },
+        "returnedRange": {
+          "start": 4,
+          "end": 12,
+          "reversed": false
+        },
+        "retainedLengths": [
+          8
+        ],
+        "sameSnapshot": false,
+        "sameContent": false
+      },
+      "payloadBytes": 16643,
+      "outcomes": {
+        "stable": "correct",
+        "wrongPin": "rejected",
+        "delay": "correct",
+        "beforeUse": "correct"
+      }
+    }
+  },
+  "selected": "Outside",
+  "safeOnly": "Outside",
+  "noRetention": null,
+  "native": {
+    "sha256": "000162746ba5fed93247ad6a5ede1e951afa49cc0a4d83706ca9512927f1c286",
+    "outcomes": {
+      "stable": "correct",
+      "wrongPin": "rejected",
+      "delay": "correct",
+      "beforeUse": "correct"
+    }
+  },
+  "integration": {
+    "published": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40",
+    "requested": "3fc77626f4c70d9e28aa4c1cd901fcf28a7a6a690788342dcb45884f5dc3acb0",
+    "pathAfter": "b201ff943038b6885228e90107aa0dbfb3fef294fcd24353098c24bfbf690aa0",
+    "consumed": "3fc77626f4c70d9e28aa4c1cd901fcf28a7a6a690788342dcb45884f5dc3acb0"
+  }
+}

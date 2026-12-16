@@ -143,7 +143,7 @@ A test callback replaces a 16,643-byte document with zeros of the same length at
 | Verify and return through different aliases | Correct | Correct |
 | Flip one bit through an alias after verification | Wrong bytes | Wrong bytes |
 
-The [selector](recompose.py) tries to retain the current implementation, then takes the first eligible alternative in recipe order. If rejection on change is acceptable, VerifyAtUse qualifies. If delivery is required after a successful capture, the current recipe prefers DefensiveCopy among eligible choices. With no payload retention allowed across the delay, none of these ten can meet the delivery requirement. Retained bytes count distinct arrays used across the delay, multiplied by fixture size. They do not measure peak memory or garbage collection.
+The [selector](recompose.py) tries to retain the current implementation, then takes the first eligible alternative in recipe order. If rejection on change is acceptable, VerifyAtUse qualifies. If delivery is required after a successful capture, the current recipe prefers DefensiveCopy among eligible choices. With no payload retention allowed across the delay, none of these ten can meet the delivery requirement. Retained bytes sum the lengths of distinct arrays used across the delay. They do not measure peak memory or garbage collection.
 
 The selected source is compiled again with NativeAOT and all four probes repeat. Finally the unchanged publisher downloads a fresh document. The native consumer receives its actual output path. The path changes before use while the consumer still delivers the original bytes. Compare the three hashes in [the integration result](handoff/observed.json).
 
@@ -174,4 +174,22 @@ A read introduces an array identity and a content version. An alias shares both.
 
 The [flow records](handoff/observed.json) distinguish sameSnapshot (same array and version) from sameContent (same version). Version IDs are local to one analysis. Different versions mean equivalence was not established. Two independent reads can happen to agree, and two writes could cancel each other. The analysis conservatively declines both cases.
 
-These probes use a nonempty payload because the mutation controls flip a bit in the first byte. Only the explicit byte-array Clone pattern is modelled. Other copying APIs and arbitrary helper calls remain outside this spike.
+These probes use a nonempty payload because the mutation controls flip a bit in the first byte. The clone experiment models the explicit byte-array Clone pattern. The range experiment below adds fixed array slices.
+
+## Which bytes are still covered?
+
+The [range recipe](handoff/ranges.json) pins the complete 16,643-byte document and asks for bytes 4 through 11 in their original order. The consumer can retain eight payload bytes across the delay. It still reads the whole document to check the pin.
+
+Roslyn maps each copied slice back to coordinates in the original read. An alias writes to the same array. A slice copies the versions of the bytes in its interval. The digest check freezes the versions it observed. A subsequent write outside the returned interval leaves its evidence intact. The selector checks coverage, offset, length and order separately.
+
+| Candidate | Returned bytes covered by the original check? | Observed result |
+|---|---|---|
+| Shifted to [5,13) | Yes | Wrong offset |
+| Reverse [4,12) | Yes | Wrong order |
+| Flip byte 11 via alias before slicing | No | Last byte changed |
+| Flip byte 12 via alias before slicing | Yes | Correct |
+| Slice [2,14), then [2,10) within that copy | Yes | Correct |
+
+The recipe preferred the outside-write control over the nested copy so the native replay exercises the exclusive upper boundary. In the [recorded run](handoff/range-results.json) the independent Python slice and the native consumer's output matched byte for byte after the original file was replaced. The eight-byte output has its own digest. Its connection to the full-document pin depends on the verified read and subsequent transformations.
+
+Run `sh fetch/composition/run.sh --ranges` for the builds and probes. Run `python3 fetch/composition/test_ranges.py` for the range regressions after building Plane in Release mode. The analysis supports nonempty literal byte-array ranges, constant-index bit flips and whole-array reversal. Dynamic bounds, slicing a reversed array and arbitrary helper calls remain unknown. Each candidate has a minimum input length. The outside-write control needs at least 13 bytes. These are source checks and behavioural probes on a fixed payload.
