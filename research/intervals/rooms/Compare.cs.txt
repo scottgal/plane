@@ -1,0 +1,37 @@
+using Mostlylucid.Packing.Calendar;
+
+var origin = new DateTimeOffset(2026,12,14,0,0,0,TimeSpan.Zero);
+DateTimeOffset At(int slot) => origin.AddMinutes(slot * (long)MINUTES);
+var positions = new SortedSet<int> { 0, 1, SLOTS - 1, SLOTS };
+for (int day = 1; day <= 7; day++)
+    foreach (int offset in new[] { -1, 0, 1 })
+    {
+        int slot = day * 1440 / MINUTES + offset;
+        if (slot >= 0 && slot <= SLOTS) positions.Add(slot);
+    }
+
+var bookings = (from start in positions from end in positions where start < end
+                from room in new[] {0, int.MaxValue}
+                select new Reservation(room, At(start), At(end))).ToArray();
+int checks = 0;
+foreach (var a in bookings)
+foreach (var b in bookings)
+{
+    bool expected = a.Room == b.Room && new Period(a.From, a.Until).Overlaps(new Period(b.From,b.Until));
+    var shifted = new Reservation(b.Room,b.From.ToOffset(TimeSpan.FromHours(2)),
+                                 b.Until.ToOffset(TimeSpan.FromHours(2)));
+    if (Rooms.Clash(origin,a,shifted) != expected)
+        throw new Exception("Period disagreement");
+    checks++;
+}
+
+var valid = bookings[0];
+foreach (var bad in new Reservation[] {
+    new(-1, At(0), At(1)), new(0, At(-1), At(1)), new(0, At(0), At(SLOTS+1)),
+    new(0, At(0), At(0)), new(0, At(1), At(0)), new(0, At(0).AddTicks(1), At(1)) })
+{
+    try { Rooms.Clash(origin,valid,bad); }
+    catch (ArgumentOutOfRangeException) { continue; }
+    throw new Exception("Invalid reservation accepted");
+}
+Console.WriteLine(checks);

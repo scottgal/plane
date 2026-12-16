@@ -1,0 +1,23 @@
+using System.Globalization;
+
+// One fixed UTC window per invocation. Each reservation is room,from,until.
+DateTimeOffset Instant(string value) => DateTimeOffset.ParseExact(value,
+    "yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture);
+Reservation Read(string[] values, int index) =>
+    new(int.Parse(values[index]), Instant(values[index+1]), Instant(values[index+2]));
+
+if (args.Length != 1) throw new ArgumentException("Supply a window origin with UTC offset.");
+var origin = Instant(args[0]);
+while (Console.ReadLine() is { } line)
+{
+    try
+    {
+        var values = line.Split(',');
+        if (values.Length != 6) throw new FormatException();
+        Console.WriteLine(Rooms.Clash(origin,Read(values,0),Read(values,3)) ? "clash" : "free");
+    }
+    catch (Exception e) when (e is FormatException or OverflowException or ArgumentOutOfRangeException)
+    {
+        Console.WriteLine("invalid");
+    }
+}

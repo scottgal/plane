@@ -1,0 +1,11 @@
+{
+  "minutes": 15,
+  "days": 7,
+  "slots": 672,
+  "maxEnd": 1440,
+  "parent": "fb12aa45ce3f2e6abafc8a7162b7156c6109f66cc09ab49e5cf92d2cf68584b9",
+  "status": "checked",
+  "clientHash": "9c43a7a118116db87ce20532e66497ea26c9d4aa7cffa0a21e28791709f0eb52",
+  "comparisons": 213444,
+  "referenceRevision": "f8e9ffd69bdd9392012ee71bb5e40112ba2f9544"
+}

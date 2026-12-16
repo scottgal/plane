@@ -475,3 +475,9 @@ Next, can we eliminate the record allocations and redundant constant-axis compar
 [Scalar specialisation](intervals/README.md#can-the-packing-machinery-disappear) recovered a three-comparison appointment predicate from the projected packing calculation. The emitted client needs no packing records. DotNetProve proved the compiled decision under valid inputs and replayed a refutation for an inclusive boundary edit. On this workload measured allocation fell from 192 to zero bytes per call.
 
 Next, can the catalogue retrieve this scalar implementation directly for another compatible schedule, retaining its derivation and the bounds that made the arithmetic valid?
+
+## What happens when the units change?
+
+[Room reservation lookup](intervals/README.md#can-a-different-schedule-retrieve-the-scalar-directly) reused the exact scalar for a seven-day schedule in quarter-hour slots without invoking a solver during retrieval. The new caller agreed with the existing Period implementation on 213,444 booking pairs. Five-minute slots exceeded the earlier evidence, so that request returned no source.
+
+Next, can a pair-relative origin recover finer-grained schedules without discarding valid overlaps or pretending that the existing arithmetic proof covers a longer window?

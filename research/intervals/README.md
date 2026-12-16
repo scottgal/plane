@@ -297,3 +297,31 @@ python3 -m unittest verify_specialise verify_derive verify_salon
 The two answers are free and clash. [The compiled proof](salon/Proof.cs.txt) independently compares the later start and earlier end under the appointment bounds. DotNetProve checks the scalar helper compiled into the measurement harness. The [tests](verify_specialise.py) change one strict comparison to inclusive and require a refutation confirmed by compiled replay. The validation, console path and general compilation process remain outside that proof. Both client versions were also compared on 11,672 cases, including invalid inputs and the maximum technician ID.
 
 [Observed on .NET 10.0.5](salon/specialised.json), the [measurement loop](salon/Measure.cs.txt) ran 128,000 valid calls per implementation after warming each up. Each returned 32,000 clashes. Thread allocation was 24,576,000 bytes for the original (192 per call) and zero for the specialised decision path. The measurement excludes console parsing, setup and exceptions. It establishes neither latency nor allocation behaviour on other runtimes.
+
+## Can a different schedule retrieve the scalar directly?
+
+[The room reservation client](rooms.py) compares two bookings for a room using timestamps with explicit UTC offsets. The [adapter](rooms/Rooms.cs.txt) subtracts a common origin, rejects timestamps off the grid, then divides elapsed ticks by the slot length. It supplies the room number as the resource and the positive difference of the endpoint indices as the duration. An interval ending exactly when another starts is allowed.
+
+The salon proof was over **integers**. Its largest permitted end was 1,440. Dividing both elapsed times by the same positive slot size preserves order and equality for grid-aligned instants. The caller must establish that every endpoint fits. At 15 minutes per slot a seven-day window needs 672 slots. At five minutes it needs 2,016. The interval from slot 1,440 to 1,441 is already outside the saved bounds. The resolver withholds source in that case. This says nothing about whether a different mapping could work.
+
+From research/intervals with Python 3, query the [local scalar entry](rooms/scalar.json). No compiler, solver or model is needed for either lookup.
+
+```sh
+python3 rooms.py
+python3 rooms.py --minutes 5
+```
+
+To exercise the second caller, use .NET 10 and a sibling mostlylucid.packing checkout containing revision f8e9ffd. The script takes [Period.Overlaps](https://github.com/scottgal/mostlylucid.packing/blob/f8e9ffd69bdd9392012ee71bb5e40112ba2f9544/src/Mostlylucid.Packing/Calendar/Definitions.cs#L22) from that revision for the comparison harness only. Emission needs a new directory.
+
+```sh
+folder=$(mktemp -d)
+python3 rooms.py --emit "$folder/app"
+printf '7,2026-12-14T10:00:00+00:00,2026-12-14T11:00:00+00:00,7,2026-12-14T12:30:00+02:00,2026-12-14T13:00:00+02:00\n' | dotnet run --project "$folder/app" -c Release -- 2026-12-14T00:00:00+00:00
+python3 -m unittest verify_rooms
+```
+
+Both bookings use room 7. The second starts at 10:30 UTC, so the answer is clash. The window is seven elapsed 24-hour days. Local time-zone rules and calendar-day transitions are outside this experiment.
+
+The [recorded run](rooms/observed.json) agreed on 213,444 ordered booking pairs using two rooms and selected boundaries around midnight. It also rejected six invalid reservations. The emitted application contains the exact saved Calendar.cs, the new caller, its console and the original licence. The packing project is absent. The prior IL evidence covers the scalar only. The timestamp conversion has comparison tests and a supplied mapping, with no IL proof.
+
+This remains a single-entry trusted catalogue. We check the saved client digest, legacy proof outcome, proof specification and parent record. To independently regenerate the entry with the specialisation prerequisites and dotnet-prove on PATH, run `python3 rooms.py --rebuild`. Measurements can vary across runtimes.

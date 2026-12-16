@@ -1,0 +1,27 @@
+public readonly record struct Reservation(int Room, DateTimeOffset From, DateTimeOffset Until);
+
+public static class Rooms
+{
+    private const long Step = TimeSpan.TicksPerMinute * MINUTES;
+    private const int Slots = SLOTS;
+
+    private static int Slot(DateTimeOffset instant, DateTimeOffset origin)
+    {
+        long ticks = (instant - origin).Ticks;
+        if (ticks < 0 || ticks > Slots * Step || ticks % Step != 0)
+            throw new ArgumentOutOfRangeException(nameof(instant));
+        return checked((int)(ticks / Step));
+    }
+
+    private static Appointment Project(Reservation booking, DateTimeOffset origin)
+    {
+        int start = Slot(booking.From, origin);
+        int end = Slot(booking.Until, origin);
+        if (booking.Room < 0 || end <= start)
+            throw new ArgumentOutOfRangeException(nameof(booking));
+        return new Appointment(booking.Room, start, end - start);
+    }
+
+    public static bool Clash(DateTimeOffset origin, Reservation first, Reservation second) =>
+        Calendar.Clash(Project(first, origin), Project(second, origin));
+}

@@ -1,0 +1,49 @@
+{
+  "entry": {
+    "source": "public readonly record struct Appointment(int Technician, int Start, int Duration);\n\npublic static class Calendar\n{\n    private static void Validate(Appointment item)\n    {\n        if (item.Start is < 0 or >= 1440 || item.Duration < 1 || item.Duration > 1440 - item.Start\n            || item.Technician < 0)\n            throw new ArgumentOutOfRangeException(nameof(item));\n    }\n\n    internal static bool Decide(int techA, int startA, int durationA, int techB, int startB, int durationB) =>\n        techA == techB && startA < startB + durationB && startB < startA + durationA;\n\n    public static bool Clash(Appointment first, Appointment second)\n    {\n        Validate(first);\n        Validate(second);\n        return Decide(first.Technician, first.Start, first.Duration,\n                      second.Technician, second.Start, second.Duration);\n    }\n}\n",
+    "licence": "MIT License\n\nCopyright (c) 2026 Scott Galloway\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "project": "<Project Sdk=\"Microsoft.NET.Sdk\">\n<PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType>\n<ImplicitUsings>enable</ImplicitUsings></PropertyGroup></Project>",
+    "proof": {
+      "parent": "86a078fc837f18aef0b8b4058e2a0991fbb9dcb62cb1a56b8657e57f5ed12d95",
+      "clientHash": "cf87f7aecee6cba8cc529fc76d7a53e6fcfcae978a43d13628303d44b58f1fa7",
+      "expression": "a == b && s < t + m && t < s + n",
+      "solverChecks": 5,
+      "counterexamples": 4,
+      "compiledCases": 11672,
+      "runtime": ".NET 10.0.5",
+      "calls": 128000,
+      "hits": 32000,
+      "originalBytes": 24576000,
+      "specialisedBytes": 0,
+      "il": {
+        "SameTechnicianAndSharedMinute": "proved"
+      }
+    },
+    "parent": {
+      "request": {
+        "operation": "same technician and intersecting half-open appointments",
+        "dayMinutes": 1440,
+        "stride": 1,
+        "maximumTechnician": 2147483647,
+        "layout": [
+          "time",
+          "constant",
+          "technician"
+        ]
+      },
+      "requestHash": "751ac5e6d11db3fcd896e853285a83e1ed8fd69b36224b0053a4de9b05ba2762",
+      "parent": "b444230f1bbf5203b17a8e9613ba5503b23576bb114200160edf077914d172b9",
+      "parentRecipe": "6f8fdea484a7693f5b0959c77a080e6b8abcb81d76af14cd9a70a7f7ec060ac9",
+      "clientHash": "86a078fc837f18aef0b8b4058e2a0991fbb9dcb62cb1a56b8657e57f5ed12d95",
+      "status": "reused",
+      "compiledCases": 11670
+    },
+    "proofSpec": "4b949996dc1e5dd49e74184f8ded5f65439417b13122ebdcb117911402ac7eaf",
+    "contract": {
+      "maxEnd": 1440,
+      "interval": "half-open",
+      "resource": "nonnegative-int32"
+    }
+  },
+  "digest": "fb12aa45ce3f2e6abafc8a7162b7156c6109f66cc09ab49e5cf92d2cf68584b9"
+}
