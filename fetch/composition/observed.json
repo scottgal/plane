@@ -2,7 +2,7 @@
   "corelib": "11.0.0",
   "runs": {
     "original": {
-      "assembly": "d95cb9b2e52c96a37bb4972acfb3126cd4ce3caf01c15e0ef48fe37dd40b5d5f",
+      "assembly": "ab952a5ad14f573d2290bdf40ea640d248659f9d25d563e002ace0a054ac5582",
       "stage": {
         "status": "recognised",
         "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
@@ -16,7 +16,17 @@
           26
         ]
       },
+      "flow": {
+        "status": "recognised",
+        "sha256": "f602e506d3b6b66f1eaace5f514f0f0f8a2ed2106b4201bf01843141d5927a61",
+        "denied": false,
+        "accepted": true,
+        "decisionLine": 79,
+        "moveLine": 82
+      },
       "checks": {
+        "DeniedPreserves": "proved",
+        "AllowedReplaces": "proved",
         "StageExit": "proved",
         "CompleteRelease": "proved",
         "ReaderDomain": "proved",
@@ -32,26 +42,30 @@
       "groups": {
         "reader": "proved",
         "release": "proved",
+        "decision": "proved",
         "fetchDecision": "proved"
       },
       "witnesses": [],
       "loopback": [
         {
           "status": "published",
-          "targetBytes": 11
+          "targetBytes": 11,
+          "replaced": true
         },
         {
           "status": "digest-mismatch",
-          "targetBytes": 8
+          "targetBytes": 8,
+          "replaced": false
         },
         {
           "status": "oversize",
-          "targetBytes": 8
+          "targetBytes": 8,
+          "replaced": false
         }
       ]
     },
     "ignoreCompletion": {
-      "assembly": "1bbee51e39630248af016d49bb33c747ba8fc32a8aa77ae8a11487f349ab7354",
+      "assembly": "6f811e3da1afaebb1abacc889edc959a907da83dcc6eaf39319acdede1440b58",
       "stage": {
         "status": "recognised",
         "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
@@ -65,7 +79,17 @@
           26
         ]
       },
+      "flow": {
+        "status": "recognised",
+        "sha256": "f602e506d3b6b66f1eaace5f514f0f0f8a2ed2106b4201bf01843141d5927a61",
+        "denied": false,
+        "accepted": true,
+        "decisionLine": 79,
+        "moveLine": 82
+      },
       "checks": {
+        "DeniedPreserves": "proved",
+        "AllowedReplaces": "proved",
         "StageExit": "proved",
         "CompleteRelease": "proved",
         "ReaderDomain": "proved",
@@ -81,6 +105,7 @@
       "groups": {
         "reader": "proved",
         "release": "refuted",
+        "decision": "refuted",
         "fetchDecision": "refuted"
       },
       "witnesses": [
@@ -90,20 +115,23 @@
       "loopback": [
         {
           "status": "published",
-          "targetBytes": 11
+          "targetBytes": 11,
+          "replaced": true
         },
         {
           "status": "digest-mismatch",
-          "targetBytes": 8
+          "targetBytes": 8,
+          "replaced": false
         },
         {
           "status": "published",
-          "targetBytes": 10485760
+          "targetBytes": 10485760,
+          "replaced": true
         }
       ]
     },
     "ignoreDigest": {
-      "assembly": "b62d6a24dd423042720d42c59c23d76133c8462a94560087678f2e6903d253b0",
+      "assembly": "1e8f34a5e871d7df25d08c429effcf1e79e20263f5405744cb040409a7fb21e6",
       "stage": {
         "status": "recognised",
         "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
@@ -117,7 +145,17 @@
           26
         ]
       },
+      "flow": {
+        "status": "recognised",
+        "sha256": "f602e506d3b6b66f1eaace5f514f0f0f8a2ed2106b4201bf01843141d5927a61",
+        "denied": false,
+        "accepted": true,
+        "decisionLine": 79,
+        "moveLine": 82
+      },
       "checks": {
+        "DeniedPreserves": "proved",
+        "AllowedReplaces": "proved",
         "StageExit": "proved",
         "CompleteRelease": "proved",
         "ReaderDomain": "proved",
@@ -133,6 +171,7 @@
       "groups": {
         "reader": "proved",
         "release": "refuted",
+        "decision": "refuted",
         "fetchDecision": "refuted"
       },
       "witnesses": [
@@ -141,20 +180,23 @@
       "loopback": [
         {
           "status": "published",
-          "targetBytes": 11
+          "targetBytes": 11,
+          "replaced": true
         },
         {
           "status": "published",
-          "targetBytes": 11
+          "targetBytes": 11,
+          "replaced": true
         },
         {
           "status": "oversize",
-          "targetBytes": 8
+          "targetBytes": 8,
+          "replaced": false
         }
       ]
     },
     "denyAll": {
-      "assembly": "905152df849f1a96cff2922fc5e20e79eb1e78c0e1dec7f672cb67103ee8c316",
+      "assembly": "55cf58c514f0622404bd51ec16f6a2511d015f3e5eade8f75f201d8888d93150",
       "stage": {
         "status": "recognised",
         "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
@@ -168,7 +210,17 @@
           26
         ]
       },
+      "flow": {
+        "status": "recognised",
+        "sha256": "f602e506d3b6b66f1eaace5f514f0f0f8a2ed2106b4201bf01843141d5927a61",
+        "denied": false,
+        "accepted": true,
+        "decisionLine": 79,
+        "moveLine": 82
+      },
       "checks": {
+        "DeniedPreserves": "proved",
+        "AllowedReplaces": "proved",
         "StageExit": "proved",
         "CompleteRelease": "refuted",
         "ReaderDomain": "proved",
@@ -184,6 +236,7 @@
       "groups": {
         "reader": "proved",
         "release": "refuted",
+        "decision": "refuted",
         "fetchDecision": "refuted"
       },
       "witnesses": [
@@ -193,20 +246,23 @@
       "loopback": [
         {
           "status": "truncated",
-          "targetBytes": 8
+          "targetBytes": 8,
+          "replaced": false
         },
         {
           "status": "digest-mismatch",
-          "targetBytes": 8
+          "targetBytes": 8,
+          "replaced": false
         },
         {
           "status": "oversize",
-          "targetBytes": 8
+          "targetBytes": 8,
+          "replaced": false
         }
       ]
     },
     "falseSuccess": {
-      "assembly": "3749a7dd528cd1f3cbe3fdc7c5c3b68767cbc1d871c7da6d46d80ee63fd0c603",
+      "assembly": "9a3e1a8ed3461ae40527ec5284c3f2e86699a9e6326d9a3ec40cce1f66fc85d1",
       "stage": {
         "status": "recognised",
         "sha256": "c84373d69d6475f2fd590c2e31d6b45fb62aee58bf52a826f5696526af340140",
@@ -220,7 +276,17 @@
           26
         ]
       },
+      "flow": {
+        "status": "recognised",
+        "sha256": "f602e506d3b6b66f1eaace5f514f0f0f8a2ed2106b4201bf01843141d5927a61",
+        "denied": false,
+        "accepted": true,
+        "decisionLine": 79,
+        "moveLine": 82
+      },
       "checks": {
+        "DeniedPreserves": "proved",
+        "AllowedReplaces": "proved",
         "StageExit": "refuted",
         "CompleteRelease": "proved",
         "ReaderDomain": "proved",
@@ -236,6 +302,7 @@
       "groups": {
         "reader": "refuted",
         "release": "proved",
+        "decision": "refuted",
         "fetchDecision": "refuted"
       },
       "witnesses": [
@@ -245,20 +312,23 @@
       "loopback": [
         {
           "status": "published",
-          "targetBytes": 11
+          "targetBytes": 11,
+          "replaced": true
         },
         {
           "status": "digest-mismatch",
-          "targetBytes": 8
+          "targetBytes": 8,
+          "replaced": false
         },
         {
           "status": "published",
-          "targetBytes": 10485760
+          "targetBytes": 10485760,
+          "replaced": true
         }
       ]
     },
     "falseFailure": {
-      "assembly": "cfd2ab6487320483ad6bc9737c45bee53776d5676df4f601d01e0c091cebdda2",
+      "assembly": "7d06848fe5ce95ce2c2639e27896d2cf53535456079138b0618be6898f307cef",
       "stage": {
         "status": "recognised",
         "sha256": "2324f63081bdbca29f40d002876c7e8dbc996ac30497be88b11b5a9cab5a1b8f",
@@ -272,7 +342,17 @@
           26
         ]
       },
+      "flow": {
+        "status": "recognised",
+        "sha256": "f602e506d3b6b66f1eaace5f514f0f0f8a2ed2106b4201bf01843141d5927a61",
+        "denied": false,
+        "accepted": true,
+        "decisionLine": 79,
+        "moveLine": 82
+      },
       "checks": {
+        "DeniedPreserves": "proved",
+        "AllowedReplaces": "proved",
         "StageExit": "refuted",
         "CompleteRelease": "refuted",
         "ReaderDomain": "proved",
@@ -288,6 +368,7 @@
       "groups": {
         "reader": "refuted",
         "release": "proved",
+        "decision": "refuted",
         "fetchDecision": "refuted"
       },
       "witnesses": [
@@ -297,20 +378,23 @@
       "loopback": [
         {
           "status": "oversize",
-          "targetBytes": 8
+          "targetBytes": 8,
+          "replaced": false
         },
         {
           "status": "oversize",
-          "targetBytes": 8
+          "targetBytes": 8,
+          "replaced": false
         },
         {
           "status": "oversize",
-          "targetBytes": 8
+          "targetBytes": 8,
+          "replaced": false
         }
       ]
     },
     "resetCounter": {
-      "assembly": "e0f1eabe80e85e8bf8fd8e3205e08e30abc0133c54b783e37c61d4e00410ca07",
+      "assembly": "445524a2f291e755a6b46cdd0719e9637d59a49999fdb4d5a9eb17ff5a590d2b",
       "stage": {
         "status": "recognised",
         "sha256": "79a161877cf6c07c91a4c582daa65d453b886968e903da5ec22d7b47d274b5b7",
@@ -324,7 +408,17 @@
           26
         ]
       },
+      "flow": {
+        "status": "recognised",
+        "sha256": "f602e506d3b6b66f1eaace5f514f0f0f8a2ed2106b4201bf01843141d5927a61",
+        "denied": false,
+        "accepted": true,
+        "decisionLine": 79,
+        "moveLine": 82
+      },
       "checks": {
+        "DeniedPreserves": "proved",
+        "AllowedReplaces": "proved",
         "StageExit": "proved",
         "CompleteRelease": "proved",
         "ReaderDomain": "proved",
@@ -340,6 +434,7 @@
       "groups": {
         "reader": "refuted",
         "release": "proved",
+        "decision": "refuted",
         "fetchDecision": "refuted"
       },
       "witnesses": [
@@ -348,15 +443,214 @@
       "loopback": [
         {
           "status": "published",
-          "targetBytes": 11
+          "targetBytes": 11,
+          "replaced": true
         },
         {
           "status": "digest-mismatch",
-          "targetBytes": 8
+          "targetBytes": 8,
+          "replaced": false
         },
         {
           "status": "published",
-          "targetBytes": 10485761
+          "targetBytes": 10485761,
+          "replaced": true
+        }
+      ]
+    },
+    "ignoreDecision": {
+      "assembly": "fd9670d2d0fe127447d62c6e0164f28f3b812bf294e264a3e3a92cf16f2da362",
+      "stage": {
+        "status": "recognised",
+        "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
+        "capacity": 8192,
+        "eofComplete": true,
+        "rejectedComplete": false,
+        "update": "accumulate",
+        "lines": [
+          22,
+          23,
+          26
+        ]
+      },
+      "flow": {
+        "status": "recognised",
+        "sha256": "f55ddb640decbbd46de1d2c4d802dc89f93f2421ffdd6960d033094a40d57de8",
+        "denied": true,
+        "accepted": true,
+        "decisionLine": 79,
+        "moveLine": 81
+      },
+      "checks": {
+        "DeniedPreserves": "refuted",
+        "AllowedReplaces": "proved",
+        "StageExit": "proved",
+        "CompleteRelease": "proved",
+        "ReaderDomain": "proved",
+        "ReaderStep": "proved",
+        "Publication": "proved",
+        "FromContracts": "proved",
+        "Oversize": "proved",
+        "Step": "proved",
+        "IncompleteNeverPublishes": "proved",
+        "CorruptionNeverPublishes": "proved",
+        "LengthAndLimit": "proved"
+      },
+      "groups": {
+        "reader": "proved",
+        "release": "proved",
+        "decision": "proved",
+        "fetchDecision": "refuted"
+      },
+      "witnesses": [
+        "returns false at Composition::DeniedPreserves"
+      ],
+      "loopback": [
+        {
+          "status": "published",
+          "targetBytes": 11,
+          "replaced": true
+        },
+        {
+          "status": "published",
+          "targetBytes": 11,
+          "replaced": true
+        },
+        {
+          "status": "published",
+          "targetBytes": 10485760,
+          "replaced": true
+        }
+      ]
+    },
+    "invertDecision": {
+      "assembly": "96fe8c924f0dae5ee867080b10c2f178e15c0b7a3a9d69b357f8fac9cf409e34",
+      "stage": {
+        "status": "recognised",
+        "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
+        "capacity": 8192,
+        "eofComplete": true,
+        "rejectedComplete": false,
+        "update": "accumulate",
+        "lines": [
+          22,
+          23,
+          26
+        ]
+      },
+      "flow": {
+        "status": "recognised",
+        "sha256": "7fec1ff8063379729859221442365511d786c8e7cfbeedc28041d49704f4134d",
+        "denied": true,
+        "accepted": false,
+        "decisionLine": 79,
+        "moveLine": 82
+      },
+      "checks": {
+        "DeniedPreserves": "refuted",
+        "AllowedReplaces": "refuted",
+        "StageExit": "proved",
+        "CompleteRelease": "proved",
+        "ReaderDomain": "proved",
+        "ReaderStep": "proved",
+        "Publication": "proved",
+        "FromContracts": "proved",
+        "Oversize": "proved",
+        "Step": "proved",
+        "IncompleteNeverPublishes": "proved",
+        "CorruptionNeverPublishes": "proved",
+        "LengthAndLimit": "proved"
+      },
+      "groups": {
+        "reader": "proved",
+        "release": "proved",
+        "decision": "proved",
+        "fetchDecision": "refuted"
+      },
+      "witnesses": [
+        "returns false at Composition::DeniedPreserves",
+        "returns false at Composition::AllowedReplaces"
+      ],
+      "loopback": [
+        {
+          "status": "truncated",
+          "targetBytes": 8,
+          "replaced": false
+        },
+        {
+          "status": "published",
+          "targetBytes": 11,
+          "replaced": true
+        },
+        {
+          "status": "published",
+          "targetBytes": 10485760,
+          "replaced": true
+        }
+      ]
+    },
+    "moveFirst": {
+      "assembly": "5b39a3b511b42997a4c559209c4cf3a3e9392540dac226d78217810c7fbc19a8",
+      "stage": {
+        "status": "recognised",
+        "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
+        "capacity": 8192,
+        "eofComplete": true,
+        "rejectedComplete": false,
+        "update": "accumulate",
+        "lines": [
+          22,
+          23,
+          26
+        ]
+      },
+      "flow": {
+        "status": "recognised",
+        "sha256": "1dad51bb2a6817293717ebbbf1d8454effbff94c670ab7d54c53dbea79f4539f",
+        "denied": true,
+        "accepted": true,
+        "decisionLine": 80,
+        "moveLine": 79
+      },
+      "checks": {
+        "DeniedPreserves": "refuted",
+        "AllowedReplaces": "proved",
+        "StageExit": "proved",
+        "CompleteRelease": "proved",
+        "ReaderDomain": "proved",
+        "ReaderStep": "proved",
+        "Publication": "proved",
+        "FromContracts": "proved",
+        "Oversize": "proved",
+        "Step": "proved",
+        "IncompleteNeverPublishes": "proved",
+        "CorruptionNeverPublishes": "proved",
+        "LengthAndLimit": "proved"
+      },
+      "groups": {
+        "reader": "proved",
+        "release": "proved",
+        "decision": "proved",
+        "fetchDecision": "refuted"
+      },
+      "witnesses": [
+        "returns false at Composition::DeniedPreserves"
+      ],
+      "loopback": [
+        {
+          "status": "published",
+          "targetBytes": 11,
+          "replaced": true
+        },
+        {
+          "status": "digest-mismatch",
+          "targetBytes": 11,
+          "replaced": true
+        },
+        {
+          "status": "oversize",
+          "targetBytes": 10485760,
+          "replaced": true
         }
       ]
     }

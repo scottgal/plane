@@ -8,7 +8,11 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Security.Cryptography;
 
-if (args is ["stage", var stageFile])
+if (args is ["flow", var callerFile])
+{
+    Console.WriteLine(JsonSerializer.Serialize(PublicationFlow.Read(callerFile)));
+}
+else if (args is ["stage", var stageFile])
 {
     Console.WriteLine(JsonSerializer.Serialize(StageSummary.Read(stageFile)));
 }
@@ -53,7 +57,7 @@ else if (args is [("find" or "rank"), var file, var query])
 }
 else
 {
-    Console.Error.WriteLine("index TEST.csproj INDEX.json | find INDEX.json 'query' | guard FILE METHOD LOCAL | stream FILE METHOD | publication FILE METHOD | stage FILE");
+    Console.Error.WriteLine("index TEST.csproj INDEX.json | find INDEX.json 'query' | guard FILE METHOD LOCAL | stream FILE METHOD | publication FILE METHOD | stage FILE | flow FILE");
     Environment.ExitCode = 2;
 }
 

@@ -15,6 +15,15 @@ static class Stage
 
 static class Composition
 {
+    // Normal control flow projected from the actual caller in this build.
+    static bool ReachesMove(bool allowed) => allowed ? /*ACCEPTED*/ : /*DENIED*/;
+
+    [Prove]
+    static bool DeniedPreserves() => !ReachesMove(false);
+
+    [Prove]
+    static bool AllowedReplaces() => ReachesMove(true);
+
     [Prove]
     static bool StageExit(bool eof) => (eof ? Stage.Eof : Stage.Rejected) == eof;
 

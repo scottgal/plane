@@ -40,9 +40,26 @@ The runner projects those choices into the [proof fixture](Composition.cs.txt). 
 
 The first fault produced the same visible symptom as a caller ignoring completion. The distinction is in the evidence. A failure in StageExit implicates the reader. A failure in Publication implicates the connection.
 
+## Does the caller act on the decision?
+
+Run `dotnet run -c Release -- flow fetch/Program.cs`. The [control-flow extractor](../../PublicationFlow.cs) starts at a normal return from staging. It follows Roslyn's normal successors twice, once for each decision outcome. The question is whether execution reaches the data move. The second move updates cache metadata and is tracked separately by its destination.
+
+In the output, `denied` and `accepted` each indicate whether the move is reached for that decision. The required pair is false, true. The runner projects the pair into DeniedPreserves and AllowedReplaces. The latter checks that the approved path reaches the operation. The operating system can still refuse the write.
+
+| Caller | Move on denial | Move on approval | Observed effect |
+|---|---|---|---|
+| Original | No | Yes | Preserved both rejected targets |
+| Discard the result | Yes | Yes | Published both rejected downloads |
+| Reverse the branch | Yes | No | Also refused the valid download |
+| Move before checking | Yes | Yes | Reported both failures after replacing the files |
+
+All three faulty callers still passed the entire decision subtree. With the early move even the process exit codes and JSON statuses matched the original across all three requests. The target bytes exposed the problem. The probe compares each target with a distinct pre-existing sentinel and checks the downloaded content.
+
+The analysis uses method signatures for staging and the decision to bind the branch in isolation. It recognises the specific FetchAsync local function, direct Boolean call and two named File.Move destinations. Missing or duplicate data moves and unresolved branches on the path yield unknown. The IL checks operate on the extracted reachability pair. They depend on that projection being faithful. Exceptions, indirect writes, aliases and arbitrary side effects are outside this analysis.
+
 ## Scope and replay
 
-The adapter, proof obligations and dependency graph are hand-written for the HTTP 200 path. The proof checks a projection of the recognised source. Its correspondence to the compiled async state machine remains an assumption. It also assumes the stream honours the requested width, successful writes transfer the supplied bytes, and the caller passes truthful state to the adapter and follows its decision. The runtime probes exercise those assumptions on selected paths. We have no general proof of the async loop, digest computation, file replacement, exceptions, concurrency, cache or native executable.
+The adapter, proof obligations and dependency graph are hand-written for the HTTP 200 path. The proof checks a projection of the recognised source. Its correspondence to the compiled async state machine remains an assumption. It also assumes the stream honours the requested width, successful writes transfer the supplied bytes, and the caller passes truthful state to the adapter. The runtime probes exercise those assumptions on selected paths. We have no general proof of the async loop, digest computation, file replacement, exceptions, concurrency, cache or native executable.
 
 Run from Plane's root with the .NET 10 tool host, .NET 11 SDK, Python 3 and access to DotNetProve 0.1.6.
 
@@ -51,4 +68,4 @@ sh fetch/composition/run.sh
 python3 fetch/composition/test_composition.py
 ```
 
-The experiment expects the six negative controls to fail their specified obligations. Each build runs in a temporary directory. The checked-in client stays unchanged.
+The experiment expects the nine negative controls to fail their specified obligations. Each build runs in a temporary directory. The checked-in client stays unchanged.

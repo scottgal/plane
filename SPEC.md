@@ -147,3 +147,7 @@ Next, compare a solver's first witness with a witness chosen to separate the rem
 [The staging projection](fetch/composition/README.md#recover-the-reader-summary-from-source) reads completion flags and counter updates from one symbol-normalised loop shape. Three mutated readers passed the leaf proofs and release adapter checks. Each failed the reader contract and the combined decision. A false success flag produced the same partial file as a caller ignoring completion, with a different failed obligation.
 
 Next, check whether the caller actually consumes the decision before replacing the target. A correct release predicate can still be bypassed. Treat an unrecognised control path as unknown.
+
+## Does a correct decision actually control publication?
+
+[Caller flow analysis](fetch/composition/README.md#does-the-caller-act-on-the-decision) separated deciding from acting. All three new faulty callers passed the decision subtree. Moving before the check even preserved the original statuses and exit codes, while overwriting both rejected targets. Keep file effects as independent evidence. A remaining assumption is that the file being moved contains the exact bytes whose digest was checked.

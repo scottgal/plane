@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from run import FETCH, HERE, LEAVES, READER_CASES, aggregate, extract
+from run import FETCH, FLOW_CASES, HERE, LEAVES, READER_CASES, aggregate, extract
 
 
 class CompositionTests(unittest.TestCase):
@@ -50,6 +50,30 @@ class CompositionTests(unittest.TestCase):
                              ('var count = 0;', 'var count = 1;')]:
                 path.write_text(text.replace(old, new))
                 self.assertEqual(extract(path)['status'], 'unknown', old)
+
+    def test_correct_decision_can_be_bypassed(self):
+        for name in FLOW_CASES:
+            run = self.runs[name]
+            self.assertEqual(run['groups']['decision'], 'proved')
+            self.assertEqual(run['checks']['DeniedPreserves'], 'refuted')
+            self.assertTrue(run['flow']['denied'])
+        self.assertFalse(self.runs['invertDecision']['flow']['accepted'])
+        original = self.runs['original']['loopback']
+        early = self.runs['moveFirst']['loopback']
+        self.assertEqual([r['status'] for r in original], [r['status'] for r in early])
+        self.assertEqual([r['replaced'] for r in original], [True, False, False])
+        self.assertTrue(all(r['replaced'] for r in early))
+
+    def test_original_and_unsupported_caller_shapes(self):
+        source = FETCH/'Program.cs'
+        flow = extract(source, 'flow')
+        self.assertEqual((flow['denied'], flow['accepted']), (False, True))
+        move = 'File.Move(stage, target, overwrite: true);'
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/'Program.cs'
+            for changed in ['', move + move, 'if (length >= 0) ' + move]:
+                path.write_text(source.read_text().replace(move, changed))
+                self.assertEqual(extract(path, 'flow')['status'], 'unknown')
 
     def test_missing_child_or_connection(self):
         checks = self.runs['original']['checks']
