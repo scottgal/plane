@@ -157,3 +157,9 @@ Next, check whether the caller actually consumes the decision before replacing t
 [The content experiment](fetch/composition/README.md#are-the-published-bytes-the-ones-we-hashed) identified three faulty variants whose control flow and publication decision passed. In the same-length overwrite case the reported SHA-256 matched the manifest, while independently hashing the target found a different digest. Keep the distinction between the value a component reports and the effect observable by its consumer.
 
 The next question is evidence reuse. Can a change confined to the move invalidate the enclosing content guarantee while retaining the independent reader evidence? Require an explicit dependency trail and compare incremental results against a clean verification run.
+
+## How much evidence survives a change?
+
+[Incremental replay](fetch/composition/README.md#how-much-evidence-survives-a-change) matched all 192 obligation statuses and all parent results across twelve variants. It reused 169 positive results. A staging overwrite changed one obligation, leaving the reader branch intact. This measures proof reuse within one session.
+
+Next, test a change to an assumption with the implementation held fixed. Version the assumption, identify which parent guarantees depend on it and require an unknown result when the application can no longer establish it. Compare against a fresh run as before.

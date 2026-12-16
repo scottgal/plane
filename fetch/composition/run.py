@@ -203,7 +203,7 @@ class OriginWithPattern(Origin):
         self.wfile.write(self.payload)
 
 
-def run(root, sdk, core, base):
+def run(root, sdk, core, base, replay=None):
     results = {}
     for name, (change, expected, outcomes) in {**CASES, **DATA_CASES, **FLOW_CASES, **READER_CASES}.items():
         work = root/name
@@ -211,6 +211,8 @@ def run(root, sdk, core, base):
         subprocess.run([sdk,'build',work/'Fetch.csproj','-c','Release','-p:NativeClient=true',
                         '-p:PublishAot=false','-warnaserror','-v','quiet'],check=True,stdout=sys.stderr)
         dll = work/'bin/Release/net11.0/plane-fetch.dll'
+        if replay:
+            prediction = replay.predict(dll, root/'tools/dotnet-prove')
         proc = subprocess.run([root/'tools/dotnet-prove',dll,'--corelib',core,'--report','json'],
                               capture_output=True,text=True,timeout=60)
         report = json.loads(proc.stdout)
@@ -221,6 +223,8 @@ def run(root, sdk, core, base):
         wanted = {k:'refuted' if k in expected else 'proved' for k in methods}
         if report['error'] or proc.returncode != int(bool(expected)) or len(rows)!=len(methods) or states != wanted:
             raise ValueError((name, [(r['method'],r['message']) for r in rows]))
+        if replay:
+            replay.compare(name, prediction, states, aggregate)
         results[name] = dict(assembly=hashlib.sha256(dll.read_bytes()).hexdigest(),
                              stage=stage, flow=flow, checks=states, groups=aggregate(states),
                              witnesses=[r['message'] for r in rows if r['method'] in expected],
@@ -234,7 +238,14 @@ if __name__ == '__main__':
     with ThreadingHTTPServer(('127.0.0.1',0),OriginWithPattern) as http:
         Thread(target=http.serve_forever,daemon=True).start()
         try:
-            runs = run(Path(sys.argv[1]),sys.argv[2],sys.argv[3],f'http://127.0.0.1:{http.server_port}')
-            print(json.dumps(dict(corelib=Path(sys.argv[3]).parent.name, runs=runs),indent=2))
+            replay = None
+            if sys.argv[4:] == ['--incremental']:
+                from incremental import Replay
+                replay = Replay(FETCH.parent/'bin/Release/net10.0/Plane.dll', Path(sys.argv[3]), GROUPS)
+            elif sys.argv[4:]:
+                raise SystemExit('Expected --incremental')
+            runs = run(Path(sys.argv[1]),sys.argv[2],sys.argv[3],f'http://127.0.0.1:{http.server_port}', replay)
+            output = replay.evidence() if replay else dict(corelib=Path(sys.argv[3]).parent.name, runs=runs)
+            print(json.dumps(output,indent=2))
         finally:
             http.shutdown()

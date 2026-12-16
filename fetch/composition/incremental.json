@@ -1,0 +1,522 @@
+{
+  "corelibSha256": "d451f2404d38cb248647bb1374193e50aa1e33708a26c72fbdc31bf6d136483f",
+  "tool": "DotNetProve 0.1.6",
+  "baseline": {
+    "roots": {
+      "AllowedReplaces": "Composition::AllowedReplaces",
+      "CompleteRelease": "Composition::CompleteRelease",
+      "CorruptionNeverPublishes": "Proof::CorruptionNeverPublishes",
+      "DeniedPreserves": "Composition::DeniedPreserves",
+      "FromContracts": "Composition::FromContracts",
+      "HashPrefix": "Composition::HashPrefix",
+      "IncompleteNeverPublishes": "Proof::IncompleteNeverPublishes",
+      "LengthAndLimit": "Proof::LengthAndLimit",
+      "Oversize": "Composition::Oversize",
+      "PreservedUntilMove": "Composition::PreservedUntilMove",
+      "Publication": "Composition::Publication",
+      "ReaderDomain": "Composition::ReaderDomain",
+      "ReaderStep": "Composition::ReaderStep",
+      "StageExit": "Composition::StageExit",
+      "Step": "Proof::Step",
+      "WritePrefix": "Composition::WritePrefix"
+    },
+    "nodes": {
+      "Composition::AllowedReplaces": {
+        "hash": "67c9544b2f062350ff3cd291e37025f5d3d789a0c387d3698b41a0bf885473a3",
+        "calls": [
+          "Composition::ReachesMove"
+        ]
+      },
+      "Composition::CompleteRelease": {
+        "hash": "9789240c768901ad9427f68c44a363fe899649adb45bc668949aa696cd598d64",
+        "calls": [
+          "Prove::Assume",
+          "Connection::Allow"
+        ]
+      },
+      "Composition::DeniedPreserves": {
+        "hash": "0c50ce6f4f32e83cb46553764ca44f165b6c38af9e0c6c36f0469618b382a074",
+        "calls": [
+          "Composition::ReachesMove"
+        ]
+      },
+      "Composition::FromContracts": {
+        "hash": "d3bcab2ac0cf9cfae7562837ecab6f24fa4a53df35fb1383aee3ef4c625c76e4",
+        "calls": [
+          "Prove::Assume",
+          "Prove::Assume",
+          "Prove::Assume",
+          "Prove::Assume"
+        ]
+      },
+      "Composition::HashPrefix": {
+        "hash": "5e81c15fabc94afeb8e1eb8bae67fadfcd6b57489c10ff798d7444c06a495ef9",
+        "calls": [
+          "Prove::Assume"
+        ]
+      },
+      "Composition::Oversize": {
+        "hash": "5cc487448a8a04bd0bcae0bc90b2f6c0f0e9e81d6d75f4b7d4817e59b85ac900",
+        "calls": [
+          "Prove::Assume",
+          "Prove::Assume",
+          "Download::Reject",
+          "Connection::Allow"
+        ]
+      },
+      "Composition::PreservedUntilMove": {
+        "hash": "fa348d552ac1a56dff3ccf9f1a31feafd090be76ef89996ed40848b41616fb18",
+        "calls": [
+          "Prove::Assume"
+        ]
+      },
+      "Composition::Publication": {
+        "hash": "34645424d99b29caa7437160fd1d93956254a1a72a6ab5e8d8af28375bb8779c",
+        "calls": [
+          "Prove::Assume",
+          "Connection::Allow"
+        ]
+      },
+      "Composition::ReachesMove": {
+        "hash": "2574a8a0a25570baa0c135d0a10e2d0e5322ca2fd14e84f75f1ee2900fc8a6f3",
+        "calls": []
+      },
+      "Composition::ReaderDomain": {
+        "hash": "d49b1d4660f5003515f3a0155c41a50dcfc6cdd30f2d78cbfa7e92dfa9422625",
+        "calls": [
+          "Prove::Assume"
+        ]
+      },
+      "Composition::ReaderStep": {
+        "hash": "5c5657af90f0d62f59f3d28f2b0462b3d6be609e624a413cdfc2639d7c8f393e",
+        "calls": [
+          "Prove::Assume",
+          "Stage::Next",
+          "Download::Reject"
+        ]
+      },
+      "Composition::StageExit": {
+        "hash": "6a2bdf6550b43ded50e0a1a0247d42d6eea02068f9ef34b437b8fefb2734a5b1",
+        "calls": []
+      },
+      "Composition::WritePrefix": {
+        "hash": "e65083bfb6a80349911355d476a3a493fbda700b01488a70a71ca7ae9731349a",
+        "calls": [
+          "Prove::Assume"
+        ]
+      },
+      "Connection::Allow": {
+        "hash": "6203049a9e4e4efd5d21f29d0e5838e29cf03bee7e632051a89fa6ecc2266124",
+        "calls": [
+          "Download::CanPublish"
+        ]
+      },
+      "Download::CanPublish": {
+        "hash": "ee67bfb969d426e6dc6641bbe0dbd41620858f4ca2497d458534eb1e1f97c28e",
+        "calls": []
+      },
+      "Download::Reject": {
+        "hash": "b2ab9e4646657af6c9900499850e5c78e4afad5167dc84c6c180521aa52231e1",
+        "calls": []
+      },
+      "Proof::CorruptionNeverPublishes": {
+        "hash": "fdda95b35c679e037f6496eb34338f4194f378057cdd9409b14284374a089961",
+        "calls": [
+          "Download::CanPublish"
+        ]
+      },
+      "Proof::IncompleteNeverPublishes": {
+        "hash": "d7e5d8637a0584e4a7e2b6d8d7835b3d63dbe54167cc500118909f5e87064e76",
+        "calls": [
+          "Download::CanPublish"
+        ]
+      },
+      "Proof::LengthAndLimit": {
+        "hash": "ebf08f60427db69e0e100223b4da1898679c0ede70621d7ea16db977489da215",
+        "calls": [
+          "Download::CanPublish",
+          "Download::CanPublish"
+        ]
+      },
+      "Proof::Step": {
+        "hash": "e8453ea037b5de13473a6fd7a5e04329373767f0137ffa61d3f58b9ff622be93",
+        "calls": [
+          "Prove::Assume",
+          "Download::Reject"
+        ]
+      },
+      "Prove::Assume": {
+        "hash": "fc860e1fdc756109c7ceeafc1327105aa4b99f8df1fbb1dc71bdf625b26a6dcf",
+        "calls": []
+      },
+      "Stage::Next": {
+        "hash": "9467d6371be443d311266dd77f4a884dcd492d7339075a16ce46ae9e0fcbd77f",
+        "calls": []
+      }
+    }
+  },
+  "groups": {
+    "reader": [
+      "Step",
+      "ReaderDomain",
+      "ReaderStep",
+      "StageExit"
+    ],
+    "release": [
+      "IncompleteNeverPublishes",
+      "CorruptionNeverPublishes",
+      "LengthAndLimit",
+      "Publication"
+    ],
+    "decision": [
+      "reader",
+      "release",
+      "FromContracts",
+      "Oversize",
+      "CompleteRelease"
+    ],
+    "control": [
+      "decision",
+      "DeniedPreserves",
+      "AllowedReplaces"
+    ],
+    "content": [
+      "WritePrefix",
+      "HashPrefix",
+      "PreservedUntilMove"
+    ],
+    "fetchDecision": [
+      "control",
+      "content"
+    ]
+  },
+  "fullChecksAfterBaseline": 192,
+  "reused": 169,
+  "variants": {
+    "ignoreCompletion": {
+      "rechecked": {
+        "CompleteRelease": [
+          "Connection::Allow"
+        ],
+        "Oversize": [
+          "Connection::Allow"
+        ],
+        "Publication": [
+          "Connection::Allow"
+        ]
+      },
+      "invalidated": {
+        "release": [
+          "Publication"
+        ],
+        "decision": [
+          "CompleteRelease",
+          "Oversize",
+          "release"
+        ],
+        "control": [
+          "decision"
+        ],
+        "fetchDecision": [
+          "control"
+        ]
+      },
+      "reused": 13,
+      "refuted": [
+        "Oversize",
+        "Publication"
+      ],
+      "matchesClean": true
+    },
+    "ignoreDigest": {
+      "rechecked": {
+        "CompleteRelease": [
+          "Connection::Allow"
+        ],
+        "Oversize": [
+          "Connection::Allow"
+        ],
+        "Publication": [
+          "Connection::Allow"
+        ]
+      },
+      "invalidated": {
+        "release": [
+          "Publication"
+        ],
+        "decision": [
+          "CompleteRelease",
+          "Oversize",
+          "release"
+        ],
+        "control": [
+          "decision"
+        ],
+        "fetchDecision": [
+          "control"
+        ]
+      },
+      "reused": 13,
+      "refuted": [
+        "Publication"
+      ],
+      "matchesClean": true
+    },
+    "denyAll": {
+      "rechecked": {
+        "CompleteRelease": [
+          "Connection::Allow"
+        ],
+        "Oversize": [
+          "Connection::Allow"
+        ],
+        "Publication": [
+          "Connection::Allow"
+        ]
+      },
+      "invalidated": {
+        "release": [
+          "Publication"
+        ],
+        "decision": [
+          "CompleteRelease",
+          "Oversize",
+          "release"
+        ],
+        "control": [
+          "decision"
+        ],
+        "fetchDecision": [
+          "control"
+        ]
+      },
+      "reused": 13,
+      "refuted": [
+        "CompleteRelease",
+        "Publication"
+      ],
+      "matchesClean": true
+    },
+    "emptyWrite": {
+      "rechecked": {
+        "WritePrefix": [
+          "Composition::WritePrefix"
+        ]
+      },
+      "invalidated": {
+        "content": [
+          "WritePrefix"
+        ],
+        "fetchDecision": [
+          "content"
+        ]
+      },
+      "reused": 15,
+      "refuted": [
+        "WritePrefix"
+      ],
+      "matchesClean": true
+    },
+    "emptyHash": {
+      "rechecked": {
+        "HashPrefix": [
+          "Composition::HashPrefix"
+        ]
+      },
+      "invalidated": {
+        "content": [
+          "HashPrefix"
+        ],
+        "fetchDecision": [
+          "content"
+        ]
+      },
+      "reused": 15,
+      "refuted": [
+        "HashPrefix"
+      ],
+      "matchesClean": true
+    },
+    "overwriteStage": {
+      "rechecked": {
+        "PreservedUntilMove": [
+          "Composition::PreservedUntilMove"
+        ]
+      },
+      "invalidated": {
+        "content": [
+          "PreservedUntilMove"
+        ],
+        "fetchDecision": [
+          "content"
+        ]
+      },
+      "reused": 15,
+      "refuted": [
+        "PreservedUntilMove"
+      ],
+      "matchesClean": true
+    },
+    "ignoreDecision": {
+      "rechecked": {
+        "AllowedReplaces": [
+          "Composition::ReachesMove"
+        ],
+        "DeniedPreserves": [
+          "Composition::ReachesMove"
+        ]
+      },
+      "invalidated": {
+        "control": [
+          "AllowedReplaces",
+          "DeniedPreserves"
+        ],
+        "fetchDecision": [
+          "control"
+        ]
+      },
+      "reused": 14,
+      "refuted": [
+        "DeniedPreserves"
+      ],
+      "matchesClean": true
+    },
+    "invertDecision": {
+      "rechecked": {
+        "AllowedReplaces": [
+          "Composition::ReachesMove"
+        ],
+        "DeniedPreserves": [
+          "Composition::ReachesMove"
+        ]
+      },
+      "invalidated": {
+        "control": [
+          "AllowedReplaces",
+          "DeniedPreserves"
+        ],
+        "fetchDecision": [
+          "control"
+        ]
+      },
+      "reused": 14,
+      "refuted": [
+        "AllowedReplaces",
+        "DeniedPreserves"
+      ],
+      "matchesClean": true
+    },
+    "moveFirst": {
+      "rechecked": {
+        "AllowedReplaces": [
+          "Composition::ReachesMove"
+        ],
+        "DeniedPreserves": [
+          "Composition::ReachesMove"
+        ]
+      },
+      "invalidated": {
+        "control": [
+          "AllowedReplaces",
+          "DeniedPreserves"
+        ],
+        "fetchDecision": [
+          "control"
+        ]
+      },
+      "reused": 14,
+      "refuted": [
+        "DeniedPreserves"
+      ],
+      "matchesClean": true
+    },
+    "falseSuccess": {
+      "rechecked": {
+        "Oversize": [
+          "Composition::Oversize"
+        ],
+        "StageExit": [
+          "Composition::StageExit"
+        ]
+      },
+      "invalidated": {
+        "reader": [
+          "StageExit"
+        ],
+        "decision": [
+          "Oversize",
+          "reader"
+        ],
+        "control": [
+          "decision"
+        ],
+        "fetchDecision": [
+          "control"
+        ]
+      },
+      "reused": 14,
+      "refuted": [
+        "Oversize",
+        "StageExit"
+      ],
+      "matchesClean": true
+    },
+    "falseFailure": {
+      "rechecked": {
+        "CompleteRelease": [
+          "Composition::CompleteRelease"
+        ],
+        "StageExit": [
+          "Composition::StageExit"
+        ]
+      },
+      "invalidated": {
+        "reader": [
+          "StageExit"
+        ],
+        "decision": [
+          "CompleteRelease",
+          "reader"
+        ],
+        "control": [
+          "decision"
+        ],
+        "fetchDecision": [
+          "control"
+        ]
+      },
+      "reused": 14,
+      "refuted": [
+        "CompleteRelease",
+        "StageExit"
+      ],
+      "matchesClean": true
+    },
+    "resetCounter": {
+      "rechecked": {
+        "ReaderStep": [
+          "Stage::Next"
+        ]
+      },
+      "invalidated": {
+        "reader": [
+          "ReaderStep"
+        ],
+        "decision": [
+          "reader"
+        ],
+        "control": [
+          "decision"
+        ],
+        "fetchDecision": [
+          "control"
+        ]
+      },
+      "reused": 15,
+      "refuted": [
+        "ReaderStep"
+      ],
+      "matchesClean": true
+    }
+  }
+}

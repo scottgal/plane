@@ -8,7 +8,11 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Security.Cryptography;
 
-if (args is ["flow", var callerFile])
+if (args is ["proof-closure", var assemblyFile])
+{
+    Console.WriteLine(JsonSerializer.Serialize(ProofClosure.Read(assemblyFile)));
+}
+else if (args is ["flow", var callerFile])
 {
     Console.WriteLine(JsonSerializer.Serialize(PublicationFlow.Read(callerFile)));
 }
@@ -57,7 +61,7 @@ else if (args is [("find" or "rank"), var file, var query])
 }
 else
 {
-    Console.Error.WriteLine("index TEST.csproj INDEX.json | find INDEX.json 'query' | guard FILE METHOD LOCAL | stream FILE METHOD | publication FILE METHOD | stage FILE | flow FILE");
+    Console.Error.WriteLine("index TEST.csproj INDEX.json | find INDEX.json 'query' | guard FILE METHOD LOCAL | stream FILE METHOD | publication FILE METHOD | stage FILE | flow FILE | proof-closure DLL");
     Environment.ExitCode = 2;
 }
 

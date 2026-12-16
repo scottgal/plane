@@ -85,3 +85,24 @@ python3 fetch/composition/test_composition.py
 ```
 
 The experiment expects the twelve negative controls to fail their specified obligations. Each build runs in a temporary directory. The checked-in client stays unchanged.
+
+## How much evidence survives a change?
+
+Run `sh fetch/composition/run.sh --incremental` to repeat the comparison. Run `python3 fetch/composition/test_incremental.py` to check the [recorded dependency graph and results](incremental.json).
+
+Start with the 16 proved obligations in the original build. Each of the twelve variants starts independently from that baseline. The [IL reader](../../ProofClosure.cs) follows direct calls from each proof method. It fingerprints the compiled method body, signature, locals, flags and attributes and records the called methods in order. Constants can disappear into the caller's IL, so a change can invalidate the proof method itself.
+
+The [replay](incremental.py) reuses a positive result only when its entire reachable method graph matches. It asks DotNetProve to recheck each affected obligation with `--only`, then recomputes the parent decisions. It runs the full verifier separately on the same assembly and requires equality of every proof status and parent result. The HTTP probes always run.
+
+| Example change | Rechecked | Reused | Why |
+|---|---:|---:|---|
+| Overwrite the staged file | 1 | 15 | Only PreservedUntilMove changed. Its result feeds content and fetchDecision. |
+| Reset the counter | 1 | 15 | ReaderStep calls Stage.Next. |
+| Ignore the digest | 3 | 13 | Three obligations call Connection.Allow. |
+| Move before the decision | 2 | 14 | Both branch obligations call ReachesMove. |
+
+Across all variants the incremental pass reused 169 of 192 results. All 23 fresh results and 169 reused results matched the clean runs. A changed dependency can still satisfy its contract. This is why the list of checks repeated can be longer than the list refuted.
+
+These are counts of proof obligations. The experiment also pays for extraction, compilation, verifier startup, clean comparisons and runtime probes. It establishes no wall-clock saving.
+
+Reuse lasts for one run with a fixed compiler, verifier, CoreLib, harness and group graph. The reader supports this fixture's scalar methods and direct in-module calls. Unsupported operands, recursion and changed proof sets stop the comparison. Raw IL tokens can cause extra invalidation. The source projections are rebuilt each time and remain trusted assumptions. The experiment does not authorise reusing proofs across arbitrary assemblies, tool upgrades or changes in the meaning of a contract.
