@@ -1,6 +1,6 @@
 # Which bit of code did the test exercise?
 
-Living research spec · 16 December 2026 · Response size and state probe complete
+Living research spec · 16 December 2026 · Publication boundary spike complete
 
 [Original question and frozen protocol](SPIKE-01.md) · [Results and counterexamples](RESULTS.md)
 
@@ -37,3 +37,10 @@ The next question is who can see the output when the reader fails. The loopback 
 ## Publication check
 
 The same generated reader produced six visible bytes on both successful paths. Direct output exposed three bytes after a read error and 10 MiB after a late rejection. Staging exposed zero in both cases. Attach that observation to the composition, with its sink and failure assumptions. The next open question is whether Plane can infer the publication boundary from the calling code instead of receiving a manually selected adapter.
+
+
+## Publication boundary review
+
+[The source analysis](web/PUBLICATION.md) found the private-buffer handoff in LucidRAG. The Python experiment selected two of eight callers, withheld judgement on dynamic lookup and exercised one assembled solution over loopback HTTP. A normal return carrying False and a thrown exception need separate obligations. Neither a byte limit nor a local buffer establishes both properties.
+
+The reader's outcome summary was still supplied by hand. Can we derive that summary from the reader itself? Compare a reader that returns False on oversize with one that throws before publishing the offending chunk. Hold the adapters fixed, predict which compositions still qualify, and reject unsupported paths. Keep the distinction between a rejection and an interrupted read even if both use exceptions.

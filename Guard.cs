@@ -6,7 +6,7 @@ using System.Security.Cryptography;
 static class Guard
 {
     // Restricted to one C# source shape: if (longLocal > constant) throw ...
-    public static object Read(string file, string methodName, string? operand)
+    public static object Read(string file, string methodName, string? operand, bool publication = false)
     {
         var data = File.ReadAllBytes(file);
         var tree = CSharpSyntaxTree.ParseText(System.Text.Encoding.UTF8.GetString(data));
@@ -16,6 +16,7 @@ static class Guard
         var model = CSharpCompilation.Create("Guard", [tree,imports], references).GetSemanticModel(tree);
         var method = tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
             .Single(m => m.Identifier.ValueText==methodName);
+        if (publication) return Publication.Inspect(method,model);
         if (operand is null) return StreamRule.Inspect(method,model);
         var guard = method.DescendantNodes().OfType<IfStatementSyntax>()
             .Single(s => s.Condition is BinaryExpressionSyntax { Left: IdentifierNameSyntax n }

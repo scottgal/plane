@@ -1,0 +1,132 @@
+{
+  "handoff": {
+    "status": "recognised",
+    "boundary": "local stream to awaited result argument",
+    "handoff": "after successful read",
+    "reader": "ReadContentWithLimitAsync",
+    "caller": "FetchWithSecurityAsync",
+    "consumer": "ProcessResponseAsync",
+    "evidence": {
+      "allocation": 751,
+      "write": 768,
+      "copy": 771,
+      "awaitResult": 735,
+      "consume": 738
+    },
+    "sha256": "712e565196b0133512ffefcf42752fff00f67eb26e9ae593ef5603c40b2c30aa"
+  },
+  "selected": [
+    "second",
+    "sixth"
+  ],
+  "assembled": "second",
+  "solutionSha256": "d95ccee235fa49b48fb4d2c7f3845de6040a96d70944fb7d2097468f6610b57b",
+  "recipe": {
+    "reader": "original.py",
+    "publicBytes": {
+      "success": "visible",
+      "rejected": "withheld",
+      "interrupted": "withheld"
+    }
+  },
+  "readerSha256": "048ac5171ac0e9ba213db65fc57955d933417542df83d068e5be876a22cbc020",
+  "callersSha256": "5eb9a8d00f00be92cb264df1cc8d188c510ccf6c4698efd9aedba2a868a7b607",
+  "cases": {
+    "first": {
+      "predicted": {
+        "success": "visible",
+        "rejected": "visible",
+        "interrupted": "visible"
+      },
+      "observedBytes": {
+        "success": 6,
+        "rejected": 10485760,
+        "interrupted": 3
+      }
+    },
+    "second": {
+      "predicted": {
+        "success": "visible",
+        "rejected": "withheld",
+        "interrupted": "withheld"
+      },
+      "observedBytes": {
+        "success": 6,
+        "rejected": 0,
+        "interrupted": 0
+      }
+    },
+    "third": {
+      "predicted": {
+        "success": "visible",
+        "rejected": "visible",
+        "interrupted": "withheld"
+      },
+      "observedBytes": {
+        "success": 6,
+        "rejected": 10485760,
+        "interrupted": 0
+      }
+    },
+    "fourth": {
+      "predicted": {
+        "success": "visible",
+        "rejected": "visible",
+        "interrupted": "visible"
+      },
+      "observedBytes": {
+        "success": 6,
+        "rejected": 10485760,
+        "interrupted": 3
+      }
+    },
+    "fifth": {
+      "predicted": {
+        "success": "visible",
+        "rejected": "visible",
+        "interrupted": "visible"
+      },
+      "observedBytes": {
+        "success": 6,
+        "rejected": 10485760,
+        "interrupted": 3
+      }
+    },
+    "sixth": {
+      "predicted": {
+        "success": "visible",
+        "rejected": "withheld",
+        "interrupted": "withheld"
+      },
+      "observedBytes": {
+        "success": 6,
+        "rejected": 0,
+        "interrupted": 0
+      }
+    },
+    "seventh": {
+      "predicted": {
+        "success": "visible",
+        "rejected": "withheld",
+        "interrupted": "visible"
+      },
+      "observedBytes": {
+        "success": 6,
+        "rejected": 0,
+        "interrupted": 3
+      }
+    },
+    "eighth": {
+      "predicted": {
+        "success": "unknown",
+        "rejected": "unknown",
+        "interrupted": "unknown"
+      },
+      "observedBytes": {
+        "success": 6,
+        "rejected": 10485760,
+        "interrupted": 3
+      }
+    }
+  }
+}

@@ -28,3 +28,4 @@ dotnet run --project "$work/replay" -c Release -p:NuGetAudit=false -- 0 10485759
 python3 web/fixture.py "$work/derived" "$work/replay.txt"
 python3 web/state.py "$work"
 python3 web/visibility.py "$work/state"
+python3 web/check_publication.py "$work/state" "$work/src/Mostlylucid.DocSummarizer.Core/Services/WebFetcher.cs"

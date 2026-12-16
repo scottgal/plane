@@ -82,6 +82,7 @@ def loopback(policy):
 
 def compiled(work):
     log=subprocess.check_output(['dotnet','run','--no-restore','--project',work/'replay','-c','Release'],text=True)
+    assert "interrupted after three bytes, no result" in log
     rows={}
     for line in log.splitlines():
         if line.startswith('chunk '):

@@ -8,9 +8,9 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Security.Cryptography;
 
-if (args is ["stream", var inputFile, var reader])
+if (args is [("stream" or "publication"), var inputFile, var reader])
 {
-    Console.WriteLine(JsonSerializer.Serialize(Guard.Read(inputFile,reader,null)));
+    Console.WriteLine(JsonSerializer.Serialize(Guard.Read(inputFile,reader,null,publication: args[0]=="publication")));
 }
 else if (args is ["guard", var sourceFile, var methodName, var operand])
 {
@@ -45,7 +45,7 @@ else if (args is [("find" or "rank"), var file, var query])
 }
 else
 {
-    Console.Error.WriteLine("index TEST.csproj INDEX.json | find INDEX.json 'query' | guard FILE METHOD LOCAL | stream FILE METHOD");
+    Console.Error.WriteLine("index TEST.csproj INDEX.json | find INDEX.json 'query' | guard FILE METHOD LOCAL | stream FILE METHOD | publication FILE METHOD");
     Environment.ExitCode = 2;
 }
 

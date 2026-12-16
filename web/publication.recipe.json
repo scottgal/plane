@@ -1,0 +1,8 @@
+{
+  "reader": "original.py",
+  "publicBytes": {
+    "success": "visible",
+    "rejected": "withheld",
+    "interrupted": "withheld"
+  }
+}

@@ -1,6 +1,6 @@
 # plane - a very clean tree
 
-[Following the response limit across chunks](web/STATE.md)
+[Choosing an adapter from a recipe](web/PUBLICATION.md) · [Following the response limit across chunks](web/STATE.md)
 
 Can we find the smallest piece of existing code worth investigating for a Clean Tree recipe, starting with what its tests say it does?
 

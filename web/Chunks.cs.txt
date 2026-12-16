@@ -26,12 +26,27 @@ foreach (var pattern in new[]{new[]{8192},new[]{4093},new[]{1,8192,500,7171}})
     Console.WriteLine($"chunk {size} {string.Join(',',pattern)} {stream.Reads} {outcome}");
 }
 
-sealed class Fragmented(byte[] bytes,int size,int[] pattern) : Stream
+using (var broken = new Fragmented(payload,6,[3],true))
+using (var response = new HttpResponseMessage {Content = new StreamContent(broken)})
+{
+    try
+    {
+        await (Task<byte[]>)read.Invoke(instance,[response])!;
+        throw new Exception("unexpected successful handoff");
+    }
+    catch (IOException ex) when (ex.Message=="fixture interruption" && broken.Reads==1)
+    {
+        Console.WriteLine("interrupted after three bytes, no result");
+    }
+}
+
+sealed class Fragmented(byte[] bytes,int size,int[] pattern,bool interrupt=false) : Stream
 {
     public int Reads { get; private set; }
     private int offset;
     public override ValueTask<int> ReadAsync(Memory<byte> buffer,CancellationToken token=default)
     {
+        if (interrupt && Reads==1) throw new IOException("fixture interruption");
         if (offset==size) return ValueTask.FromResult(0);
         var count=Math.Min(size-offset,Math.Min(buffer.Length,pattern[Reads++%pattern.Length]));
         bytes.AsMemory(offset,count).CopyTo(buffer);
