@@ -539,3 +539,9 @@ Next, can another list recipe retrieve this cursor unchanged for a different pre
 [Duplicate reference search](intervals/README.md#can-another-domain-use-the-same-cursor) reused the booking cursor byte for byte with the same proof identity. Starting with an empty pair catalogue, the new parent rejected case folding and trimming and passed 3,913 comparisons with an independent grouping oracle. Its own evidence remains testing. No booking implementation appears in its emitted source tree.
 
 Next, can a performance requirement change which recipe wins? Compare the pair cursor with a dictionary that preserves the smallest first index. Use `A, B, B, A` to reject an early return on the first repeated value, then measure time and allocation across duplicate positions and list sizes.
+
+## Does a cost constraint change the retrieved implementation?
+
+[Budgeted duplicate search](intervals/README.md#can-a-budget-change-the-source-plane-chooses) rejected the first-repeat shortcut and tested the corrected dictionary and cursor against the same 3,913 examples. For 1,024 references the recorded dictionary met a 100 µs and 32 KiB budget. The cursor met a 5 ms and 128-byte budget. Neither met 100 µs and 128 bytes together. Cost selection is confined to measured sizes and workload shapes.
+
+Next, can the recipe express which workloads matter? With a duplicate in the first two positions the cursor finishes first at every measured size. Test whether the selected implementation changes when the caller supplies a realistic mix of early, late and unique imports.

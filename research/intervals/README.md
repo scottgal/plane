@@ -475,7 +475,8 @@ The [prompt grammar](prompt.py) recognises booking requests and an exact-text du
 
 ```text
 request  ::= (intent clause+ | duplicates) ["."]
-duplicates ::= "find the first duplicate reference pair in input order using exact text"
+duplicates ::= "find the first duplicate reference pair in input order using exact text" [budget]
+budget ::= "for" integer "references within" integer "microseconds and" integer "allocated bytes"
 intent   ::= ("check" | "detect") ("room booking conflicts" | "room clashes")
            | "find the first conflicting room booking pair in input order"
 clause   ::= ("over" | "for") duration
@@ -607,3 +608,40 @@ printf 'A\tB\tB\tA\n001\t1\nA\ta\nA\tA\t\n' | dotnet run -c Release --project "$
 ```
 
 Expect `0,3`, `unique`, `unique` and `invalid`. The cursor may compare every pair. Reusing a verified traversal leaves the question of whether it is efficient enough for a large import open.
+
+## Can a budget change the source Plane chooses?
+
+For a list of 1,024 invoices, ask for the same duplicate rule under two different budgets. Run from this directory with Python. The [selector](cost.py) reads the [recorded experiment](performance/observed.json) offline.
+
+```sh
+folder=$(mktemp -d)
+request='Find the first duplicate reference pair in input order using exact text for 1024 references within'
+python3 compose.py "$request 100 microseconds and 32768 allocated bytes" --emit "$folder/fast"
+python3 compose.py "$request 5000 microseconds and 128 allocated bytes" --emit "$folder/lean"
+python3 compose.py "$request 100 microseconds and 128 allocated bytes"
+```
+
+The first request emits a dictionary search. The second emits the pair cursor. The last exits with status 1 and explains which limit each candidate exceeded. Neither limit can compensate for missing the other. If several candidates qualify, the lowest worst median wins. An unmeasured list size yields no source.
+
+### Check the contract first
+
+A dictionary can remember the first position of each reference. Returning as soon as a key repeats gives (1,2) for A, B, B, A. The contract requires (0,3). The [corrected version](performance/Search.cs.txt) keeps the pair with the smallest first index. When that index is zero, no later pair can improve it. A tie keeps the earlier second index.
+
+The early-return mutation failed before timing. Both accepted consoles passed the same 3,913 comparisons. Only the cursor variant inherits the cursor transition evidence. The dictionary has experimental evidence for its behaviour.
+
+### What the numbers cover
+
+The [harness](performance/Measure.cs.txt) timed the search on prebuilt arrays of equal-length invoice references in Release on .NET 10.0.5, macOS Arm64, with tiered compilation disabled. Each cell below is the median of nine batch averages after warmup, in microseconds per search. Early means a duplicate in the first two positions and late means a duplicate in the last two.
+
+| References | Search | Unique | Early | Late | Allocated bytes per search |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 16 | Cursor | 0.518 | 0.010 | 0.521 | 88 |
+| 16 | Dictionary | 0.153 | 0.076 | 0.162 | 608 |
+| 128 | Cursor | 30.585 | 0.012 | 40.136 | 88 |
+| 128 | Dictionary | 1.061 | 0.137 | 1.071 | 3,800 |
+| 1,024 | Cursor | 1,945.865 | 0.010 | 1,977.969 | 88 |
+| 1,024 | Dictionary | 8.891 | 0.593 | 9.035 | 31,016 |
+
+The selector checks the slowest of the three medians and the largest measured per-call allocation. Allocation is managed memory allocated on the calling thread. Input parsing, output, startup and peak memory are outside this measurement. These are filters on one machine's observations. They cannot guarantee a deadline on another workload or machine.
+
+Run `python3 cost.py > "$folder/fresh.json"` with .NET 10 to repeat the checks and measurements. The default selector uses the checked-in record. Its hashes bind the source, test cases, harness and saved measurements. Changing any of them requires fresh evidence.

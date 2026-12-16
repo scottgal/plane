@@ -1,0 +1,17 @@
+internal static class Search
+{
+    internal static (int, int)? Find(string[] values)
+    {
+        var first = new Dictionary<string, int>(values.Length, StringComparer.Ordinal);
+        (int, int)? best = null;
+        for (int j = 0; j < values.Length; j++)
+        {
+            if (first.TryAdd(values[j], j)) continue;
+            int i = first[values[j]];
+            if (i == 0) return (i, j);
+            if (!best.HasValue || i < best.Value.Item1)
+                best = (i, j);
+        }
+        return best;
+    }
+}

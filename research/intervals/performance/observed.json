@@ -1,0 +1,159 @@
+{
+  "examplesHash": "fbb8b8b57b009661a13c68d9be36794d77907708fb172d06ebe669252c6962d3",
+  "comparisons": 3913,
+  "harnessHash": "d0beca0bd1e2924d0f87c58e6b16b39bde17ac478e7b4dcc2e0895e6b2489e5d",
+  "tieredCompilation": false,
+  "candidates": {
+    "cursor": {
+      "clientHash": "d9520c7dd93c7a2414abc5ed90cfcaaee6af2c38e2ffd3113205e663a53f4954",
+      "runtime": ".NET 10.0.5",
+      "os": "macOS 27.2.0",
+      "architecture": "Arm64",
+      "results": [
+        {
+          "n": 16,
+          "shape": "unique",
+          "repetitions": 16384,
+          "medianNs": 518,
+          "allocatedBytes": 88
+        },
+        {
+          "n": 16,
+          "shape": "early",
+          "repetitions": 65536,
+          "medianNs": 10,
+          "allocatedBytes": 88
+        },
+        {
+          "n": 16,
+          "shape": "late",
+          "repetitions": 16384,
+          "medianNs": 521,
+          "allocatedBytes": 88
+        },
+        {
+          "n": 128,
+          "shape": "unique",
+          "repetitions": 256,
+          "medianNs": 30585,
+          "allocatedBytes": 88
+        },
+        {
+          "n": 128,
+          "shape": "early",
+          "repetitions": 65536,
+          "medianNs": 12,
+          "allocatedBytes": 88
+        },
+        {
+          "n": 128,
+          "shape": "late",
+          "repetitions": 256,
+          "medianNs": 40136,
+          "allocatedBytes": 88
+        },
+        {
+          "n": 1024,
+          "shape": "unique",
+          "repetitions": 4,
+          "medianNs": 1945865,
+          "allocatedBytes": 88
+        },
+        {
+          "n": 1024,
+          "shape": "early",
+          "repetitions": 65536,
+          "medianNs": 10,
+          "allocatedBytes": 88
+        },
+        {
+          "n": 1024,
+          "shape": "late",
+          "repetitions": 4,
+          "medianNs": 1977969,
+          "allocatedBytes": 88
+        }
+      ]
+    },
+    "dictionary": {
+      "clientHash": "4af06bf7151b5b28123ead1f1df2473fc8a380517cd5968a6988f62ccf270f2f",
+      "runtime": ".NET 10.0.5",
+      "os": "macOS 27.2.0",
+      "architecture": "Arm64",
+      "results": [
+        {
+          "n": 16,
+          "shape": "unique",
+          "repetitions": 32768,
+          "medianNs": 153,
+          "allocatedBytes": 608
+        },
+        {
+          "n": 16,
+          "shape": "early",
+          "repetitions": 65536,
+          "medianNs": 76,
+          "allocatedBytes": 608
+        },
+        {
+          "n": 16,
+          "shape": "late",
+          "repetitions": 32768,
+          "medianNs": 162,
+          "allocatedBytes": 608
+        },
+        {
+          "n": 128,
+          "shape": "unique",
+          "repetitions": 8192,
+          "medianNs": 1061,
+          "allocatedBytes": 3800
+        },
+        {
+          "n": 128,
+          "shape": "early",
+          "repetitions": 65536,
+          "medianNs": 137,
+          "allocatedBytes": 3800
+        },
+        {
+          "n": 128,
+          "shape": "late",
+          "repetitions": 8192,
+          "medianNs": 1071,
+          "allocatedBytes": 3800
+        },
+        {
+          "n": 1024,
+          "shape": "unique",
+          "repetitions": 1024,
+          "medianNs": 8891,
+          "allocatedBytes": 31016
+        },
+        {
+          "n": 1024,
+          "shape": "early",
+          "repetitions": 8192,
+          "medianNs": 593,
+          "allocatedBytes": 31016
+        },
+        {
+          "n": 1024,
+          "shape": "late",
+          "repetitions": 1024,
+          "medianNs": 9035,
+          "allocatedBytes": 31016
+        }
+      ]
+    }
+  },
+  "rejected": {
+    "firstRepeat": {
+      "case": 4,
+      "expected": "0,3",
+      "actual": "1,2"
+    }
+  },
+  "cursorEvidence": "1082d43365c86916b7e4cfd59a09d6412d26e62096f76b197d8c55afea85a7e5",
+  "digest": "896ed5f6d021df20efadd933bcb35426b548c7753f8f6aff51da641658d7cabb"
+}

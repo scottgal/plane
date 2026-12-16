@@ -18,9 +18,16 @@ MINUTES = {'minute':1,'hour':60,'day':1440,'week':10080}
 
 def parse(text):
     remaining = ' '.join(text.lower().split()).removesuffix('.')
-    if remaining == REFERENCE_INTENT:
-        return dict(capability='firstDuplicate',order='lexicographic',indexBase=0,
+    reference = re.fullmatch(REFERENCE_INTENT +
+        r'(?: for ([1-9][0-9]{0,6}) references within ([0-9]{1,10}) microseconds and ([0-9]{1,10}) allocated bytes)?',
+        remaining)
+    if reference:
+        goal = dict(capability='firstDuplicate',order='lexicographic',indexBase=0,
                     invalid='rejectEmptyField',pair=dict(capability='equalText',comparison='ordinal'))
+        if reference[1]:
+            size, micros, allocated = map(int,reference.groups())
+            goal['budget'] = dict(size=size,maxMedianNs=micros*1000,maxAllocatedBytes=allocated)
+        return goal
     start = re.match(r'(?:'+INTENT+'|'+LIST_INTENT+r')(?= |$)',remaining)
     if not start:
         raise ValueError('Expected room conflicts or duplicate references with explicit order and comparison')

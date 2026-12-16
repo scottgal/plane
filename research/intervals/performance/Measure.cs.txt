@@ -1,0 +1,40 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+
+var results = new List<object>();
+foreach (int n in new[] { 16, 128, 1024 })
+foreach (string shape in new[] { "unique", "early", "late" })
+{
+    var values = Enumerable.Range(0, n).Select(i => $"INV-{i:D8}").ToArray();
+    int pos = shape == "early" ? 0 : n - 2;
+    if (shape != "unique")
+        values[pos + 1] = new string(values[pos].ToCharArray());
+    (int, int)? expected = shape == "unique" ? null : (pos, pos + 1);
+    for (int i = 0; i < 20; i++)
+        if (Search.Find(values) != expected) throw new Exception("Wrong workload result");
+
+    int repetitions = 1;
+    while (Measure(values, repetitions).ns * repetitions < 5_000_000 && repetitions < 65536)
+        repetitions *= 2;
+    var samples = Enumerable.Range(0, 9).Select(_ => Measure(values, repetitions)).ToArray();
+    results.Add(new { n, shape, repetitions, medianNs = samples.Select(x => x.ns).Order().ElementAt(4),
+                      allocatedBytes = samples.Max(x => x.bytes) });
+}
+Console.WriteLine(JsonSerializer.Serialize(new { runtime = RuntimeInformation.FrameworkDescription,
+    os = RuntimeInformation.OSDescription, architecture = RuntimeInformation.ProcessArchitecture.ToString(),
+    results }));
+
+static (long ns, long bytes) Measure(string[] values, int count)
+{
+    long before = GC.GetAllocatedBytesForCurrentThread();
+    long start = Stopwatch.GetTimestamp();
+    int sum = 0;
+    for (int i = 0; i < count; i++)
+        sum ^= Search.Find(values)?.Item2 ?? -1;
+    long elapsed = Stopwatch.GetTimestamp() - start;
+    long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+    GC.KeepAlive(sum);
+    return ((long)Math.Ceiling(elapsed * 1e9 / Stopwatch.Frequency / count),
+            (bytes + count - 1) / count);
+}
