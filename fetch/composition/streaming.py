@@ -32,6 +32,7 @@ def render(stem, recipe):
     return template.substitute(start=start, end=end, length=end-start)
 
 
+TRANSFER_VARIANTS = {'accumulate','position','remaining'}
 COUNT_VARIANTS = {'catchUp','underCount','matchedShort','rewriteCount'}
 COPY_VARIANTS = {'shiftSource','shortCopy','rewriteCopy',*COUNT_VARIANTS}
 GUARDS = {**dict.fromkeys(sorted(COPY_VARIANTS),'size == 4094'),
@@ -45,7 +46,7 @@ def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, 
     shutil.copy(FETCH/'Fetch.csproj', work/'Fetch.csproj')
     shutil.copy(SOURCE/'Program.cs.txt', work/'Program.cs')
     code = render(source, recipe)
-    if mutation in COPY_VARIANTS or mutation in ('finalise','completionOnly','pendingOne'):
+    if mutation in COPY_VARIANTS or mutation in ('finalise','completionOnly','pendingOne',*TRANSFER_VARIANTS):
         # Modify the actual copy and its accounting independently.
         source, length, dest = 'Source(first, offset)', 'last - first', 'Destination(first, last)'
         marker = f'buffer.AsSpan({source}, {length})'
@@ -56,16 +57,23 @@ def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, 
             setup = setup.replace('else delta = 0;', 'else delta = first - Start - copied;')
         if mutation == 'finalise':
             setup = setup.replace('size - 4095', 'End - Start - copied - (last - first)')
-        if mutation in ('completionOnly','pendingOne'):
+        if mutation == 'accumulate':
+            setup = setup.replace('size == 4094) delta = size - 4095', 'last == End) delta = last - End')
+        if mutation == 'position':
+            setup = setup.replace('size - 4095','last - Start - copied - (last - first)')
+            setup = setup.replace('else delta = 0;', 'else delta = first - Start - copied;')
+        if mutation in ('completionOnly','pendingOne','remaining'):
             setup = ('int delta;\n                if (last == End) delta = End - Start - copied - (last - first);\n'
                      '                else delta = first - last;\n                ')
             if mutation == 'pendingOne':
                 setup = setup.replace('first - last;', '1 - copied - (last - first);')
+            if mutation == 'remaining':
+                setup = setup.replace('first - last;', 'End - last - copied - (last - first);')
         if mutation in ('shiftSource','rewriteCopy'):
             source += ' + delta'
         if mutation in ('shortCopy','matchedShort','rewriteCopy'):
             length += ' + delta'
-        if mutation in COUNT_VARIANTS or mutation in ('finalise','completionOnly','pendingOne'):
+        if mutation in COUNT_VARIANTS or mutation in ('finalise','completionOnly','pendingOne',*TRANSFER_VARIANTS):
             code = code.replace('copied += last - first;', 'copied += last - first + delta;')
         if mutation == 'rewriteCopy':
             code = code.replace(f'result.AsSpan({dest})',f'result.AsSpan({dest} + delta)')

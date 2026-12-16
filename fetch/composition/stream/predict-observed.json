@@ -1,0 +1,80 @@
+{
+  "accumulate": {
+    "cold": {
+      "status": "proved",
+      "analyses": 1,
+      "routingQueries": 0,
+      "totalQueries": 10
+    },
+    "guard": {
+      "status": "proved",
+      "analyses": 4,
+      "routingQueries": 0,
+      "totalQueries": 49
+    },
+    "dependency": {
+      "status": "proved",
+      "analyses": 1,
+      "routingQueries": 0,
+      "totalQueries": 10
+    },
+    "step": {
+      "status": "proved",
+      "analyses": 1,
+      "routingQueries": 1,
+      "totalQueries": 11
+    }
+  },
+  "position": {
+    "cold": {
+      "status": "proved",
+      "analyses": 1,
+      "routingQueries": 0,
+      "totalQueries": 10
+    },
+    "guard": {
+      "status": "proved",
+      "analyses": 1,
+      "routingQueries": 0,
+      "totalQueries": 10
+    },
+    "dependency": {
+      "status": "proved",
+      "analyses": 3,
+      "routingQueries": 0,
+      "totalQueries": 29
+    },
+    "step": {
+      "status": "proved",
+      "analyses": 1,
+      "routingQueries": 1,
+      "totalQueries": 11
+    }
+  },
+  "remaining": {
+    "cold": {
+      "status": "proved",
+      "analyses": 7,
+      "routingQueries": 0,
+      "totalQueries": 86
+    },
+    "guard": {
+      "status": "proved",
+      "analyses": 3,
+      "routingQueries": 0,
+      "totalQueries": 29
+    },
+    "dependency": {
+      "status": "proved",
+      "analyses": 3,
+      "routingQueries": 0,
+      "totalQueries": 29
+    },
+    "step": {
+      "status": "proved",
+      "analyses": 3,
+      "routingQueries": 1,
+      "totalQueries": 30
+    }
+  }
+}

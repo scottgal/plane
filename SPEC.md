@@ -343,3 +343,9 @@ Next, can Plane retain the successful comparison set as a reusable proof strateg
 [Strategy transfer](fetch/composition/README.md#does-a-proof-strategy-transfer-to-another-reader) reused a predicate set on a separately compiled reader. The number of distinct sets checked fell from seven to three. Transferring the same strategy to direct raised it from one to four. Both runs checked the target IL and recovered the correct accounting guarantee.
 
 Next, can the updater's dependence on the previous count predict when to skip retrieval? Test against fresh implementations and include the cost of choosing a strategy.
+
+## Can previous-count dependence guide strategy choice?
+
+[Three additional compiled readers](fetch/composition/README.md#can-the-counter-update-predict-which-proof-to-try) exposed a limitation. Both exact position reconstruction and reporting remaining bytes ignore the old count. Testing one symbolic step instead chose the cheaper starting point on all three, consuming 52 solver calls including routing against 106 cold. This measures query count only.
+
+Next, can a successful step query serve as a checked proof obligation, avoiding duplicate solver work while preserving the base, exit and consumer checks?

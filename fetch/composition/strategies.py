@@ -11,11 +11,11 @@ from refine import refine
 from streaming import compile_reader, replay_plan
 
 
-def build(root,sdk,core):
+def build(root,sdk,core,variant='pendingOne'):
     recipe = json.loads((SOURCE/'contracts.json').read_text())
-    work = root/'pendingOne'
-    cmd,binary = compile_reader(work,sdk,'Streamed',recipe,mutation='pendingOne')
-    twin,probe = compile_reader(root/'probe',sdk,'Streamed',recipe,mutation='pendingOne',observe=True)
+    work = root/variant
+    cmd,binary = compile_reader(work,sdk,'Streamed',recipe,mutation=variant)
+    twin,probe = compile_reader(root/(variant+'Probe'),sdk,'Streamed',recipe,mutation=variant,observe=True)
     site = inspect_copy(root,cmd[-1])
     proofs = prove(root,cmd[-1],core)
     replays = []

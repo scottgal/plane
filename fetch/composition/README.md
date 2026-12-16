@@ -618,3 +618,20 @@ The fifth reader, pendingOne, reports one during partial progress and eight when
 These counts include the attempts to remove redundant predicates. They measure search work, not elapsed time or total solver cost. Each run starts with the same full-copy schedule on its target. The less useful strategy on direct forced another refinement before Plane recovered the original exact-count comparison. The early and missed completion controls still produced counterexamples.
 
 This tiny catalogue tests transfer within one eight-byte accounting model. The retrieval heuristic has one held-out reader. Selection and the wider composition checks are unchanged.
+
+## Can the counter update predict which proof to try?
+
+Run `sh fetch/composition/run.sh --predict` to rebuild the [three readers](stream/predict-readers.json). Run `python3 fetch/composition/predict.py` to repeat the [comparison](stream/predict-observed.json) on the saved builds. The strategy catalogue is unchanged.
+
+We tested four starting rules for the same first-copy decision. Cold starts with exact progress. Guard uses the earlier branch-operand lookup. Dependency sums the coefficients of the previous count in each add/subtract path, accounting for cancellation modulo 2³². It starts with exact progress if any path depends on the old count. Step spends one Z3 query asking whether an accepted read could break the exact-progress invariant. If it could, the search tries the saved completion comparisons. Every route rechecks the target.
+
+| Compiled reader | Cold | Guard | Dependency | Step |
+| --- | ---: | ---: | ---: | ---: |
+| Accumulate the overlap, with a redundant end check | 10 | 49 | 10 | 11 |
+| Reconstruct progress from position | 10 | 10 | 29 | 11 |
+| Report bytes remaining until complete, then the full count | 86 | 29 | 29 | 30 |
+| Total solver calls | 106 | 88 | 68 | 52 |
+
+Position and remaining both cancel the previous count. Only position maintains exact progress. That distinction explains why dependency alone misroutes position. The step check chose the cheaper starting point in all three cases, at one extra call each. The numbers include routing and predicate deletion checks. They exclude building, fixture generation, independent bounded checks and catalogue preparation. Queries differ in cost, so these counts establish no timing advantage.
+
+This is a small comparison on deliberately constructed variants of the same eight-byte fixture. The step query uses the existing invariant and overlaps work done by the verifier. No hints bypass verification or change the production of evidence.
