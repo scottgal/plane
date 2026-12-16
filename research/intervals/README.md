@@ -476,7 +476,8 @@ The [prompt grammar](prompt.py) recognises booking requests and an exact-text du
 ```text
 request  ::= (intent clause+ | duplicates) ["."]
 duplicates ::= "find the first duplicate reference pair in input order using exact text" [budget]
-budget ::= "for" integer "references within" integer "microseconds and" integer "allocated bytes"
+budget ::= "for" integer "references within" integer "microseconds and" integer "allocated bytes" [mix]
+mix ::= "with" percent "early," percent "late and" percent "unique"
 intent   ::= ("check" | "detect") ("room booking conflicts" | "room clashes")
            | "find the first conflicting room booking pair in input order"
 clause   ::= ("over" | "for") duration
@@ -645,3 +646,35 @@ The [harness](performance/Measure.cs.txt) timed the search on prebuilt arrays of
 The selector checks the slowest of the three medians and the largest measured per-call allocation. Allocation is managed memory allocated on the calling thread. Input parsing, output, startup and peak memory are outside this measurement. These are filters on one machine's observations. They cannot guarantee a deadline on another workload or machine.
 
 Run `python3 cost.py > "$folder/fresh.json"` with .NET 10 to repeat the checks and measurements. The default selector uses the checked-in record. Its hashes bind the source, test cases, harness and saved measurements. Changing any of them requires fresh evidence.
+
+## Can one unusual import change the choice?
+
+Keep the source candidates, list size and budgets fixed. Change only the proportion of imports with an immediate duplicate.
+
+```sh
+request='Find the first duplicate reference pair in input order using exact text for 128 references within 5000 microseconds and 32768 allocated bytes'
+python3 compose.py "$request with 90% early, 5% late and 5% unique"
+python3 compose.py "$request with 99.6% early, 0.2% late and 0.2% unique"
+```
+
+Early and late mean duplicates in the first two and last two positions respectively. Percentages describe **imports**, each containing the specified number of references. Give all three percentages to at most two decimal places, totalling exactly 100%.
+
+The first request selects the dictionary. The second selects the cursor. Both candidates must still pass the original time and allocation limits across all three shapes, including those assigned zero weight. The time limit also applies to any matching batch measurement.
+
+### Test the prediction
+
+The first estimate weights the three separately measured medians by their proportions. To challenge it, the [mixed harness](performance/Mixed.cs.txt) shuffles 1,000 distinct prebuilt imports, checks each result, warms up three times and times nine passes. These are synthetic workloads. The table shows median batch time divided by 1,000, in nanoseconds per search, from the [recorded run](performance/mixed.json).
+
+| References | Early / late / unique counts | Cursor | Dictionary | Predicted | Faster |
+| ---: | --- | ---: | ---: | --- | --- |
+| 16 | 500 / 250 / 250 | 286 | 179 | Dictionary | Dictionary |
+| 128 | 900 / 50 / 50 | 3,215 | 326 | Dictionary | Dictionary |
+| 128 | 996 / 2 / 2 | 129 | 342 | Dictionary | Cursor |
+| 128 | 999 / 0 / 1 | 46 | 172 | Cursor | Cursor |
+| 1,024 | 990 / 5 / 5 | 18,863 | 712 | Dictionary | Dictionary |
+| 1,024 | 999 / 0 / 1 | 2,008 | 745 | Dictionary | Dictionary |
+| 1,024 | 1,000 / 0 / 0 | 16 | 643 | Cursor | Cursor |
+
+At 996 early duplicates in 1,000 imports of 128 references, weighting predicted 153 ns for the cursor and 141 ns for the dictionary. The measured order reversed. A second run gave 133 ns and 172 ns respectively. The winner repeated even though the size of the advantage varied.
+
+Plane uses `measuredBatch` for an exact size and mix match and labels an unseen mix `weightedEstimate`. An unseen size still gets no source. With no mix, the original worst-median ranking applies. Run `python3 mixed.py` to repeat the experiment. It disables batch lookup while predicting, so the saved answer cannot feed the prediction.

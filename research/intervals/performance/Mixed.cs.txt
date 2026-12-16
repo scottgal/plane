@@ -1,0 +1,37 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+
+var results = new List<object>();
+foreach (var (size,early,late) in new[] { (16,500,250), (128,900,50), (128,996,2),
+                                         (128,999,0), (1024,990,5), (1024,999,0), (1024,1000,0) })
+{
+    var imports = new string[1000][];
+    for (int k = 0; k < imports.Length; k++)
+    {
+        var values = Enumerable.Range(0,size).Select(i => $"INV-{k*size+i:D8}").ToArray();
+        int pos = k < early ? 0 : k < early + late ? size - 2 : -1;
+        if (pos >= 0) values[pos+1] = new string(values[pos].ToCharArray());
+        (int, int)? expected = pos < 0 ? null : (pos,pos+1);
+        if (Search.Find(values) != expected) throw new Exception("Mixed import disagreement");
+        imports[k] = values;
+    }
+    new Random(42).Shuffle(imports);
+    for (int i = 0; i < 3; i++) Batch(imports);
+    var samples = Enumerable.Range(0,9).Select(_ => Batch(imports)).Order().ToArray();
+    results.Add(new { size, early, late, unique = 1000-early-late, medianBatchNsPerCall = samples[4] });
+}
+Console.WriteLine(JsonSerializer.Serialize(new { runtime = RuntimeInformation.FrameworkDescription,
+    os = RuntimeInformation.OSDescription, architecture = RuntimeInformation.ProcessArchitecture.ToString(),
+    results }));
+
+static double Batch(string[][] imports)
+{
+    int sum = 0;
+    long start = Stopwatch.GetTimestamp();
+    foreach (var values in imports)
+        sum ^= Search.Find(values)?.Item2 ?? -1;
+    long elapsed = Stopwatch.GetTimestamp()-start;
+    GC.KeepAlive(sum);
+    return Math.Round(elapsed * 1e9 / Stopwatch.Frequency / imports.Length, 2);
+}

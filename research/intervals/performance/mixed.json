@@ -1,0 +1,138 @@
+{
+  "environment": {
+    "runtime": ".NET 10.0.5",
+    "os": "macOS 27.2.0",
+    "architecture": "Arm64"
+  },
+  "harnessHash": "1bb7d107562e7c6d81b8c1a79cc131b23601114af24179a85aa03852553c0b41",
+  "measurements": "896ed5f6d021df20efadd933bcb35426b548c7753f8f6aff51da641658d7cabb",
+  "batches": [
+    {
+      "size": 16,
+      "counts": {
+        "early": 500,
+        "late": 250,
+        "unique": 250
+      },
+      "estimatedNs": {
+        "cursor": 264.75,
+        "dictionary": 116.75
+      },
+      "observedNs": {
+        "cursor": 285.71,
+        "dictionary": 178.83
+      },
+      "predicted": "dictionary",
+      "fastest": "dictionary"
+    },
+    {
+      "size": 128,
+      "counts": {
+        "early": 900,
+        "late": 50,
+        "unique": 50
+      },
+      "estimatedNs": {
+        "cursor": 3546.85,
+        "dictionary": 229.9
+      },
+      "observedNs": {
+        "cursor": 3214.71,
+        "dictionary": 326.25
+      },
+      "predicted": "dictionary",
+      "fastest": "dictionary"
+    },
+    {
+      "size": 128,
+      "counts": {
+        "early": 996,
+        "late": 2,
+        "unique": 2
+      },
+      "estimatedNs": {
+        "cursor": 153.394,
+        "dictionary": 140.716
+      },
+      "observedNs": {
+        "cursor": 129.12,
+        "dictionary": 341.75
+      },
+      "predicted": "dictionary",
+      "fastest": "cursor"
+    },
+    {
+      "size": 128,
+      "counts": {
+        "early": 999,
+        "late": 0,
+        "unique": 1
+      },
+      "estimatedNs": {
+        "cursor": 42.573,
+        "dictionary": 137.924
+      },
+      "observedNs": {
+        "cursor": 46.42,
+        "dictionary": 171.58
+      },
+      "predicted": "cursor",
+      "fastest": "cursor"
+    },
+    {
+      "size": 1024,
+      "counts": {
+        "early": 990,
+        "late": 5,
+        "unique": 5
+      },
+      "estimatedNs": {
+        "cursor": 19629.07,
+        "dictionary": 676.7
+      },
+      "observedNs": {
+        "cursor": 18863.46,
+        "dictionary": 711.96
+      },
+      "predicted": "dictionary",
+      "fastest": "dictionary"
+    },
+    {
+      "size": 1024,
+      "counts": {
+        "early": 999,
+        "late": 0,
+        "unique": 1
+      },
+      "estimatedNs": {
+        "cursor": 1955.855,
+        "dictionary": 601.298
+      },
+      "observedNs": {
+        "cursor": 2008.17,
+        "dictionary": 745.17
+      },
+      "predicted": "dictionary",
+      "fastest": "dictionary"
+    },
+    {
+      "size": 1024,
+      "counts": {
+        "early": 1000,
+        "late": 0,
+        "unique": 0
+      },
+      "estimatedNs": {
+        "cursor": 10.0,
+        "dictionary": 593.0
+      },
+      "observedNs": {
+        "cursor": 16.04,
+        "dictionary": 643.12
+      },
+      "predicted": "cursor",
+      "fastest": "cursor"
+    }
+  ],
+  "digest": "1a4f0bc579ff6ec80c1030f434dcc69d07a47d7284cad56dcca79bbbb893eff7"
+}

@@ -1,5 +1,6 @@
 """Compile a controlled pair or list request into a canonical recipe."""
 import re
+from decimal import Decimal
 
 import turnaround
 
@@ -16,17 +17,27 @@ CLAUSES = {
 MINUTES = {'minute':1,'hour':60,'day':1440,'week':10080}
 
 
+PERCENT = r'([0-9]{1,3}(?:\.[0-9]{1,2})?)%'
+MIX = rf' with {PERCENT} early, {PERCENT} late and {PERCENT} unique'
+
+
 def parse(text):
     remaining = ' '.join(text.lower().split()).removesuffix('.')
     reference = re.fullmatch(REFERENCE_INTENT +
-        r'(?: for ([1-9][0-9]{0,6}) references within ([0-9]{1,10}) microseconds and ([0-9]{1,10}) allocated bytes)?',
+        r'(?: for ([1-9][0-9]{0,6}) references within ([0-9]{1,10}) microseconds and ([0-9]{1,10}) allocated bytes'
+        + r'(?:' + MIX + r')?)?',
         remaining)
     if reference:
         goal = dict(capability='firstDuplicate',order='lexicographic',indexBase=0,
                     invalid='rejectEmptyField',pair=dict(capability='equalText',comparison='ordinal'))
         if reference[1]:
-            size, micros, allocated = map(int,reference.groups())
+            size, micros, allocated = map(int,reference.groups()[:3])
             goal['budget'] = dict(size=size,maxMedianNs=micros*1000,maxAllocatedBytes=allocated)
+            if reference[4]:
+                weights = [int(Decimal(v)*100) for v in reference.groups()[3:]]
+                if sum(weights) != 10000:
+                    raise ValueError('Workload percentages must total 100%')
+                goal['budget']['mixBasisPoints'] = dict(zip(('early','late','unique'),weights))
         return goal
     start = re.match(r'(?:'+INTENT+'|'+LIST_INTENT+r')(?= |$)',remaining)
     if not start:

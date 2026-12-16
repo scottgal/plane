@@ -545,3 +545,9 @@ Next, can a performance requirement change which recipe wins? Compare the pair c
 [Budgeted duplicate search](intervals/README.md#can-a-budget-change-the-source-plane-chooses) rejected the first-repeat shortcut and tested the corrected dictionary and cursor against the same 3,913 examples. For 1,024 references the recorded dictionary met a 100 µs and 32 KiB budget. The cursor met a 5 ms and 128-byte budget. Neither met 100 µs and 128 bytes together. Cost selection is confined to measured sizes and workload shapes.
 
 Next, can the recipe express which workloads matter? With a duplicate in the first two positions the cursor finishes first at every measured size. Test whether the selected implementation changes when the caller supplies a realistic mix of early, late and unique imports.
+
+## Can a workload reverse the ranking?
+
+[Mixed imports](intervals/README.md#can-one-unusual-import-change-the-choice) challenged the weighted estimate with seven shuffled batches. Six predictions matched the faster candidate. With 128 references and 996 immediate duplicates in 1,000 imports, the cursor won twice despite the dictionary's lower estimate. Exact batch evidence now takes precedence for ranking. Both hard budgets still apply before selection.
+
+Next, can we combine the two implementations? Check a short prefix of pairs in lexicographic order, then fall back to the dictionary. Keep the validation and first-pair obligations and measure whether that extra work buys anything on the same seven workloads.

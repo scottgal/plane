@@ -13,6 +13,7 @@ import prompt
 HERE = Path(__file__).parent/'performance'
 RECORD = HERE/'observed.json'
 NAMES = ('cursor','dictionary')
+MIXED = HERE/'mixed.json'
 
 
 def assemble(name):
@@ -47,10 +48,10 @@ def harness():
     return (HERE/'Measure.cs.txt').read_text()
 
 
-def measure(files):
+def measure(files,program=None):
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder).resolve()
-        rooms.write_client({**files,'Program.cs':harness()},root)
+        rooms.write_client({**files,'Program.cs':program or harness()},root)
         subprocess.run(['dotnet','build','-c','Release','-p:NuGetAudit=false'],cwd=root,
                        stdout=subprocess.DEVNULL,check=True,timeout=90)
         return json.loads(subprocess.check_output(['dotnet','bin/Release/net10.0/References.dll'],
@@ -77,7 +78,21 @@ def experiment():
     return report
 
 
-def select(goal):
+def measured_mix(size,mix,base,entries):
+    record = json.loads(MIXED.read_text())
+    digest = record.pop('digest')
+    if (digest != rooms.stamp(record) or record['measurements'] != base
+            or record['harnessHash'] != rooms.stamp((HERE/'Mixed.cs.txt').read_text())
+            or any(entries[name][k] != value for name in NAMES
+                   for k,value in record['environment'].items())):
+        raise ValueError('Stale mixed workload evidence')
+    for batch in record['batches']:
+        if batch['size'] == size and {k:v*10 for k,v in batch['counts'].items()} == mix:
+            return batch['observedNs'],digest
+    return None,None
+
+
+def select(goal, *, use_batches=True):
     contract = dict(goal)
     budget = contract.pop('budget')
     if contract != prompt.parse(prompt.REFERENCE_INTENT):
@@ -89,6 +104,14 @@ def select(goal):
             or report['examplesHash'] != rooms.stamp(examples) or report['comparisons'] != len(examples)
             or report['cursorEvidence'] != cursor.resolve(goal,cursor.project())[1]):
         raise ValueError('Stale performance evidence')
+    mix = budget.get('mixBasisPoints')
+    if mix is not None and (set(mix) != {'early','late','unique'}
+                            or any(type(v) is not int or v < 0 for v in mix.values())
+                            or sum(mix.values()) != 10000):
+        raise ValueError('Expected a complete workload in basis points')
+    measured,receipt = None,None
+    if mix and use_batches:
+        measured,receipt = measured_mix(budget['size'],mix,digest,report['candidates'])
     decisions = {}
     options = []
     for name in NAMES:
@@ -105,14 +128,26 @@ def select(goal):
         ns = max(row['medianNs'] for row in rows)
         allocated = max(row['allocatedBytes'] for row in rows)
         failed = []
-        if ns > budget['maxMedianNs']:
+        if max(ns,measured[name] if measured else 0) > budget['maxMedianNs']:
             failed.append('time')
         if allocated > budget['maxAllocatedBytes']:
             failed.append('allocation')
         decisions[name] = dict(worstMedianNs=ns,allocatedBytes=allocated,exceeded=failed)
+        # Weights only rank eligible sources. A rare slow case can still break the contract.
+        score = ns
+        if mix is not None:
+            score = sum(row['medianNs'] * mix[row['shape']] for row in rows)
+            decisions[name]['weightedEstimateNs'] = score / 10000
+        if measured:
+            score = measured[name]
+            decisions[name]['measuredBatchNs'] = score
         if not failed:
-            options.append((ns,allocated,name,files))
+            options.append((score,allocated,name,files))
     node = dict(contract=goal,measurements=digest,candidates=decisions)
+    if measured:
+        node.update(ranking='measuredBatch',batchEvidence=receipt)
+    elif mix:
+        node.update(ranking='weightedEstimate')
     if not options:
         return dict(node,route='outsideEvidence'),None
     _,_,name,files = min(options)
