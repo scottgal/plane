@@ -598,3 +598,23 @@ For completionOnly neither mismatch is feasible. Plane tries the smallest subset
 Removing the original comparison and repeating the proof still succeeds. The two completion tests suffice. The direct reader needed only the original comparison. The finalise reader reported eight after two bytes, while catchUp reported seven after eight. Those failures survived the concrete check.
 
 This spike only refines the recognised first-copy decision on the fixed fixture. It checks a stronger all-step invariant before accepting a result. Exhausting the available comparisons without a proof or concrete first-copy discrepancy yields unknown. Greedy deletion makes no global minimality claim. The selector remains unchanged.
+
+## Does a proof strategy transfer to another reader?
+
+Run `python3 fetch/composition/strategies.py --learn` to reproduce the [two saved strategies](stream/strategies.json). Run it without arguments for the [transfer comparison](stream/transfer-observed.json). To rebuild the separate [target fixture](stream/pending-observed.json), run `sh fetch/composition/run.sh --strategies`.
+
+The donors are direct and completionOnly. Each record associates a successful set of comparisons with the source binary digest, model, interval, consumer requirement and branch operands. The lookup excludes the target binary, matches scope and prefers readers branching on the same variables. Only recognised comparison names initialise the search. Plane extracts the target update and runs the induction and consumer checks again.
+
+The fifth reader, pendingOne, reports one during partial progress and eight when complete. On the two-byte first overlap the old reader reported zero, the new one reports one and neither reports eight. The strategy learnt from completionOnly works here because SingleCopy needs only the completion decision. A separate bounded check rejects pendingOne for exact history.
+
+| Target | Starting point | Distinct predicate sets checked | Refinement rounds including first attempt |
+| --- | --- | ---: | ---: |
+| pendingOne | Default | 7 | 3 |
+| pendingOne | Retrieved completionOnly | 3 | 1 |
+| pendingOne | Only direct available | 7 | 3 |
+| direct | Default | 1 | 1 |
+| direct | Retrieved completionOnly | 4 | 2 |
+
+These counts include the attempts to remove redundant predicates. They measure search work, not elapsed time or total solver cost. Each run starts with the same full-copy schedule on its target. The less useful strategy on direct forced another refinement before Plane recovered the original exact-count comparison. The early and missed completion controls still produced counterexamples.
+
+This tiny catalogue tests transfer within one eight-byte accounting model. The retrieval heuristic has one held-out reader. Selection and the wider composition checks are unchanged.

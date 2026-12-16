@@ -337,3 +337,9 @@ Next, can a failed proof direct refinement? Start with only coverage and count, 
 [Counterexample-guided refinement](fetch/composition/README.md#which-comparison-should-plane-add-next) distinguished two spurious completionOnly failures from genuine early and missed completion. After adding the comparisons needed for the decision, Plane could discard its initial exact-count comparison and still prove the contract.
 
 Next, can Plane retain the successful comparison set as a reusable proof strategy for another reader, while rechecking the new implementation and falling back to refinement when needed?
+
+## Can the corpus retain how to prove a computation?
+
+[Strategy transfer](fetch/composition/README.md#does-a-proof-strategy-transfer-to-another-reader) reused a predicate set on a separately compiled reader. The number of distinct sets checked fell from seven to three. Transferring the same strategy to direct raised it from one to four. Both runs checked the target IL and recovered the correct accounting guarantee.
+
+Next, can the updater's dependence on the previous count predict when to skip retrieval? Test against fresh implementations and include the cost of choosing a strategy.

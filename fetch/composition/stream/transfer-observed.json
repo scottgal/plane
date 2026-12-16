@@ -1,0 +1,78 @@
+{
+  "cold": {
+    "target": "58d3e7aea34ce72980c2555ac9e40b632b4a84b3d31a3da562f400c63dd503dd",
+    "source": null,
+    "analyses": 7,
+    "rounds": 3,
+    "status": "proved",
+    "retained": [
+      "coverage == length",
+      "count == length"
+    ],
+    "failure": null
+  },
+  "retrieved": {
+    "target": "58d3e7aea34ce72980c2555ac9e40b632b4a84b3d31a3da562f400c63dd503dd",
+    "source": "968156c68d485a200c449d43512786fab96501a59f00bfc6c71634c67b8d5bba",
+    "analyses": 3,
+    "rounds": 1,
+    "status": "proved",
+    "retained": [
+      "coverage == length",
+      "count == length"
+    ],
+    "failure": null
+  },
+  "exactOnly": {
+    "target": "58d3e7aea34ce72980c2555ac9e40b632b4a84b3d31a3da562f400c63dd503dd",
+    "source": "564b3e388620e63bebbfc403aa03f798ef9643de8d485abbfa671423add86f21",
+    "analyses": 7,
+    "rounds": 3,
+    "status": "proved",
+    "retained": [
+      "coverage == length",
+      "count == length"
+    ],
+    "failure": null
+  },
+  "reverseCold": {
+    "target": "564b3e388620e63bebbfc403aa03f798ef9643de8d485abbfa671423add86f21",
+    "source": null,
+    "analyses": 1,
+    "rounds": 1,
+    "status": "proved",
+    "retained": [
+      "coverage == count"
+    ],
+    "failure": null
+  },
+  "reverse": {
+    "target": "564b3e388620e63bebbfc403aa03f798ef9643de8d485abbfa671423add86f21",
+    "source": "968156c68d485a200c449d43512786fab96501a59f00bfc6c71634c67b8d5bba",
+    "analyses": 4,
+    "rounds": 2,
+    "status": "proved",
+    "retained": [
+      "coverage == count"
+    ],
+    "failure": null
+  },
+  "early": {
+    "target": "5b5119914d7dd5efaa48994a3ef0106162c4cf5e68351c1992cc7809eb2188ed",
+    "source": "564b3e388620e63bebbfc403aa03f798ef9643de8d485abbfa671423add86f21",
+    "analyses": 1,
+    "rounds": 1,
+    "status": "counterexample",
+    "retained": null,
+    "failure": "early"
+  },
+  "late": {
+    "target": "934b1ef706a7b9f354b9dbba4a414b33f7240c0a0cc4dce9cf1a50ecfcf23131",
+    "source": "564b3e388620e63bebbfc403aa03f798ef9643de8d485abbfa671423add86f21",
+    "analyses": 1,
+    "rounds": 1,
+    "status": "counterexample",
+    "retained": null,
+    "failure": "late"
+  }
+}

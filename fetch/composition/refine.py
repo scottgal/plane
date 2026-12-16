@@ -14,7 +14,7 @@ def mismatch(kind,position,count):
     return f'(and (>= {position} end) (distinct {count} (- end start)))'
 
 
-def refine(site,methods,entry,bounds,sample):
+def refine(site,methods,entry,bounds,sample,*,initial=None,stats=None):
     trace = []
     unknown = dict(status='unknown',trace=trace)
     if bounds != [4092,4100] or infer(methods,entry)['required'] != 'firstComplete':
@@ -26,11 +26,20 @@ def refine(site,methods,entry,bounds,sample):
     # Start with the reader terms. Defer comparisons using the consumer's
     # payload length until a particular spurious mismatch needs splitting.
     omitted = [pair for pair in Vocabulary(terms).pairs if 'length' in pair]
+    if initial is not None:
+        # Look up names in the target vocabulary. Only the choice of
+        # predicates transfers. No formula or previous conclusion is loaded.
+        names = {' == '.join(p):p for p in Vocabulary(terms).pairs}
+        if not initial or any(p not in names for p in initial):
+            return unknown
+        omitted = [pair for key,pair in names.items() if key not in initial]
     cache = {}
 
     def analyse(skip):
-        key = tuple(skip)
+        key = frozenset(skip)
         if key not in cache:
+            if stats is not None:
+                stats['analyses'] = stats.get('analyses',0)+1
             vocab = Vocabulary(terms,omit=skip)
             proof = close(update,vocab.sample(sample,8),vocab.states,vocab.relation)
             if proof['status'] != 'inductive':

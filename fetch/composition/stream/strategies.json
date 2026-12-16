@@ -1,0 +1,35 @@
+[
+  {
+    "scope": {
+      "model": "reader-i32-v1",
+      "bounds": [
+        4092,
+        4100
+      ],
+      "required": "firstComplete"
+    },
+    "source": "968156c68d485a200c449d43512786fab96501a59f00bfc6c71634c67b8d5bba",
+    "guards": [
+      "last"
+    ],
+    "predicates": [
+      "coverage == length",
+      "count == length"
+    ]
+  },
+  {
+    "scope": {
+      "model": "reader-i32-v1",
+      "bounds": [
+        4092,
+        4100
+      ],
+      "required": "firstComplete"
+    },
+    "source": "564b3e388620e63bebbfc403aa03f798ef9643de8d485abbfa671423add86f21",
+    "guards": [],
+    "predicates": [
+      "coverage == count"
+    ]
+  }
+]
