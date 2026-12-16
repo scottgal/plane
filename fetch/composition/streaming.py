@@ -8,7 +8,7 @@ import subprocess
 import sys
 from threading import Thread
 
-from copy_site import BASELINE, inspect_copy
+from copy_site import accepts, inspect_copy
 from assumptions import digest, experiment
 from recompose import challenge, handoff, requested
 from run import FETCH, HERE, OriginWithPattern, ThreadingHTTPServer
@@ -38,7 +38,14 @@ def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, 
     shutil.copy(FETCH/'Fetch.csproj', work/'Fetch.csproj')
     shutil.copy(SOURCE/'Program.cs.txt', work/'Program.cs')
     code = render(source, recipe)
-    if mutation == 'bypass':
+    if mutation in ('temporary','overwrite'):
+        marker = 'buffer.AsSpan(Source(first, offset), last - first)'
+        code = code.replace('result.AsSpan(Destination(first, last))', 'result.AsSpan(target)')
+        setup = 'var target = Destination(first, last);\n                '
+        if mutation == 'overwrite':
+            setup += 'target = End - last - target + target;\n                '
+        code = code.replace(marker, setup + marker)
+    elif mutation == 'bypass':
         marker = 'buffer.AsSpan(Source(first, offset), last - first)'
         code = code.replace('result.AsSpan(Destination(first, last))', 'result.AsSpan(End - last)')
         code = code.replace(marker, '_ = Destination(first, last);\n                ' + marker)
@@ -124,8 +131,7 @@ def select(recipe, rows):
         if name == 'Streamed':
             if row.get('proofs') != dict.fromkeys(OBLIGATIONS,'proved'):
                 continue
-            if row.get('copySite') != dict(matches=True, listingHash=digest(BASELINE.read_bytes()),
-                                            destinationCalls=1):
+            if not accepts(row.get('copySite')):
                 continue
         if row.get('outcomes') == EXPECTED:
             return name
@@ -144,7 +150,7 @@ def order_control(root, sdk, core, recipe, mutation):
     expected = {'ByteOrder'} if mutation == 'mirror' else set()
     proofs = prove(root,command[-1],core,refuted=expected)
     site = inspect_copy(root, command[-1])
-    if site['matches'] != (mutation == 'mirror') or site['destinationCalls'] != 1:
+    if accepts(site) != (mutation == 'mirror') or site['destinationCalls'] != 1:
         raise ValueError(site)
     # The same bytes pass in one chunk, swap halves in two, and reverse in eight.
     data = bytes(range(256)) * 17
@@ -199,6 +205,14 @@ def run(root,sdk,core,base,mode):
                                      proofs=prove(root,stale[-1],core,refuted=OBLIGATIONS - {'CopyBounds'}))
         report['mirroredReader'] = order_control(root,sdk,core,recipe,'mirror')
         report['bypassReader'] = order_control(root,sdk,core,recipe,'bypass')
+        report['overwriteReader'] = order_control(root,sdk,core,recipe,'overwrite')
+        work = root/'temporary'
+        cmd, binary = compile_reader(work,sdk,'Streamed',recipe,mutation='temporary')
+        temp = dict(binary=binary, proofs=prove(root,cmd[-1],core),
+                    copySite=inspect_copy(root,cmd[-1]), **probe(work,cmd,payload,recipe))
+        if temp['copySite']['matches'] or select(recipe,{'Streamed':temp}) != 'Streamed':
+            raise ValueError('Expected a distinct, eligible temporary-local implementation')
+        report['temporaryReader'] = temp
     return report
 
 

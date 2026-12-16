@@ -1,6 +1,7 @@
 import json
 import unittest
 
+from copy_site import BASELINE, accepts, evidence
 from streaming import SOURCE, EXPECTED, OBLIGATIONS, select, render, digest
 
 
@@ -90,6 +91,25 @@ class CrossingTests(StreamingTests):
         row['copySite'] = bypass['copySite']
         self.assertIsNone(select(self.recipe, self.rows))
 
+    def test_equivalent_temporary(self):
+        row = self.report['temporaryReader']
+        site = row['copySite']
+        self.assertFalse(site['matches'])
+        self.assertTrue(accepts(site))
+        self.assertIn('stloc.s 10', site['listing'])
+        self.assertIn('ldloc.s 10', site['listing'])
+        self.assertEqual(select(self.recipe,{'Streamed':row}), 'Streamed')
+        self.assertFalse(accepts(dict(site, listing=BASELINE.read_text())))
+        self.assertFalse(accepts(dict(site, listingHash='0'*64)))
+
+    def test_overwrite_loses_identity(self):
+        row = self.report['overwriteReader']
+        self.assertEqual(row['proofs'],dict.fromkeys(OBLIGATIONS,'proved'))
+        self.assertEqual(row['outputs'],self.report['bypassReader']['outputs'])
+        self.assertFalse(accepts(row['copySite']))
+        candidate = dict(self.report['temporaryReader'],copySite=row['copySite'])
+        self.assertIsNone(select(self.recipe,{'Streamed':candidate}))
+
     def test_order_is_independent_of_bounds(self):
         mirror = self.report['mirroredReader']
         expected = dict.fromkeys(OBLIGATIONS,'proved')
@@ -119,3 +139,20 @@ class GenerationTests(unittest.TestCase):
         proof = render('Proof', {'range':[4094,4105]})
         self.assertIn('copied == 11', proof)
         self.assertIn('(long)destination + count <= 11', proof)
+
+
+class FlowTests(unittest.TestCase):
+    def test_reject_unreviewed_changes(self):
+        baseline = BASELINE.read_text()
+        self.assertTrue(accepts(evidence(baseline)))
+        for old,new in [('IL_0080: ldloc.s 7','IL_0080: ldloc.s 8'),
+                        ('IL_007f: ldloc.2','IL_007f: ldloc.1'),
+                        ('IL_0075: sub','IL_0075: add'),
+                        ('IL_0075: sub','IL_0075: mul'),
+                        ('bge.s IL_009d','bge.s IL_0068'),
+                        ('brfalse.s IL_00a7','brfalse.s IL_009d'),
+                        ('IL_0099: sub','IL_0099: add'),
+                        ('IL_007b: stloc.s 10','IL_007b: stloc.s 7')]:
+            with self.subTest(change=new):
+                self.assertIn(old,baseline)
+                self.assertFalse(accepts(evidence(baseline.replace(old,new))))

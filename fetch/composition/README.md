@@ -221,7 +221,7 @@ The [recipe](stream/recipe.json) prefers Whole and allows 65,536 bytes of manage
 
 | Build | Managed bytes per read, five warm samples | Runtime cases passed |
 |---|---:|---:|
-| Whole | 10,486,312 to 10,494,384 | 23/23 |
+| Whole | 10,486,240 to 10,494,384 | 23/23 |
 | Streamed | 4,704 to 4,760 | 23/23 |
 | Streamed, .NET 11 NativeAOT | 4,704 | 23/23 |
 
@@ -243,7 +243,7 @@ In the [crossing replay](stream/crossing-observed.json) both managed readers and
 
 As a negative control, Plane compiled the new checks against the old reader. Four were refuted. CopyBounds now checks the actual offset helpers and correctly passes for either eight-byte interval. An old reader can fit its output array perfectly while extracting the wrong bytes. Selection also rejects saved observations for a different interval.
 
-Run `sh fetch/composition/run.sh --stream-crossing` for the experiment and all three negative controls. The generator specialises reviewed templates. This experiment covers two intervals and leaves arbitrary source synthesis open.
+Run `sh fetch/composition/run.sh --stream-crossing` for the experiment and its controls. The generator specialises reviewed templates. This experiment covers two intervals and leaves arbitrary source synthesis open.
 
 ## Can the reader put the right bytes in the wrong order?
 
@@ -269,6 +269,22 @@ Keep the helper correct. Call `Destination(first, last)`, discard its result and
 | Mirrored helper | ByteOrder refuted | Matches | Halves swapped |
 | Ignored helper result | 5 proved | Differs | Halves swapped |
 
-[Selection](streaming.py) now requires both kinds of evidence for Streamed. The [reviewed listing](stream/Read.il) loads the result array, first and last indices, calls Destination, then passes the returned offset straight to AsSpan. The [comparison](copy_site.py) checks the entire managed method listing from ILSpyCmd 10.1.0.8386, stripping indentation, empty lines and standalone comments. Both eight-byte recipes share this caller. A changed listing requires review even when the change is harmless.
+[Selection](streaming.py) now requires both kinds of evidence for Streamed. The [reviewed listing](stream/Read.il) loads the result array, first and last indices, calls Destination, then passes the returned offset straight to AsSpan. The original [comparison](copy_site.py) checked the entire managed method listing from ILSpyCmd 10.1.0.8386, stripping indentation, empty lines and standalone comments. Both eight-byte recipes share this caller. That first version rejected even a harmless temporary local.
 
-This is a strict fixture comparison. It cannot establish semantic equivalence for arbitrary IL or prove the generated native instructions. The NativeAOT replay still checks behaviour separately. Run `sh fetch/composition/run.sh --stream-crossing` to reproduce the [paired controls](stream/crossing-observed.json).
+The comparison remains specific to this fixture. It cannot establish semantic equivalence for arbitrary IL or prove the generated native instructions. The NativeAOT replay still checks behaviour separately. Run `sh fetch/composition/run.sh --stream-crossing` to reproduce the [paired controls](stream/crossing-observed.json).
+
+## Can a verified offset travel through a local?
+
+Move `Destination(first, last)` into a temporary before computing the source span. The Release compiler now stores the target in local 10, shifts the span to local 11 and changes branch addresses. The old listing comparison rejects it.
+
+The [analyser](copy_site.py) follows the IL stack and locals inside the straight-line copy block. At CopyTo it compares the reconstructed source and destination expressions with those in the reviewed method. It checks the surrounding instructions and branch targets after renumbering labels. Unknown operations, branches into the block and changes to the surrounding logic fail the check.
+
+| Managed variant | Five helper proofs | Exact listing | Copy expressions | 4 KiB read |
+|---|---|---|---|---|
+| Direct | Pass | Same | Same | Correct |
+| Temporary | Pass | Different | Same | Correct |
+| Overwritten temporary | Pass | Different | Different | Halves swapped |
+
+The overwrite uses `target = End - last - target + target`. It reads the verified value twice and cancels it out. Tracking whether a value was ever used would miss this. The analyser rejects the changed expression without needing to simplify the arithmetic. This also means it can reject harmless algebraic rewrites.
+
+The [crossing replay](stream/crossing-observed.json) retains the alternative listing so selection can recheck it. The temporary passed all 23 managed runtime cases. NativeAOT still exercises the original selected reader. This spike supports one extra integer local and the reviewed span operations. It leaves general control flow open.

@@ -19,8 +19,98 @@ def listing(tool, dll):
                      if s.strip() and not s.strip().startswith('//')) + '\n'
 
 
+# Only these exact signatures are modelled. All calls except CopyTo produce a value.
+SPAN = 'call valuetype [System.Runtime]System.Span`1<!!0> [System.Memory]System.MemoryExtensions::AsSpan<uint8>'
+COPY = ('call instance void valuetype [System.Runtime]System.Span`1<uint8>::'
+        'CopyTo(valuetype [System.Runtime]System.Span`1<!0>)')
+CALLS = {
+    'call int32 Reader::Source(int32, int32)': ('source', 2),
+    'call int32 Reader::Destination(int32, int32)': ('destination', 2),
+    SPAN+'(!!0[], int32, int32)': ('slice', 3),
+    SPAN+'(!!0[], int32)': ('tail', 2),
+    COPY: ('copy', 2),
+}
+
+
+def copy_expression(ops, span):
+    """Follow stack values through the one straight-line copy block."""
+    if any(ops.count(call) != 1 for call in CALLS):
+        raise ValueError('Expected each reviewed call exactly once')
+    stack = []
+    locals_ = {1:'buffer', 2:'result', 3:'offset', 7:'first', 8:'last'}
+    for op in ops:
+        if op in CALLS:
+            name, count = CALLS[op]
+            args = [stack.pop() for _ in range(count)]
+            stack.append((name, *reversed(args)))
+        elif op in ('add','sub'):
+            right = stack.pop()
+            stack.append((op,stack.pop(),right))
+        elif op == 'pop':
+            stack.pop()
+        elif op.startswith('ldc.i4 '):
+            stack.append(int(op.split()[1]))
+        elif m := re.fullmatch(r'ldloc(?:\.s |\.)(\d+)', op):
+            index = int(m[1])
+            if index == span:
+                raise ValueError(op)
+            stack.append(locals_[index])
+        elif op == f'ldloca.s {span}':
+            stack.append(('address',span))
+        elif op == f'stloc.s {span}':
+            locals_[span] = stack.pop()
+        elif span == 11 and op == 'stloc.s 10':
+            locals_[10] = stack.pop()
+        else:
+            raise ValueError(op)
+    if len(stack) != 1 or stack[0][:2] != ('copy',('address',span)):
+        raise ValueError('Unexpected copy arguments')
+    return locals_[span], stack[0][2]
+
+
+def normalise(text):
+    lines = text.splitlines()
+    slot = lines.index('[9] uint8[],') + 1
+    span = 10
+    if lines[slot] == '[10] int32,':
+        lines.pop(slot)
+        span = 11
+    if lines[slot] != f'[{span}] valuetype [System.Runtime]System.Span`1<uint8>':
+        raise ValueError('Unknown local layout')
+    lines[slot] = 'span local'
+    start, = [i+1 for i,line in enumerate(lines) if ': bge.s ' in line]
+    end, = [i+1 for i,line in enumerate(lines) if line.endswith(': '+COPY)]
+    if end <= start:
+        raise ValueError('Unexpected copy block')
+    ops = [line.split(': ',1)[1] for line in lines[start:end]]
+    expression = copy_expression(ops,span)
+    # Renumber only surviving labels. Any branch into the replaced block fails closed.
+    lines[start:end] = ['copy block']
+    labels = {line.split(':')[0]:str(i) for i,line in enumerate(lines) if line.startswith('IL_')}
+    outer = re.sub(r'IL_[0-9a-f]+', lambda m: labels[m[0]], '\n'.join(lines))
+    return outer, expression
+
+
+def evidence(actual):
+    baseline = BASELINE.read_text()
+    try:
+        equivalent = normalise(actual) == normalise(baseline)
+    except (ValueError, KeyError, IndexError, TypeError):
+        equivalent = False
+    result = dict(matches=actual == baseline, flowMatches=equivalent,
+                  listingHash=hashlib.sha256(actual.encode()).hexdigest(),
+                  destinationCalls=actual.count('Reader::Destination('))
+    if equivalent and actual != baseline:
+        result['listing'] = actual
+    return result
+
+
+def accepts(site):
+    if not isinstance(site,dict) or not site.get('flowMatches'):
+        return False
+    text = site.get('listing', BASELINE.read_text())
+    return isinstance(text,str) and site == evidence(text)
+
+
 def inspect_copy(root, dll):
-    actual = listing(root/'tools/ilspycmd', dll)
-    return dict(matches=actual == BASELINE.read_text(),
-                listingHash=hashlib.sha256(actual.encode()).hexdigest(),
-                destinationCalls=actual.count('Reader::Destination('))
+    return evidence(listing(root/'tools/ilspycmd', dll))
