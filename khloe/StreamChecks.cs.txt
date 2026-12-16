@@ -1,0 +1,101 @@
+using System.Net;
+
+const int limit = 10 * 1024 * 1024;
+var payload = new byte[limit + 16384];
+new Random(42).NextBytes(payload);
+
+async Task<(string Signal, long Consumed, int Calls)> Run(bool wide, int length, int split,
+    string fault, int failOnCall = 0, int? originalLimit = null)
+{
+    var output = new List<byte> { 17, 91 };
+    Exception error = fault == "collision" ?
+        new InvalidOperationException("Remote page exceeds size limit.") : new IOException("interrupted");
+    var stream = new Probe(payload, length, split, fault, error, output, failOnCall);
+    using var content = new Input(stream);
+    string signal;
+    try
+    {
+        if (originalLimit is int bound)
+        {
+            output.AddRange(await Original.ReadBodyWithLimitAsync(content, bound));
+            signal = "accept";
+        }
+        else signal = await Projection.ReadAsync(content, output, wide) ? "accept" : "reject";
+    }
+    catch (Exception ex) when (ReferenceEquals(ex, error))
+    {
+        signal = "interrupt";
+    }
+    catch (InvalidOperationException) when (originalLimit.HasValue && stream.Consumed > originalLimit)
+    {
+        signal = "reject";
+    }
+    var bytes = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(output);
+    if (!stream.Closed || stream.Width != (wide ? 16384 : 8192) ||
+        bytes[0] != 17 || bytes[1] != 91 ||
+        !bytes[2..].SequenceEqual(payload.AsSpan(0, signal == "accept" ? length : 0)))
+        throw new Exception("Width, disposal or publication mismatch");
+    return (signal, stream.Consumed, stream.Calls);
+}
+
+var pairs = 0;
+foreach (var length in new[] { 0, 1, 8191, 8192, 8193, 2097153, limit - 1, limit, limit + 1, payload.Length })
+foreach (var split in new[] { 7013, 16384 })
+foreach (var fault in new[] { "none", "io", "collision", "dispose" })
+{
+    var expected = fault == "dispose" ? "interrupt" : length > limit ? "reject" :
+        fault == "none" ? "accept" : "interrupt";
+    var original = await Run(true, length, split, fault, originalLimit: limit);
+    if (original.Signal != expected) throw new Exception($"Unexpected original: {original}");
+    foreach (var wide in new[] { true, false })
+    {
+        var result = await Run(wide, length, split, fault);
+        if ((wide && result != original) || result.Signal != expected || (length <= limit ? result.Consumed != length : result.Consumed <= limit))
+            throw new Exception($"length={length} split={split} fault={fault} wide={wide} result={result}");
+    }
+    pairs++;
+}
+Console.WriteLine($"{pairs} cases matched the original, both projections and the independent oracle");
+var before = await Run(true, 2097153, 16384, "none", originalLimit: 2097152);
+var after = await Run(false, 2097153, 16384, "none");
+if (before.Signal != "reject" || after.Signal != "accept") throw new Exception("Limit not rebound");
+Console.WriteLine($"2 MiB + 1: {before.Signal} at original call site vs {after.Signal} under recipe");
+var large = await Run(true, payload.Length, 16384, "none");
+var small = await Run(false, payload.Length, 16384, "none");
+if (large.Consumed - small.Consumed != 8192) throw new Exception("Expected different read-ahead");
+Console.WriteLine($"Oversize consumed {large.Consumed} vs {small.Consumed}");
+var late = await Run(true, payload.Length, 16384, "none", 642);
+var early = await Run(false, payload.Length, 16384, "none", 642);
+if (late.Signal != "reject" || early.Signal != "interrupt") throw new Exception("Missing counterexample");
+Console.WriteLine($"Fault on read 642: {late} vs {early}");
+
+sealed class Input(Stream stream) : HttpContent
+{
+    protected override Task<Stream> CreateContentReadStreamAsync() => Task.FromResult(stream);
+    protected override bool TryComputeLength(out long length) { length = 0; return false; }
+    protected override Task SerializeToStreamAsync(Stream s, TransportContext? c) => throw new NotSupportedException();
+}
+
+sealed class Probe(byte[] payload, int length, int split, string fault, Exception error,
+    List<byte> output, int failOnCall) : MemoryStream(payload, 0, length, false)
+{
+    public int Calls, Width, Consumed;
+    public bool Closed;
+    public override ValueTask<int> ReadAsync(Memory<byte> target, CancellationToken token = default)
+    {
+        if (output.Count != 2 || Consumed > 10485760 || Closed) throw new Exception("Early publication or extra read");
+        Width = Math.Max(Width, target.Length);
+        if (++Calls == failOnCall || (Consumed == Length && fault is "io" or "collision")) throw error;
+        var count = Read(target.Span[..Math.Min(split, target.Length)]);
+        Consumed += count;
+        return ValueTask.FromResult(count);
+    }
+
+    public override ValueTask DisposeAsync()
+    {
+        Closed = true;
+        if (output.Count != 2) throw new Exception("Published before disposal");
+        if (fault == "dispose") throw error;
+        return base.DisposeAsync();
+    }
+}

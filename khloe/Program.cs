@@ -3,8 +3,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-if (args.Length != 1 || args[0] is not ("contract" or "generate" or "repair" or "guided" or "transfer" or "steps" or "render" or "roundtrip" or "emit" or "test"))
-    throw new ArgumentException("Run from Plane root with contract, generate, repair, guided, transfer, steps, render, roundtrip, emit or test");
+if (args is not ["specialise", _, _] && (args.Length != 1 || args[0] is not ("contract" or "generate" or "repair" or "guided" or "transfer" or "steps" or "render" or "roundtrip" or "emit" or "test")))
+    throw new ArgumentException("Run from Plane root with contract, generate, repair, guided, transfer, steps, render, roundtrip, emit, test or specialise FILE METHOD");
 
 var recipe = JsonNode.Parse(File.ReadAllText("web/publication.recipe.json"))!;
 var expected = JsonNode.Parse("""
@@ -41,6 +41,11 @@ string Exit(string outcome)
 }
 
 if (!Partition(rows)) throw new InvalidDataException("Missing or overlapping decision");
+if (args is ["specialise", var file, var method])
+{
+    Console.WriteLine(Specialise.Project(File.ReadAllText(file), method, limit, cap));
+    return;
+}
 if (args[0] == "emit")
 {
     Console.WriteLine(new StagedReader(rows[0].Max).Emit());

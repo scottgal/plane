@@ -93,3 +93,9 @@ Can we extract the staging strategy from a different existing implementation and
 [Three formerly unresolved readers](corpus/README.md#a-limit-belongs-to-a-call) share the same parameterised decision. Binding each call separately exposed two limits. A 2 MiB prefix and one more byte separate the Markdown caller from the image callers. The original 10 MiB recipe agrees with the latter on the size decision alone. The tests also reversed the requested limit, so neither policy is privileged.
 
 Can we reuse the parameterised reader by specialising the limit from the recipe, independently of its original callers? Require evidence for how exceptions map to Boolean rejection, and establish whether a 16 KiB buffer can be narrowed without changing the publication policy. Keep dynamic call sites unresolved.
+
+## Reader specialisation review
+
+[The LucidView replay](khloe/STREAM.md) separated rebinding, signal translation and read width. Both projections and the source reader agreed with the oracle on 80 cases at 10 MiB. But read-ahead differed, and a scheduled fault on call 642 produced rejection at one width and interruption at the other.
+
+Which facts about a source allow reuse across chunk sizes? Compare byte-position faults with call-count faults and explicitly model whether consumption is observable. A query missing these assumptions should still find the candidate, but should withhold the equivalence claim.

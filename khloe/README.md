@@ -1,5 +1,7 @@
 # Khloe · Can we get the same contract back?
 
+[Specialising a real LucidView reader](STREAM.md) tests which guarantees survive a different read size.
+
 Suppose Plane needs a C# reader and the available catalogue only contains Python. Can a generator fill that gap? The test of reversibility is whether we can recover the same decisions from the resulting source. Variable names and formatting can disappear.
 
 Run `sh khloe/run.sh` from Plane's root with .NET 10 and Z3 on PATH. This replays four inspected snapshots without a model. The failing examples are regression tests.
