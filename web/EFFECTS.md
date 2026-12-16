@@ -1,5 +1,7 @@
 # When can we generate the glue?
 
+[Distinguishing identical exceptions and reusing an earlier solution](ORIGIN.md)
+
 A caller can keep every byte private on failure and still do the wrong thing. The [recipe](publication.recipe.json) requires a normal True result on success, False on a size rejection, and an OSError on an interrupted read. Both failures must leave the output untouched.
 
 The earlier [publication experiment](PUBLICATION.md) told the analyser how the reader would exit. This time [Plane reads the generated Python loop](reader_effects.py). It checks the initial counter, positive chunk bounds, cumulative update, rejection before the write and the final return. It extracts how success and oversize are signalled. The iterator supplies the interruption behaviour as an explicit assumption. A rejected input must have at least one prior write because the first allowed chunk cannot exceed the total limit. Empty input and interruption before the first chunk have no writes.

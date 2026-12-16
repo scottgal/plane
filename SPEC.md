@@ -1,6 +1,6 @@
 # Which bit of code did the test exercise?
 
-Living research spec · 16 December 2026 · Reader outcome spike complete
+Living research spec · 16 December 2026 · Error origin and reuse spike complete
 
 [Original question and frozen protocol](SPIKE-01.md) · [Results and counterexamples](RESULTS.md)
 
@@ -51,3 +51,10 @@ The reader's outcome summary was still supplied by hand. Can we derive that summ
 [Three readers and eight callers](web/EFFECTS.md) showed why a composition needs both an output policy and a signal contract. Plane inferred the size-rejection and success signals from the Python loop. Interruption and sink behaviour remain assumptions. The simplest generated handler worked when the incoming stream could fail only with OSError. An iterator ValueError was misclassified as a size rejection. Keep that negative example even though the current recipe excludes it.
 
 Can we recover the distinction at the point where the reader detects oversize? Try a dedicated rejection type or a tagged result. Hold the acceptance criteria fixed. Inject the same exception type from both the input and the size check, and require that an unrelated input error survives. Reject any candidate that relies on exception message text.
+
+
+## Error origin review
+
+[Rewriting the recognised size rejection](web/ORIGIN.md) preserved unrelated input errors. When the reader had to stay intact, observing the remaining budget worked within the recognised loop. Identifying iterator exceptions alone failed on an invalid chunk. Keep both counterexamples. All four local rewrites matched the earlier assembly after parsing. Prefer reusing that solution under the same recipe and recheck its obligations.
+
+The next question is whether we can make this decision before generating the alternatives. Mix the earlier assembly with close but incompatible neighbours. Change one requirement at a time, including chunk size, publication policy and provenance constraints. Can Plane retrieve the simplest admissible assembly or report that none qualifies? Record which obligation removed each candidate.

@@ -1,0 +1,79 @@
+{
+  "budgetChecks": [
+    "unsat",
+    "unsat"
+  ],
+  "negativeControls": [
+    "old handler swallowed an iterator ValueError",
+    "iterator-only tagging swallowed the invalid-chunk ValueError"
+  ],
+  "checksPerSource": {
+    "validOrFaulting": 14,
+    "invalidChunks": 4
+  },
+  "plans": {
+    "site": {
+      "checks": 72,
+      "sources": [
+        {
+          "error": "OSError",
+          "message": "limit",
+          "original": "f17f516d7a9d5c9d259845f79ed0bed5abd5ff080bcce88dbf9ffea00f585134",
+          "assembled": "5c61c41ffffaec93210a189e18969aceb9d8e19f25cc6dce2f071e8e941cca93"
+        },
+        {
+          "error": "OSError",
+          "message": "unrelated text",
+          "original": "2ad10147c86b56459866265349efb1b2204f871fd4938b9fa65869e79295a90a",
+          "assembled": "5c61c41ffffaec93210a189e18969aceb9d8e19f25cc6dce2f071e8e941cca93"
+        },
+        {
+          "error": "ValueError",
+          "message": "limit",
+          "original": "a1f05c65f99804da87d9bbe2178d954541ff941b552938eca4302d01f19c641f",
+          "assembled": "5c61c41ffffaec93210a189e18969aceb9d8e19f25cc6dce2f071e8e941cca93"
+        },
+        {
+          "error": "ValueError",
+          "message": "unrelated text",
+          "original": "730be4b6aa05b539d89c14dd2ca490ca5cd3c001a841a71ccfba7176fcb0e07c",
+          "assembled": "5c61c41ffffaec93210a189e18969aceb9d8e19f25cc6dce2f071e8e941cca93"
+        }
+      ]
+    },
+    "boundary": {
+      "checks": 72,
+      "sources": [
+        {
+          "error": "OSError",
+          "message": "limit",
+          "original": "f17f516d7a9d5c9d259845f79ed0bed5abd5ff080bcce88dbf9ffea00f585134",
+          "assembled": "2a87be277d0486d3b0aa2650a63ed72418703eac27e0fafb0477861bef40f9bc"
+        },
+        {
+          "error": "OSError",
+          "message": "unrelated text",
+          "original": "2ad10147c86b56459866265349efb1b2204f871fd4938b9fa65869e79295a90a",
+          "assembled": "ee213bb05c37273a7e278d98e15a906ac50bf9b61eb0a91965cb22549cc774ac"
+        },
+        {
+          "error": "ValueError",
+          "message": "limit",
+          "original": "a1f05c65f99804da87d9bbe2178d954541ff941b552938eca4302d01f19c641f",
+          "assembled": "8e3e25d59b59d8f9a7edb43d05c11d8b7f13684551373521623ed053405179bc"
+        },
+        {
+          "error": "ValueError",
+          "message": "unrelated text",
+          "original": "730be4b6aa05b539d89c14dd2ca490ca5cd3c001a841a71ccfba7176fcb0e07c",
+          "assembled": "e92983fff8bd2e4296dcc6cce9d9550f3f980594dfb729579d3f0b69d8fd7b88"
+        }
+      ]
+    }
+  },
+  "reuse": {
+    "matches": 4,
+    "priorSolution": "d95ccee235fa49b48fb4d2c7f3845de6040a96d70944fb7d2097468f6610b57b",
+    "additionalChecks": 18
+  }
+}

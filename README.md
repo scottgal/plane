@@ -1,5 +1,7 @@
 # plane - a very clean tree
 
+[Distinguishing identical exceptions and reusing an earlier solution](web/ORIGIN.md)
+
 [Deriving reader outcomes and testing generated glue](web/EFFECTS.md)
 
 [Choosing an adapter from a recipe](web/PUBLICATION.md) · [Following the response limit across chunks](web/STATE.md)

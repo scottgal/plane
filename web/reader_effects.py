@@ -75,7 +75,7 @@ def signal(stmt):
     return 'raise '+exc.func.id
 
 
-def recognise(source):
+def analyse_loop(source):
     tree=ast.parse(source)
     require(len(tree.body)==1 and isinstance(tree.body[0], ast.FunctionDef))
     fn=tree.body[0]
@@ -113,7 +113,12 @@ def recognise(source):
             and isinstance(test.ops[0],(ast.Gt,ast.GtE)))
     limit=integer(test.comparators[0])-int(isinstance(test.ops[0],ast.GtE))
     require(0<cap<=limit and isinstance(emit,ast.Expr) and call(emit.value,write,chunk))
-    return Summary(cap,limit,signal(done),signal(oversize))
+    return Summary(cap,limit,signal(done),signal(oversize)),tree,oversize
+
+
+def recognise(source):
+    summary,_,_=analyse_loop(source)
+    return summary
 
 
 def infer(source):
