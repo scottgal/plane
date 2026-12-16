@@ -451,3 +451,9 @@ Next, can we turn the caller's general rule into the acceptance criterion and re
 [Contract acceptance](intervals/README.md#does-the-last-candidate-actually-meet-the-contract) checked three explicit alternatives. Positive shared volume admitted two predicates. Counting every contact contradicted the test's required conflict count. Counting Y-face contact in either direction agreed with that count but refuted every supported survivor. The single candidate left by the earlier example failed on swapped inputs. An out-of-catalogue control satisfied the predicate.
 
 Next, can Plane propose a minimal source change for the missing capability, then establish its obligations against the contract and the complete application test before admitting it?
+
+## Does the next request need a generator?
+
+[Khloe's single-edit experiment](intervals/README.md#can-khloe-fill-that-gap-once) found a candidate on proposal sixteen, recovered its model, verified the Y-face contract and ran the packing suite in a temporary checkout. The next identical query retrieved the saved source without launching any tools. This covers one expression in its pinned host.
+
+Next, can a different recipe reuse this implementation when its assumptions fall within the evidence, without requiring the same recipe digest?

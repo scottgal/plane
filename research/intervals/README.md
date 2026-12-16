@@ -189,3 +189,30 @@ python3 verify_acceptance.py
 [The saved report](acceptance.json) includes seven replayed counterexamples. In particular, otherAxis answers the earlier Y question correctly under the third rule. Swapping the arguments immediately breaks it. A control outside the catalogue makes both Y comparisons inclusive. Its extracted predicate satisfies the third rule. This control checks that the rule is achievable. It has not passed through the full application recipe.
 
 A noMatch result applies only to the supported shortlist that passed the existing test and distinct-origins check. A conflict calls for revisiting the requirements. If no candidate qualifies and a solver check is unknown, the result is unresolved. These conclusions apply to the extracted mathematical predicates with the pinned source and input bounds. They say nothing about arbitrary code, invalid inputs or the rest of the packing application.
+
+## Can Khloe fill that gap once?
+
+From research/intervals the checked-in [generated catalogue](generated) can be queried offline with Python.
+
+```sh
+python3 resolve.py volume
+python3 resolve.py contact
+python3 resolve.py y-face
+```
+
+The first query finds the existing implementations. The second reports conflicting requirements. The third retrieves the saved C# expression. To start with an empty catalogue, install the packing test prerequisites described above and run the following.
+
+```sh
+dotnet build ../khloe -c Release
+dotnet build ../Plane.csproj -c Release
+catalogue=$(mktemp -d)
+python3 resolve.py y-face --catalogue "$catalogue"
+python3 resolve.py y-face --catalogue "$catalogue"
+python3 -m unittest verify_resolve
+```
+
+[The resolver](resolve.py) invokes [Khloe](../khloe/BoxEdits.cs) only for a demonstrated gap. This is a deterministic generator. Roslyn locates the comparison tokens in each of the three shortlisted predicates. Each proposal flips exactly one strict or inclusive comparison, leaving the wider arithmetic intact. The harness independently restricts the text to that edit set before compilation.
+
+Plane translated each proposal back to a model. The first fifteen disagreed with the required rule. The sixteenth changed the other Y comparison in otherAxis. Z3 found no disagreement for valid inputs. In a temporary checkout of the pinned packing revision the harness replaced the original predicate and ran all 49 tests. It extended the existing packing test with a distinct-position check and 125 unit cube placements calculated from the shared lengths. All passed.
+
+The entry contains the source expression, parent, packing revision, model and contract fingerprints, test count and proposal outcomes. The expression depends on the original types, validation and method context. [Packing licence](generated/packing.LICENSE). Reuse is exact, keyed by revision, recipe evidence and contract. The cache assumes a trusted local directory. Its digest detects accidental changes. It does not certify the issuer or establish that a new runtime satisfies earlier assumptions. The tests check that a failed application run cannot register an entry and that reuse launches no external process.

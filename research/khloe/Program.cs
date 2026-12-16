@@ -3,6 +3,12 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
+if (args is ["box-edits"])
+{
+    Console.WriteLine(JsonSerializer.Serialize(BoxEdits.Propose(Console.In.ReadToEnd())));
+    return;
+}
+
 if (args is not ["emit-fetch", _] && args is not ["specialise", _, _] && (args.Length != 1 || args[0] is not ("contract" or "generate" or "repair" or "guided" or "transfer" or "steps" or "render" or "roundtrip" or "emit" or "emit-il" or "emit-fetch" or "test")))
     throw new ArgumentException("Run from Plane root with contract, generate, repair, guided, transfer, steps, render, roundtrip, emit, emit-il, emit-fetch, test or specialise FILE METHOD");
 

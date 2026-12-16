@@ -1,0 +1,32 @@
+{
+  "digest": "b444230f1bbf5203b17a8e9613ba5503b23576bb114200160edf077914d172b9",
+  "entry": {
+    "rule": "y-face",
+    "contractHash": "581aed4d49c06e7119d79c6e3e78ccbd852a0dfa49468827f30322daf5d1bc0a",
+    "recipeHash": "6f8fdea484a7693f5b0959c77a080e6b8abcb81d76af14cd9a70a7f7ec060ac9",
+    "revision": "f8e9ffd69bdd9392012ee71bb5e40112ba2f9544",
+    "parent": "otherAxis",
+    "placements": 125,
+    "attempts": [
+      "refuted",
+      "refuted",
+      "refuted",
+      "refuted",
+      "refuted",
+      "refuted",
+      "refuted",
+      "refuted",
+      "refuted",
+      "refuted",
+      "refuted",
+      "refuted",
+      "refuted",
+      "refuted",
+      "refuted",
+      "proved"
+    ],
+    "testsPassed": 49,
+    "modelHash": "6e1a066106cd7ff41b06d21f126cc7d5efd71c57f1a02d7a5fd8be0cca4362d3",
+    "source": "a.Position.X < (long)b.Position.X + b.Size.Width &&\n               b.Position.X < (long)a.Position.X + a.Size.Width &&\n               a.Position.Y <= (long)b.Position.Y + b.Size.Depth &&\n               b.Position.Y <= (long)a.Position.Y + a.Size.Depth &&\n               a.Position.Z < (long)b.Position.Z + b.Size.Height &&\n               b.Position.Z < (long)a.Position.Z + a.Size.Height"
+  }
+}
