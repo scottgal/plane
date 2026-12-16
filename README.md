@@ -1,5 +1,7 @@
 # plane - a very clean tree
 
+[Run Plane Fetch](fetch/README.md) · [Small decision models on an RTX A4000](decision/README.md)
+
 [Reader performance budgets](khloe/perf/README.md) · [Solver-generated stream faults](khloe/STREAM.md#generate-the-fault-from-observed-runs)
 
 [Search the local repository corpus](corpus/README.md) with `python3 corpus/index.py FetchAsync --repo lucidrag`.

@@ -1,0 +1,180 @@
+{
+  "model": "d3:9b",
+  "inverse": true,
+  "digest": "0f459473f0351636a127ca79c3206930f2d2cd79e4690b14f832fe450e3be563",
+  "vram": 10579670465,
+  "loaded": 10579670465,
+  "fixtureHash": "5eb9a8d00f00be92cb264df1cc8d188c510ccf6c4698efd9aedba2a868a7b607",
+  "correct": 16,
+  "medianMs": 95.85,
+  "rows": [
+    {
+      "adapter": "first",
+      "event": "success",
+      "expected": false,
+      "score": 0.024882571755869838,
+      "ms": 87.4
+    },
+    {
+      "adapter": "first",
+      "event": "rejection",
+      "expected": false,
+      "score": 0.03139141767315594,
+      "ms": 88.2
+    },
+    {
+      "adapter": "first",
+      "event": "interruption",
+      "expected": false,
+      "score": 0.1389927827488559,
+      "ms": 107.5
+    },
+    {
+      "adapter": "second",
+      "event": "success",
+      "expected": false,
+      "score": 0.22901667009221668,
+      "ms": 101.4
+    },
+    {
+      "adapter": "second",
+      "event": "rejection",
+      "expected": true,
+      "score": 0.9900196812532236,
+      "ms": 101.8
+    },
+    {
+      "adapter": "second",
+      "event": "interruption",
+      "expected": true,
+      "score": 0.8287127200026912,
+      "ms": 94.3
+    },
+    {
+      "adapter": "third",
+      "event": "success",
+      "expected": false,
+      "score": 0.5655033218276372,
+      "ms": 96.7
+    },
+    {
+      "adapter": "third",
+      "event": "rejection",
+      "expected": false,
+      "score": 0.20111146780981148,
+      "ms": 95.1
+    },
+    {
+      "adapter": "third",
+      "event": "interruption",
+      "expected": true,
+      "score": 0.2800814827226954,
+      "ms": 105.3
+    },
+    {
+      "adapter": "fourth",
+      "event": "success",
+      "expected": false,
+      "score": 0.8656608697690973,
+      "ms": 95.4
+    },
+    {
+      "adapter": "fourth",
+      "event": "rejection",
+      "expected": false,
+      "score": 0.7334667618367614,
+      "ms": 93.6
+    },
+    {
+      "adapter": "fourth",
+      "event": "interruption",
+      "expected": false,
+      "score": 0.7090795334140156,
+      "ms": 92.9
+    },
+    {
+      "adapter": "fifth",
+      "event": "success",
+      "expected": false,
+      "score": 0.019784530195637424,
+      "ms": 96.7
+    },
+    {
+      "adapter": "fifth",
+      "event": "rejection",
+      "expected": false,
+      "score": 0.03239861065420052,
+      "ms": 95.3
+    },
+    {
+      "adapter": "fifth",
+      "event": "interruption",
+      "expected": false,
+      "score": 0.0469850168739413,
+      "ms": 93.8
+    },
+    {
+      "adapter": "sixth",
+      "event": "success",
+      "expected": false,
+      "score": 0.8709397188908147,
+      "ms": 96.1
+    },
+    {
+      "adapter": "sixth",
+      "event": "rejection",
+      "expected": true,
+      "score": 0.9672681602568485,
+      "ms": 96.0
+    },
+    {
+      "adapter": "sixth",
+      "event": "interruption",
+      "expected": true,
+      "score": 0.8919579047902637,
+      "ms": 96.0
+    },
+    {
+      "adapter": "seventh",
+      "event": "success",
+      "expected": false,
+      "score": 0.7692343264841204,
+      "ms": 104.3
+    },
+    {
+      "adapter": "seventh",
+      "event": "rejection",
+      "expected": true,
+      "score": 0.9544459533797219,
+      "ms": 100.2
+    },
+    {
+      "adapter": "seventh",
+      "event": "interruption",
+      "expected": false,
+      "score": 0.8664983154939951,
+      "ms": 101.5
+    },
+    {
+      "adapter": "eighth",
+      "event": "success",
+      "expected": false,
+      "score": 0.037714851652731814,
+      "ms": 95.7
+    },
+    {
+      "adapter": "eighth",
+      "event": "rejection",
+      "expected": false,
+      "score": 0.04743677457439455,
+      "ms": 93.2
+    },
+    {
+      "adapter": "eighth",
+      "event": "interruption",
+      "expected": false,
+      "score": 0.2686849935738673,
+      "ms": 93.8
+    }
+  ]
+}

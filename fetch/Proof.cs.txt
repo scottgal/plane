@@ -1,0 +1,33 @@
+[AttributeUsage(AttributeTargets.Method)]
+sealed class ProveAttribute : Attribute;
+static class Prove
+{
+    public static void Assume(bool condition) { }
+}
+static class Proof
+{
+    const int Limit = 10 * 1024 * 1024;
+
+    [Prove]
+    static bool Step(int offset, int chunk)
+    {
+        Prove.Assume(offset >= 0 && offset <= Limit && chunk >= 1 && chunk <= 8192);
+        return Download.Reject(offset, chunk) == (chunk > Limit - offset);
+    }
+
+    [Prove]
+    static bool IncompleteNeverPublishes(int bytes, long declared, bool digestMatches) =>
+        !Download.CanPublish(false, bytes, declared, digestMatches);
+
+    [Prove]
+    static bool CorruptionNeverPublishes(int bytes, long declared, bool eof) =>
+        !Download.CanPublish(eof, bytes, declared, false);
+
+    [Prove]
+    static bool LengthAndLimit(int bytes, long declared)
+    {
+        if (bytes < 0 || bytes > Limit) return !Download.CanPublish(true, bytes, declared, true);
+        var expected = declared == -1 || declared == (long)bytes;
+        return Download.CanPublish(true, bytes, declared, true) == expected;
+    }
+}

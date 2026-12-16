@@ -111,3 +111,9 @@ Can we reduce allocations on rejection without losing all-or-nothing publication
 [DotNetProve checked the emitted IL](khloe/il/README.md) and replayed a boundary error and an overflow. The guard proof depends on the input contract. Removing the count bound makes the same compiled addition unsafe. The jagged-array publication check was skipped.
 
 Can we verify the publication decision on a smaller state representation and separately demonstrate that the real adapter implements that transition? Preserve the distinction between the abstract state proof and the unresolved collection and iteration behaviour.
+
+## Stopping point · Plane Fetch
+
+[The batch fetch application](fetch/README.md) consumes generated code for bounded streaming, private staging and publication decisions. The loopback tests cover failure preservation and conditional refresh. A separate proof build checks four scalar obligations. The model comparison remains offline. [D3 4B](decision/README.md) was the strongest of three sizes on paired publication questions, including a consistent wrong answer. Keep execution and proof responsible for acceptance.
+
+This establishes one working use of a recognised capability with a hand-written template and application glue. It does not establish automatic synthesis of a complete app from arbitrary indexed tests.
