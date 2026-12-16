@@ -1,0 +1,15 @@
+internal static class Rank
+{
+    // Each count excludes the endpoint itself. An end always follows its own start.
+    internal static int Start(int start, int otherStart, int otherEnd) =>
+        (otherStart < start ? 1 : 0) + (otherEnd < start ? 1 : 0);
+
+    internal static int End(int end, int otherStart, int otherEnd) =>
+        1 + (otherStart < end ? 1 : 0) + (otherEnd < end ? 1 : 0);
+
+    internal static bool Clash(int a, int s, int e, int b, int t, int u)
+    {
+        int x = Start(s, t, u), y = Start(t, s, e);
+        return Calendar.Decide(a, x, End(e, t, u) - x, b, y, End(u, s, e) - y);
+    }
+}

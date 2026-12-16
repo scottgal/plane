@@ -1,0 +1,26 @@
+[AttributeUsage(AttributeTargets.Method)]
+sealed class ProveAttribute : Attribute;
+static class Prove
+{
+    public static void Assume(bool condition) { }
+}
+
+static class RankSpecs
+{
+    [Prove]
+    public static bool WithinBounds(int s, int e, int t, int u)
+    {
+        Prove.Assume(s < e && t < u);
+        int start = Rank.Start(s, t, u), end = Rank.End(e, t, u);
+        return start >= 0 && start < end && end <= 3;
+    }
+
+    [Prove]
+    public static bool SameDecision(int a, int s, int e, int b, int t, int u)
+    {
+        Prove.Assume(a >= 0 && b >= 0 && s < e && t < u);
+        int later = s > t ? s : t;
+        int earlier = e < u ? e : u;
+        return Rank.Clash(a, s, e, b, t, u) == (a == b && later < earlier);
+    }
+}

@@ -1,0 +1,7 @@
+    public static bool Clash(DateTimeOffset origin, Reservation first, Reservation second)
+    {
+        var a = Project(first, origin);
+        var b = Project(second, origin);
+        return Rank.Clash(a.Technician, a.Start, checked(a.Start + a.Duration),
+                          b.Technician, b.Start, checked(b.Start + b.Duration));
+    }

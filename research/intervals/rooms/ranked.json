@@ -1,0 +1,14 @@
+{
+  "minutes": 5,
+  "days": 7,
+  "slots": 2016,
+  "maxEnd": 1440,
+  "parent": "fb12aa45ce3f2e6abafc8a7162b7156c6109f66cc09ab49e5cf92d2cf68584b9",
+  "adapter": "endpointRank",
+  "mappedMaxEnd": 3,
+  "adapterProof": "81a242a79ae71c84b5c5d6a61a3fba9675833521e63322bcb51465f4e0151972",
+  "status": "checked",
+  "clientHash": "e444fb8d1962ed784e3da95c94f09e48c6ff168fe07eadf38e3fc1e9a55bd35d",
+  "comparisons": 213444,
+  "referenceRevision": "f8e9ffd69bdd9392012ee71bb5e40112ba2f9544"
+}

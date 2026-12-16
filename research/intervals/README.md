@@ -325,3 +325,22 @@ Both bookings use room 7. The second starts at 10:30 UTC, so the answer is clash
 The [recorded run](rooms/observed.json) agreed on 213,444 ordered booking pairs using two rooms and selected boundaries around midnight. It also rejected six invalid reservations. The emitted application contains the exact saved Calendar.cs, the new caller, its console and the original licence. The packing project is absent. The prior IL evidence covers the scalar only. The timestamp conversion has comparison tests and a supplied mapping, with no IL proof.
 
 This remains a single-entry trusted catalogue. We check the saved client digest, legacy proof outcome, proof specification and parent record. To independently regenerate the entry with the specialisation prerequisites and dotnet-prove on PATH, run `python3 rooms.py --rebuild`. Measurements can vary across runtimes.
+
+## Can five-minute bookings reuse the same source?
+
+Moving the origin to the earlier start still leaves a week-long booking 2,016 slots long. The scalar's proof stops at 1,440. But to decide whether two bookings clash, we only need to know which endpoints come first and which coincide.
+
+For each endpoint, count how many of the four endpoints fall strictly before it. The last two slots of the week, [2014, 2015) and [2015, 2016), become [0, 1) and [1, 3). The shared endpoint gets the same number twice. One booking can finish as the next starts.
+
+```sh
+python3 rooms.py --minutes 5
+python3 rooms.py --minutes 5 --adapt
+python3 rooms.py --prove-rank
+python3 -m unittest verify_rank
+```
+
+The first lookup still reports `outsideEvidence`. The second checks the saved [proof record](rooms/rank-proof.json) and reuses Calendar.cs unchanged. The last two commands require dotnet-prove on PATH.
+
+DotNetProve checked the [handwritten adapter](rooms/Rank.cs.txt) and scalar together for positive-length intervals with signed 32-bit endpoints and non-negative room IDs. Changing one comparison to count ties still passes the bounds check. The decision check finds a counterexample and replays it.
+
+Timestamp conversion remains outside the proof. The [compiled comparison](rooms/ranked.json) matched Period.Overlaps on 213,444 pairs. Ranks belong to one pair and discard elapsed time. Never use them to calculate a bill or enforce a minimum gap.

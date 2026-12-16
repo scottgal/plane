@@ -481,3 +481,9 @@ Next, can the catalogue retrieve this scalar implementation directly for another
 [Room reservation lookup](intervals/README.md#can-a-different-schedule-retrieve-the-scalar-directly) reused the exact scalar for a seven-day schedule in quarter-hour slots without invoking a solver during retrieval. The new caller agreed with the existing Period implementation on 213,444 booking pairs. Five-minute slots exceeded the earlier evidence, so that request returned no source.
 
 Next, can a pair-relative origin recover finer-grained schedules without discarding valid overlaps or pretending that the existing arithmetic proof covers a longer window?
+
+## Can we reuse an implementation by preserving only what the decision needs?
+
+[Endpoint ranking](intervals/README.md#can-five-minute-bookings-reuse-the-same-source) maps four endpoints into 0 through 3. That lets the same source decide overlaps across a 2,016-slot week. DotNetProve verified the integer composition and refuted a tie-handling edit that satisfied the original bounds. The timestamp caller matched the reference on 213,444 pairs.
+
+Next, can Plane identify when this handwritten mapping loses information? Ask for a minimum turnaround time and find two pairs with identical ranks that require different decisions.

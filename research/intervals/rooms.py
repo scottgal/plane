@@ -47,19 +47,53 @@ def load():
     return saved
 
 
-def lookup(minutes,days=7):
+def proof_files(entry):
+    return {'Rank.cs':(ROOMS/'Rank.cs.txt').read_text(), 'Calendar.cs':entry['source'],
+            'Proof.cs':(ROOMS/'RankProof.cs.txt').read_text(), 'Rooms.csproj':entry['project'],
+            'Program.cs':'// Proof harness\n'+'return;\n'}
+
+
+def prove_rank(files, prover='dotnet-prove'):
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp).resolve()
+        write_client(files,root)
+        subprocess.run(['dotnet','build','-c','Release','-p:NuGetAudit=false'],cwd=root,
+                       stdout=subprocess.DEVNULL,check=True,timeout=90)
+        dll = root/'bin/Release/net10.0/Rooms.dll'
+        result = subprocess.run([prover,dll,'--replay','--timeout','15','--report','json'],
+                                capture_output=True,text=True,timeout=60)
+        report = json.loads(result.stdout)
+        checks = {r['method']:r['status'] for r in report['checks']}
+        if result.returncode or report['error'] or checks != {'WithinBounds':'proved','SameDecision':'proved'}:
+            raise ValueError(report)
+        return dict(sourceHash=stamp(files), checks=checks)
+
+
+def lookup(minutes,days=7,adapt=False):
     if any(type(v) is not int or v < 1 for v in (minutes,days)) or 1440 % minutes or days > 365:
         raise ValueError('Use whole days up to 365 and a positive whole-minute divisor of a day')
     saved = load()
     slots = days * 1440 // minutes
     limit = saved['entry']['contract']['maxEnd']
     decision = dict(minutes=minutes,days=days,slots=slots,maxEnd=limit,parent=saved['digest'])
-    if slots > limit:
+    if slots > limit and not adapt:
         return dict(**decision,status='outsideEvidence',firstUnsupported=[limit,limit+1]),None
     entry = saved['entry']
     files = {'Calendar.cs':entry['source'],'packing.LICENSE':entry['licence'],
              'Rooms.csproj':entry['project'],'Program.cs':(ROOMS/'Program.cs.txt').read_text(),
              'Rooms.cs':render('Rooms',decision)}
+    if slots > limit:
+        inputs = proof_files(entry)
+        proof = json.loads((ROOMS/'rank-proof.json').read_text())
+        if (limit < 3 or proof['sourceHash'] != stamp(inputs)
+                or proof['checks'] != {'WithinBounds':'proved','SameDecision':'proved'}):
+            raise ValueError('Missing or stale endpoint evidence')
+        prefix, marker, _ = files['Rooms.cs'].partition('    public static bool Clash(')
+        if not marker:
+            raise ValueError('Unknown caller shape')
+        files['Rooms.cs'] = prefix+(ROOMS/'RankCaller.cs.txt').read_text()+'}\n'
+        files['Rank.cs'] = inputs['Rank.cs']
+        decision.update(adapter='endpointRank', mappedMaxEnd=3, adapterProof=stamp(proof))
     return dict(**decision,status='covered',clientHash=stamp(files)),files
 
 
@@ -87,15 +121,20 @@ def compare(decision, files):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--adapt',action='store_true',help='allow endpoint ranking for larger windows')
+    parser.add_argument('--prove-rank',action='store_true',help='regenerate the compiled rank checks')
     parser.add_argument('--rebuild',action='store_true',help='print fresh catalogue evidence')
     parser.add_argument('--minutes',type=int,default=15)
     parser.add_argument('--days',type=int,default=7)
     parser.add_argument('--emit',type=Path)
     args = parser.parse_args()
+    if args.prove_rank:
+        print(json.dumps(prove_rank(proof_files(load()['entry'])),indent=2))
+        raise SystemExit(0)
     if args.rebuild:
         print(json.dumps(rebuild('dotnet-prove'),indent=2))
         raise SystemExit(0)
-    decision, files = lookup(args.minutes,args.days)
+    decision, files = lookup(args.minutes,args.days,args.adapt)
     if args.emit and files:
         decision = compare(decision,files)
         args.emit.mkdir(parents=True,exist_ok=False)
