@@ -221,7 +221,7 @@ The [recipe](stream/recipe.json) prefers Whole and allows 65,536 bytes of manage
 
 | Build | Managed bytes per read, five warm samples | Runtime cases passed |
 |---|---:|---:|
-| Whole | 10,486,240 to 10,494,384 | 23/23 |
+| Whole | 10,486,312 to 10,494,384 | 23/23 |
 | Streamed | 4,704 to 4,760 | 23/23 |
 | Streamed, .NET 11 NativeAOT | 4,704 | 23/23 |
 
@@ -243,7 +243,7 @@ In the [crossing replay](stream/crossing-observed.json) both managed readers and
 
 As a negative control, Plane compiled the new checks against the old reader. Four were refuted. CopyBounds now checks the actual offset helpers and correctly passes for either eight-byte interval. An old reader can fit its output array perfectly while extracting the wrong bytes. Selection also rejects saved observations for a different interval.
 
-Run `sh fetch/composition/run.sh --stream-crossing` for the experiment and both negative controls. The generator specialises reviewed templates. This experiment covers two intervals and leaves arbitrary source synthesis open.
+Run `sh fetch/composition/run.sh --stream-crossing` for the experiment and all three negative controls. The generator specialises reviewed templates. This experiment covers two intervals and leaves arbitrary source synthesis open.
 
 ## Can the reader put the right bytes in the wrong order?
 
@@ -258,3 +258,17 @@ Change the destination of each chunk from `first - Start` to `End - last`. The i
 For any included document index i, ByteOrder adds its displacement within the overlap to each offset returned by the reader. The source must equal i minus the chunk offset and the destination must equal i minus the recipe start. DotNetProve refuted this property for the [mirrored reader](stream/crossing-observed.json) before the runtime replay. Selection requires all five proofs even when the examples pass.
 
 This proves the helper arithmetic under the stated bounds. The replay still exercises the actual Span copy. A change that bypassed the helpers at the call site could escape the arithmetic checks.
+
+## Does the caller use the proved result?
+
+Keep the helper correct. Call `Destination(first, last)`, discard its result and pass `End - last` to the destination span. ILSpy shows a `pop` immediately after the helper call. All five proofs pass. Counting calls also misses the defect.
+
+| Crossing reader | Helper obligations | Reviewed Reader.Read IL | Result with 4 KiB reads |
+|---|---|---|---|
+| Original | 5 proved | Matches | Correct |
+| Mirrored helper | ByteOrder refuted | Matches | Halves swapped |
+| Ignored helper result | 5 proved | Differs | Halves swapped |
+
+[Selection](streaming.py) now requires both kinds of evidence for Streamed. The [reviewed listing](stream/Read.il) loads the result array, first and last indices, calls Destination, then passes the returned offset straight to AsSpan. The [comparison](copy_site.py) checks the entire managed method listing from ILSpyCmd 10.1.0.8386, stripping indentation, empty lines and standalone comments. Both eight-byte recipes share this caller. A changed listing requires review even when the change is harmless.
+
+This is a strict fixture comparison. It cannot establish semantic equivalence for arbitrary IL or prove the generated native instructions. The NativeAOT replay still checks behaviour separately. Run `sh fetch/composition/run.sh --stream-crossing` to reproduce the [paired controls](stream/crossing-observed.json).

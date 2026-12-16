@@ -43,6 +43,13 @@ class StreamingTests(unittest.TestCase):
             self.assertIsNone(select(self.recipe,self.rows))
             row[field] = original
 
+    def test_copy_site_required(self):
+        row = self.rows['Streamed']
+        site = row.pop('copySite')
+        self.assertIsNone(select(self.recipe, self.rows))
+        row['copySite'] = dict(site, listingHash='0'*64)
+        self.assertIsNone(select(self.recipe, self.rows))
+
     def test_absent_outcomes(self):
         del self.rows['Streamed']['outcomes']
         self.assertIsNone(select(self.recipe, self.rows))
@@ -68,6 +75,20 @@ class CrossingTests(StreamingTests):
         expected = dict.fromkeys(OBLIGATIONS,'refuted')
         expected['CopyBounds'] = 'proved'
         self.assertEqual(stale['proofs'], expected)
+
+    def test_proved_helper_can_be_called_and_ignored(self):
+        bypass = self.report['bypassReader']
+        mirror = self.report['mirroredReader']
+        row = self.rows['Streamed']
+        self.assertEqual(bypass['proofs'], dict.fromkeys(OBLIGATIONS, 'proved'))
+        self.assertEqual(bypass['outputs'], mirror['outputs'])
+        self.assertEqual(mirror['copySite'], row['copySite'])
+        self.assertEqual(bypass['copySite']['destinationCalls'], 1)
+        self.assertFalse(bypass['copySite']['matches'])
+        self.assertNotEqual(bypass['copySite']['listingHash'], row['copySite']['listingHash'])
+        # Hold runtime outcomes and all five proof results constant.
+        row['copySite'] = bypass['copySite']
+        self.assertIsNone(select(self.recipe, self.rows))
 
     def test_order_is_independent_of_bounds(self):
         mirror = self.report['mirroredReader']

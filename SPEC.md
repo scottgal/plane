@@ -217,3 +217,9 @@ Next, keep the interval correct but alter the destination offset of a copy. Can 
 [The mirrored reader](fetch/composition/README.md#can-the-reader-put-the-right-bytes-in-the-wrong-order) passed intersection, bounds, progress and release checks. The new ByteOrder obligation refuted its destination mapping. Changing only read size produced the correct slice, swapped halves or a complete reversal. Both ordinary recipes passed all five checks.
 
 Next, can we establish that the compiled copy actually uses the proved offsets? Keep the helpers correct and substitute a different expression at the call site.
+
+## Does the compiled caller use the proved offset?
+
+[Call-site replay](fetch/composition/README.md#does-the-caller-use-the-proved-result) kept the helper call but discarded its result. All five arithmetic checks passed. The managed caller differed from the reviewed IL and the output halves swapped on a 4 KiB read. The previous mirrored helper passed the caller comparison but failed ByteOrder. Plane now requires both checks for this streaming fixture.
+
+Next, can we follow the offset through a temporary local and accept a harmless refactor while still rejecting a discarded or overwritten result?

@@ -8,6 +8,7 @@ import subprocess
 import sys
 from threading import Thread
 
+from copy_site import BASELINE, inspect_copy
 from assumptions import digest, experiment
 from recompose import challenge, handoff, requested
 from run import FETCH, HERE, OriginWithPattern, ThreadingHTTPServer
@@ -31,13 +32,17 @@ def render(stem, recipe):
     return template.substitute(start=start, end=end, length=end-start)
 
 
-def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, mirror=False):
+def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, mutation=None):
     work.mkdir()
     source = {'Whole':'Whole', 'Streamed':'Reader'}[name]
     shutil.copy(FETCH/'Fetch.csproj', work/'Fetch.csproj')
     shutil.copy(SOURCE/'Program.cs.txt', work/'Program.cs')
     code = render(source, recipe)
-    if mirror:
+    if mutation == 'bypass':
+        marker = 'buffer.AsSpan(Source(first, offset), last - first)'
+        code = code.replace('result.AsSpan(Destination(first, last))', 'result.AsSpan(End - last)')
+        code = code.replace(marker, '_ = Destination(first, last);\n                ' + marker)
+    elif mutation == 'mirror':
         marker = 'Destination(int first, int last) => first - Start;'
         if code.count(marker) != 1:
             raise ValueError('Missing destination helper')
@@ -116,8 +121,12 @@ def select(recipe, rows):
                 or len(samples) != 5 or any(type(n) != int or n <= 0 for n in samples)
                 or max(samples) > recipe['maxAllocatedBytes']):
             continue
-        if name == 'Streamed' and row.get('proofs') != dict.fromkeys(OBLIGATIONS,'proved'):
-            continue
+        if name == 'Streamed':
+            if row.get('proofs') != dict.fromkeys(OBLIGATIONS,'proved'):
+                continue
+            if row.get('copySite') != dict(matches=True, listingHash=digest(BASELINE.read_bytes()),
+                                            destinationCalls=1):
+                continue
         if row.get('outcomes') == EXPECTED:
             return name
     return None
@@ -129,10 +138,14 @@ EXPECTED.update({f'split-{n}':'correct' for n in WIDTHS})
 EXPECTED.update({k:'rejected' for k in ('wrongPin','short','empty','interrupted','oversize','lastByteChanged')})
 
 
-def mirror_control(root, sdk, core, recipe):
-    work = root/'mirror'
-    command, binary = compile_reader(work,sdk,'Streamed',recipe,mirror=True)
-    proofs = prove(root,command[-1],core,refuted={'ByteOrder'})
+def order_control(root, sdk, core, recipe, mutation):
+    work = root/mutation
+    command, binary = compile_reader(work,sdk,'Streamed',recipe,mutation=mutation)
+    expected = {'ByteOrder'} if mutation == 'mirror' else set()
+    proofs = prove(root,command[-1],core,refuted=expected)
+    site = inspect_copy(root, command[-1])
+    if site['matches'] != (mutation == 'mirror') or site['destinationCalls'] != 1:
+        raise ValueError(site)
     # The same bytes pass in one chunk, swap halves in two, and reverse in eight.
     data = bytes(range(256)) * 17
     path = work/'input'
@@ -146,7 +159,7 @@ def mirror_control(root, sdk, core, recipe):
         if actual != expected:
             raise ValueError((width,actual,expected))
         outputs[width] = actual.hex()
-    return dict(binary=binary, proofs=proofs, reference=reference.hex(), outputs=outputs)
+    return dict(binary=binary, proofs=proofs, copySite=site, reference=reference.hex(), outputs=outputs)
 
 
 def run(root,sdk,core,base,mode):
@@ -164,6 +177,7 @@ def run(root,sdk,core,base,mode):
         row['binary'] = binary
         if name == 'Streamed':
             row['proofs'] = prove(root,command[-1],core)
+            row['copySite'] = inspect_copy(root, command[-1])
         rows[name] = row
     chosen = select(recipe,rows)
     if chosen != 'Streamed':
@@ -183,7 +197,8 @@ def run(root,sdk,core,base,mode):
         stale, binary = compile_reader(root/'stale',sdk,'Streamed',old,proof_recipe=recipe)
         report['staleReader'] = dict(interval=interval(old), binary=binary,
                                      proofs=prove(root,stale[-1],core,refuted=OBLIGATIONS - {'CopyBounds'}))
-        report['mirroredReader'] = mirror_control(root,sdk,core,recipe)
+        report['mirroredReader'] = order_control(root,sdk,core,recipe,'mirror')
+        report['bypassReader'] = order_control(root,sdk,core,recipe,'bypass')
     return report
 
 
