@@ -32,29 +32,32 @@ def render(stem, recipe):
     return template.substitute(start=start, end=end, length=end-start)
 
 
-COPY_VARIANTS = {'shiftSource','shortCopy','rewriteCopy'}
+COUNT_VARIANTS = {'underCount','matchedShort','rewriteCount'}
+COPY_VARIANTS = {'shiftSource','shortCopy','rewriteCopy',*COUNT_VARIANTS}
 GUARDS = {**dict.fromkeys(sorted(COPY_VARIANTS),'size == 4094'),
           'branch':'size == 4094', 'badBranch':'size == 4094',
           'rewrite':'offset == 4097', 'lateBranch':'offset == 4097', 'overWidth':'size == 4097', 'afterRange':'offset == 4100'}
 
 
-def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, mutation=None):
+def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, mutation=None, observe=False):
     work.mkdir()
     source = {'Whole':'Whole', 'Streamed':'Reader'}[name]
     shutil.copy(FETCH/'Fetch.csproj', work/'Fetch.csproj')
     shutil.copy(SOURCE/'Program.cs.txt', work/'Program.cs')
     code = render(source, recipe)
     if mutation in COPY_VARIANTS:
-        # Change the arguments of the actual copy only. Keep the count update intact.
+        # Modify the actual copy and its accounting independently.
         source, length, dest = 'Source(first, offset)', 'last - first', 'Destination(first, last)'
         marker = f'buffer.AsSpan({source}, {length})'
-        limit = 4094 if mutation == 'rewriteCopy' else 4095
+        limit = 4094 if mutation in ('rewriteCopy','rewriteCount') else 4095
         setup = (f'int delta;\n                if ({GUARDS[mutation]}) delta = size - {limit};\n'
                  '                else delta = 0;\n                ')
-        if mutation != 'shortCopy':
+        if mutation in ('shiftSource','rewriteCopy'):
             source += ' + delta'
-        if mutation != 'shiftSource':
+        if mutation in ('shortCopy','matchedShort','rewriteCopy'):
             length += ' + delta'
+        if mutation in COUNT_VARIANTS:
+            code = code.replace('copied += last - first;', 'copied += last - first + delta;')
         if mutation == 'rewriteCopy':
             code = code.replace(f'result.AsSpan({dest})',f'result.AsSpan({dest} + delta)')
         code = code.replace(marker,setup + f'buffer.AsSpan({source}, {length})')
@@ -82,6 +85,13 @@ def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, 
         if code.count(marker) != 1:
             raise ValueError('Missing destination helper')
         code = code.replace(marker, 'Destination(int first, int last) => End - last;')
+    if observe:
+        # Temporary diagnostic twin. Keep these writes out of the selection binary.
+        code = code.replace('buffer.AsSpan(', 'var observed = buffer.AsSpan(')
+        code = code.replace('\n                    .CopyTo(', ';\n                observed.CopyTo(')
+        code = code.replace('            }\n            offset += size;',
+                            '                Console.Error.WriteLine($"{observed.Length} {copied} {Convert.ToHexStringLower(result)}");\n'
+                            '            }\n            offset += size;')
     (work/(source+'.cs')).write_text(code)
     if name == 'Streamed' and not native:
         (work/'Proof.cs').write_text(render('Proof', proof_recipe or recipe))
@@ -213,7 +223,7 @@ def branch_control(root,sdk,core,recipe,payload,mutation):
     checks = differences(site,interval(recipe),paths)
     if checks:
         row['differences'] = checks
-    good = mutation not in ('badBranch','lateBranch','shiftSource','shortCopy')
+    good = mutation not in ('badBranch','lateBranch','shiftSource','shortCopy','underCount','matchedShort')
     if (select(recipe,{'Streamed':row}) == 'Streamed') != good:
         raise ValueError('Unexpected branch decision')
     if paths and paths[guard]['status'] == 'unsat':
@@ -230,6 +240,14 @@ def branch_control(root,sdk,core,recipe,payload,mutation):
         trial = replay_model(work,cmd,recipe,model,attempt)
         if (trial['actual'] == trial['expected']) == good:
             row['witness'] = trial
+            if mutation in COUNT_VARIANTS or mutation == 'shortCopy':
+                twin, twin_hash = compile_reader(root/(mutation+'Probe'),sdk,'Streamed',recipe,
+                                                 mutation=mutation,observe=True)
+                replay = replay_model(work,twin,recipe,model,'instrumented',observe=True)
+                steps = replay.pop('steps')
+                if replay != trial or len(steps) != 2:
+                    raise ValueError('Unexpected diagnostic replay')
+                row['probe'] = dict(binary=twin_hash,steps=steps)
             if not good and (model['offset'], model['size']) != (paths[guard]['offset'], paths[guard]['size']):
                 row['reachabilityTrial'] = replay_model(work,cmd,recipe,paths[guard],'baseline')
             return row
@@ -261,7 +279,7 @@ def check_trace(plan, trace, length):
         raise ValueError('Incomplete read trace')
 
 
-def replay_model(work,cmd,recipe,model,attempt):
+def replay_model(work,cmd,recipe,model,attempt,observe=False):
     plan = read_plan(model)
     data = bytes(range(256)) * 17
     if sum(plan) > len(data) or interval(recipe)[1] > len(data):
@@ -269,11 +287,18 @@ def replay_model(work,cmd,recipe,model,attempt):
     path, output = work/'challenge', work/f'witness-{attempt}'
     path.write_bytes(data)
     schedule = 'plan-' + ','.join(map(str,plan))
-    raw = subprocess.check_output([*cmd,path,digest(data),schedule,output],text=True,timeout=20)
-    trace = [list(map(int,line.split())) for line in raw.splitlines()]
+    proc = subprocess.run([*cmd,path,digest(data),schedule,output],text=True,stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE if observe else None,timeout=20)
+    if proc.returncode not in (0,1) or output.exists() != (proc.returncode == 0):
+        raise ValueError('Unexpected witness process or publication state')
+    trace = [list(map(int,line.split())) for line in proc.stdout.splitlines()]
     check_trace(plan,trace,len(data))
-    return dict(offset=model['offset'],width=model['size'],plan=plan,trace=trace,
-                expected=requested(recipe,data).hex(),actual=output.read_bytes().hex())
+    trial = dict(offset=model['offset'],width=model['size'],plan=plan,trace=trace,
+                expected=requested(recipe,data).hex(),actual=output.read_bytes().hex() if output.exists() else None)
+    if observe:
+        trial['steps'] = [dict(length=int(n),counter=int(counter),staged=staged)
+                          for n,counter,staged in (line.split() for line in proc.stderr.splitlines())]
+    return trial
 
 
 def run(root,sdk,core,base,mode):

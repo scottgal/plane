@@ -37,9 +37,17 @@ def copy_expression(ops, span):
     if any(ops.count(call) != 1 for call in CALLS):
         raise ValueError('Expected each reviewed call exactly once')
     stack = []
-    locals_ = {1:'buffer', 2:'result', 3:'offset', 6:'size', 7:'first', 8:'last'}
-    for op in ops:
-        if op in CALLS:
+    copied_span = None
+    locals_ = {1:'buffer', 2:'result', 3:'offset', 4:'copied', 6:'size', 7:'first', 8:'last'}
+    if ops[-1] != 'stloc.s 4':
+        raise ValueError('Expected final counter store')
+    for op in ops[:-1]:
+        if op == COPY:
+            if len(stack) != 2 or stack[0] != ('address',span):
+                raise ValueError('Unexpected copy arguments')
+            copied_span = (locals_[span], stack[1])
+            stack.clear()
+        elif op in CALLS:
             name, count = CALLS[op]
             args = [stack.pop() for _ in range(count)]
             stack.append((name, *reversed(args)))
@@ -65,9 +73,9 @@ def copy_expression(ops, span):
             locals_[10] = stack.pop()
         else:
             raise ValueError(op)
-    if len(stack) != 1 or stack[0][:2] != ('copy',('address',span)):
-        raise ValueError('Unexpected copy arguments')
-    return locals_[span], stack[0][2]
+    if len(stack) != 1 or copied_span is None:
+        raise ValueError('Unexpected counter update')
+    return (*copied_span, stack[0])
 
 
 def copy_paths(block):
@@ -110,8 +118,9 @@ def normalise(text):
         raise ValueError('Unknown local layout')
     lines[slot] = 'span local'
     start, = [i+1 for i,line in enumerate(lines) if ': bge.s ' in line]
-    end, = [i+1 for i,line in enumerate(lines) if line.endswith(': '+COPY)]
-    if end <= start:
+    copy, = [i for i,line in enumerate(lines) if line.endswith(': '+COPY)]
+    end, = [i+1 for i,line in enumerate(lines) if i > copy and line.endswith(': stloc.s 4')]
+    if copy <= start:
         raise ValueError('Unexpected copy block')
     paths = copy_paths(lines[start:end])
     expressions = {guard:copy_expression(ops,span) for guard,ops in paths.items()}
@@ -169,7 +178,7 @@ def scalar(term):
     for name, reference in ARGUMENTS.items():
         if term == reference:
             return name
-    if term in ('size','offset'):
+    if term in ('size','offset','copied'):
         return term
     if type(term) is int and 0 <= term <= 2147483647:
         return str(term)
@@ -179,7 +188,7 @@ def scalar(term):
     raise ValueError('Unsupported copy expression')
 
 
-def solve_path(guard, bounds, *, exclude=(), differing=None, argument="destination"):
+def solve_path(guard, bounds, *, exclude=(), differing=None, argument="destination", expected=None):
     """Overapproximate reads entering the reviewed copy block under Stream.Read's contract."""
     match = re.fullmatch(r'(size|offset) (==|!=) ([0-9]+)', guard)
     start, end = bounds
@@ -192,15 +201,16 @@ def solve_path(guard, bounds, *, exclude=(), differing=None, argument="destinati
     if differing is not None:
         try:
             candidate = scalar(differing)
+            reference = argument if expected is None else scalar(expected)
         except ValueError:
             return {'status':'unknown'}
         if argument not in ARGUMENTS:
             return {'status':'unknown'}
         # Each original argument is a shared symbol. No relationship between
         # the three is assumed, so identities hold even for arbitrary values.
-        declarations = [f'(declare-const {name} Int)' for name in ARGUMENTS]
+        declarations = [f'(declare-const {name} Int)' for name in (*ARGUMENTS,'copied')]
         comparison = '\n'.join(declarations + [
-            f'(assert (distinct (mod (- {candidate} {argument}) 4294967296) 0))'])
+            f'(assert (distinct (mod (- {candidate} {reference}) 4294967296) 0))'])
     blocked = []
     for offset, size in exclude:
         if type(offset) != int or type(size) != int or offset < 0 or size < 1:
@@ -249,12 +259,12 @@ def differences(site, bounds, paths, *, exclude=()):
         return {}
     _, expressions = normalise(site['listing'])
     _, reference = normalise(BASELINE.read_text())
-    source, tail = reference['direct']
+    source, tail, _ = reference['direct']
     results = {}
     for guard, path in paths.items():
         if path['status'] != 'sat':
             continue
-        src, dst = expressions[guard]
+        src, dst, counter = expressions[guard]
         if (not isinstance(src,tuple) or len(src) != 4 or src[:2] != source[:2]
                 or not isinstance(dst,tuple) or len(dst) != 3 or dst[:2] != tail[:2]):
             results[guard] = {'status':'unknown'}
@@ -266,14 +276,22 @@ def differences(site, bounds, paths, *, exclude=()):
                 answers[name] = {'status':'identical'}
             else:
                 answers[name] = solve_path(guard,bounds,differing=term,argument=name,exclude=exclude)
-        witnesses = [a for a in answers.values() if a['status'] == 'sat']
+        # Relate the store to the actual length consumed by CopyTo, independently
+        # of whether that length satisfies the recipe.
+        expected = ('add','copied',src[3])
+        if counter == expected:
+            progress = {'status':'identical'}
+        else:
+            progress = solve_path(guard,bounds,exclude=exclude,differing=counter,expected=expected)
+        obligations = [*answers.values(), progress]
+        witnesses = [a for a in obligations if a['status'] == 'sat']
         if witnesses:
             verdict = min(witnesses,key=lambda a:(a['offset'],a['size']))
-        elif any(a['status'] == 'unknown' for a in answers.values()):
+        elif any(a['status'] == 'unknown' for a in obligations):
             verdict = {'status':'unknown'}
         else:
             verdict = {'status':'unsat'}
-        results[guard] = dict(verdict,arguments=answers)
+        results[guard] = dict(verdict,arguments=answers,progress=progress)
     return results
 
 

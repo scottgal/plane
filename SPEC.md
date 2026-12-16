@@ -259,3 +259,9 @@ Next, compare the source index and copy length too. Can a reader deliver differe
 [Three-argument replay](fetch/composition/README.md#which-copy-argument-changed) isolated differences in source index, destination index and copy length. The source shift delivered the wrong interval within the verified chunk. The short copy left a hole while the independent counter still reached eight. An equivalent guarded rewrite of all three expressions remained eligible.
 
 Next, does the progress counter actually measure the bytes written? Derive a per-step obligation tying the increment to the copy length and test a caller whose copy is correct but whose accounting is wrong.
+
+## Does the reported count track the copy?
+
+[Counter replay](fetch/composition/README.md#did-the-counter-measure-the-copy) separated the required overlap from the bytes actually copied. A reader that staged eight correct bytes but counted seven withheld a valid result. A reader that copied seven and counted eight released a damaged result. Counting seven correctly still failed the requested length obligation.
+
+Next, can Plane propagate the actual counter state across multiple reads and predict release when two wrong increments cancel in the final total?

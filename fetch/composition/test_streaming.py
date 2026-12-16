@@ -135,6 +135,37 @@ class CrossingTests(StreamingTests):
                 self.assertEqual(trial['expected'],'fcfdfeff00010203')
                 self.assertEqual(trial['actual'],output)
 
+    def test_copy_and_progress_are_independent(self):
+        complete, hole = 'fcfdfeff00010203','fc00feff00010203'
+        for name,first,increment,progress,output in [
+            ('shortCopy',1,2,'sat',hole),
+            ('underCount',2,1,'sat',None),
+            ('matchedShort',1,1,'identical',None),
+            ('rewriteCount',2,2,'unsat',complete),
+        ]:
+            with self.subTest(name=name):
+                row = self.report[name]
+                self.assertEqual(row['proofs'],dict.fromkeys(OBLIGATIONS,'proved'))
+                self.assertEqual(row['outcomes'],EXPECTED)
+                check = row['differences']['size == 4094']
+                self.assertEqual(check['progress']['status'],progress)
+                self.assertEqual(check['arguments']['copyLength']['status'],
+                                 'identical' if first == 2 else 'sat')
+                self.assertEqual(row['witness']['actual'],output)
+                self.assertEqual(row['witness']['plan'],[4094])
+                self.assertNotEqual(row['binary'],row['probe']['binary'])
+                a,b = row['probe']['steps']
+                self.assertEqual((a['length'],a['counter']),(first,increment))
+                self.assertEqual((b['length'],b['counter']),(6,increment+6))
+                self.assertEqual(b['staged'],complete if first == 2 else hole)
+                self.assertEqual(select(self.recipe,{'Streamed':row}),
+                                 'Streamed' if name == 'rewriteCount' else None)
+
+    def test_replay_requires_counter_evidence(self):
+        row = self.report['rewriteCount']
+        del row['differences']['size == 4094']['progress']
+        self.assertIsNone(select(self.recipe,{'Streamed':row}))
+
     def test_three_equivalent_arguments(self):
         row = self.report['rewriteCopy']
         self.assertEqual(select(self.recipe,{'Streamed':row}),'Streamed')
@@ -280,6 +311,8 @@ class FlowTests(unittest.TestCase):
                         ('bge.s IL_009d','bge.s IL_0068'),
                         ('brfalse.s IL_00a7','brfalse.s IL_009d'),
                         ('IL_0099: sub','IL_0099: add'),
+                        ('IL_0093: ldloc.s 4','IL_0093: ldloc.s 6'),
+                        ('IL_009b: stloc.s 4','IL_009b: stloc.s 6'),
                         ('IL_007b: stloc.s 10','IL_007b: stloc.s 7')]:
             with self.subTest(change=new):
                 self.assertIn(old,baseline)

@@ -376,3 +376,23 @@ In the source example both bytes come from the verified chunk and fit in the buf
 The [IL comparison](copy_site.py) keeps the buffer and result array fixed. For each reachable arm it compares source index, destination index and length independently. When an expression differs, Z3 checks for a different 32-bit value under the branch constraints. For the equivalent rewrite all three arguments add a delta. On the 4,094-byte arm the delta is size minus 4,094. Elsewhere it is zero. Neither arm can change any of the three values.
 
 The [crossing record](stream/crossing-observed.json) includes the per-argument findings and the observed output for each replay. Run `sh fetch/composition/run.sh --stream-crossing` to reproduce them. The comparison covers the reviewed branch shape and unchecked addition and subtraction. It treats the original arguments as independent symbols, so a rewrite relying on relationships between them may require further evidence.
+
+## Did the counter measure the copy?
+
+The helper proof checks how much the requested interval overlaps each read. The compiled caller can still pass a different length to CopyTo or add a different amount to the counter. Plane now follows the IL through the counter store. For a successful copy it checks two independent obligations.
+
+1. The source span length must equal the requested overlap.
+2. The stored counter must equal its previous value plus the length of the span actually copied.
+
+The second comparison uses the captured span expression at CopyTo. Z3 checks differing arithmetic under the same guard and 32-bit rules as the copy arguments. The reviewed caller initialises the counter to zero. The counter tracks bytes copied, so placement and coverage still need their own checks.
+
+| Caller | Bytes copied per step | Counter after each step | Staged result | Published |
+|---|---|---|---|---|
+| Equivalent counter rewrite | 2, 6 | 2, 8 | Complete | Correct slice |
+| Short copy | 1, 6 | 2, 8 | Missing byte | Incorrect slice |
+| Undercount | 2, 6 | 1, 7 | Complete | Nothing |
+| Accurate count of a short copy | 1, 6 | 1, 7 | Missing byte | Nothing |
+
+All four managed readers passed the five helper proofs and 23 ordinary checks. The targeted 4,094-byte read exposed the differences. The last two readers have the same external outcome for different reasons. Only the equivalent rewrite satisfies both obligations.
+
+The selector uses the original assembly. A separate diagnostic build records the source span length, counter and staged bytes after each successful copy. Its read trace and publication must match the original replay. The [record](stream/crossing-observed.json) distinguishes those builds by hash. Run `sh fetch/composition/run.sh --stream-crossing` to reproduce.
