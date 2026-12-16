@@ -6,20 +6,40 @@
       "CheckThenReopen",
       "RecheckThenReopen",
       "VerifyAtUse",
-      "Capture"
+      "MutateAlias",
+      "Capture",
+      "Alias"
     ],
     "contract": "deliver",
     "maxRetainedBytes": 16643
   },
-  "publisher": "8ac07d0cf4c2690208be00cf39084c1698fa816dc759901f6a7fbedf93c8f8da",
+  "publisher": "5a6eff5871c3b2ff185f7d9fcdb4333e317cb31aa1b31f7765a419e8d5fe1b80",
   "previousHandoff": "refuted",
   "payloadBytes": 16643,
   "pin": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40",
   "candidates": {
     "CheckThenReopen": {
       "source": "56a5519d50dc7be7ae532f5676551eaa5ebb2e949d022a372ea6fc34c239aeba",
-      "assembly": "1e5cbdcee5d2ba7843156d7e3f7cb1abbdb348788c9906e7232192b3d7e5ee22",
-      "retainedBytes": 0,
+      "assembly": "a7b3245ed5d24d856e2316b5dede2e269ad10c9272eed70edc7850debf102b4e",
+      "flow": {
+        "status": "recognised",
+        "sha256": "56a5519d50dc7be7ae532f5676551eaa5ebb2e949d022a372ea6fc34c239aeba",
+        "verified": 1,
+        "returned": 2,
+        "readLines": [
+          17,
+          20
+        ],
+        "verifiedLine": 17,
+        "delayLine": 18,
+        "beforeUseLine": 19,
+        "returnedLine": 20,
+        "writesAfterCheck": [],
+        "retainedArrays": 0,
+        "capturedBeforeDelay": false,
+        "sameSnapshot": false
+      },
+      "payloadBytes": 16643,
       "outcomes": {
         "stable": "correct",
         "wrongPin": "rejected",
@@ -29,8 +49,26 @@
     },
     "RecheckThenReopen": {
       "source": "2f90b2c31206635ed461e724bbd775bbf38d11e1504ccfa6a8a50b41a5e514cf",
-      "assembly": "e820a84b3a606cb18f577104ec7d616e4bb1d037e3eda46d38c40524c4648748",
-      "retainedBytes": 0,
+      "assembly": "3f9fe3aa2ba7d715794b667d9a2e8d87fe967434c3d71ff5fd904b03d1a4be19",
+      "flow": {
+        "status": "recognised",
+        "sha256": "2f90b2c31206635ed461e724bbd775bbf38d11e1504ccfa6a8a50b41a5e514cf",
+        "verified": 1,
+        "returned": 2,
+        "readLines": [
+          18,
+          20
+        ],
+        "verifiedLine": 18,
+        "delayLine": 17,
+        "beforeUseLine": 19,
+        "returnedLine": 20,
+        "writesAfterCheck": [],
+        "retainedArrays": 0,
+        "capturedBeforeDelay": false,
+        "sameSnapshot": false
+      },
+      "payloadBytes": 16643,
       "outcomes": {
         "stable": "correct",
         "wrongPin": "rejected",
@@ -40,8 +78,25 @@
     },
     "VerifyAtUse": {
       "source": "c379af72a8cb61fd0d88f0b33fa2c83eb7eaddeb8ae2979fa21c8df323012d7d",
-      "assembly": "a1a3088ab7393ad61bd961ead56c1c2bc00db04d8c9ef05e8816d105c844b510",
-      "retainedBytes": 0,
+      "assembly": "95a9fdfd7abb7dcc019945d35827a4166d5d76b0edc73d15a550be35fb5690de",
+      "flow": {
+        "status": "recognised",
+        "sha256": "c379af72a8cb61fd0d88f0b33fa2c83eb7eaddeb8ae2979fa21c8df323012d7d",
+        "verified": 1,
+        "returned": 1,
+        "readLines": [
+          18
+        ],
+        "verifiedLine": 19,
+        "delayLine": 17,
+        "beforeUseLine": 20,
+        "returnedLine": 21,
+        "writesAfterCheck": [],
+        "retainedArrays": 0,
+        "capturedBeforeDelay": false,
+        "sameSnapshot": true
+      },
+      "payloadBytes": 16643,
       "outcomes": {
         "stable": "correct",
         "wrongPin": "rejected",
@@ -49,10 +104,85 @@
         "beforeUse": "correct"
       }
     },
+    "MutateAlias": {
+      "source": "07080437873d9a5f66f1735a89b55d89b5a4a4d84118efc504ef62875b529aff",
+      "assembly": "0fab95182f2f47490923d8093a0b0132028dc317f5ff4d6c788b3f20246c19a1",
+      "flow": {
+        "status": "recognised",
+        "sha256": "07080437873d9a5f66f1735a89b55d89b5a4a4d84118efc504ef62875b529aff",
+        "verified": 1,
+        "returned": 1,
+        "readLines": [
+          17
+        ],
+        "verifiedLine": 18,
+        "delayLine": 20,
+        "beforeUseLine": 22,
+        "returnedLine": 23,
+        "writesAfterCheck": [
+          21
+        ],
+        "retainedArrays": 1,
+        "capturedBeforeDelay": true,
+        "sameSnapshot": false
+      },
+      "payloadBytes": 16643,
+      "outcomes": {
+        "stable": "wrong bytes",
+        "wrongPin": "rejected",
+        "delay": "wrong bytes",
+        "beforeUse": "wrong bytes"
+      }
+    },
     "Capture": {
       "source": "c7561dde23505fc1aec1c2ad9e286750852ef2ad93837baa8d1e0a4736764b6f",
-      "assembly": "ef28264949e8f5dee9a3b019e4521ee667d49ebac9a156a94d9a096eabf40a96",
-      "retainedBytes": 16643,
+      "assembly": "d8f2b6c655871b397ca405ae743b5c0ffbe507f9569c3fb0151268082272ba85",
+      "flow": {
+        "status": "recognised",
+        "sha256": "c7561dde23505fc1aec1c2ad9e286750852ef2ad93837baa8d1e0a4736764b6f",
+        "verified": 1,
+        "returned": 1,
+        "readLines": [
+          17
+        ],
+        "verifiedLine": 18,
+        "delayLine": 19,
+        "beforeUseLine": 20,
+        "returnedLine": 21,
+        "writesAfterCheck": [],
+        "retainedArrays": 1,
+        "capturedBeforeDelay": true,
+        "sameSnapshot": true
+      },
+      "payloadBytes": 16643,
+      "outcomes": {
+        "stable": "correct",
+        "wrongPin": "rejected",
+        "delay": "correct",
+        "beforeUse": "correct"
+      }
+    },
+    "Alias": {
+      "source": "a9d2a755eda802f56ee42d9216b2d71a5fcb12919be8169733ea1b6b32cc59cb",
+      "assembly": "7d41b79aa194795a8d09a3b353c4c935bceec2b59dbdf2779067667ecdf1797f",
+      "flow": {
+        "status": "recognised",
+        "sha256": "a9d2a755eda802f56ee42d9216b2d71a5fcb12919be8169733ea1b6b32cc59cb",
+        "verified": 1,
+        "returned": 1,
+        "readLines": [
+          17
+        ],
+        "verifiedLine": 19,
+        "delayLine": 20,
+        "beforeUseLine": 22,
+        "returnedLine": 23,
+        "writesAfterCheck": [],
+        "retainedArrays": 1,
+        "capturedBeforeDelay": true,
+        "sameSnapshot": true
+      },
+      "payloadBytes": 16643,
       "outcomes": {
         "stable": "correct",
         "wrongPin": "rejected",
@@ -65,7 +195,7 @@
   "safeOnly": "VerifyAtUse",
   "noRetention": null,
   "native": {
-    "sha256": "17b39fbaee7725c534e57c335bb404d10ba58f923fec1725bb7824d16cf228cd",
+    "sha256": "1cb8fc3b23fe158746e41107f061354f86b66164da18a671d9b6aefee809814c",
     "outcomes": {
       "stable": "correct",
       "wrongPin": "rejected",

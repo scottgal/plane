@@ -1,0 +1,7 @@
+var original = File.ReadAllBytes(path);
+var checkedBytes = original;
+if (!Matches(checkedBytes)) return null;
+delay();
+var result = original;
+beforeUse();
+return result;

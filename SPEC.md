@@ -175,3 +175,9 @@ Next, test whether a recipe can satisfy a stronger handoff requirement by select
 [The recomposition experiment](fetch/composition/README.md#can-we-replace-a-failed-handoff) selected a verified snapshot before the delay for delivery and a verified snapshot at use when rejection was acceptable. Both reopen strategies consumed changed bytes in at least one trial. With a zero retention budget the delivery recipe had no solution among the four candidates. In the end-to-end replay the selected native consumer delivered the publisher's original bytes after the path changed.
 
 The remaining gap is deriving the snapshot lifetime and identity from source. Can we tell whether verification and consumption observe the same array, including through an alias, without being told the strategy name?
+
+## Can the source tell us which snapshot survived?
+
+[The alias experiment](fetch/composition/README.md#was-the-array-that-passed-verification-still-intact) replaced hand-assigned retention with read origins and uses across the delay. Multiple aliases counted once. A one-bit write through an alias invalidated the checked content despite identical array identity. The selector requires both source evidence and runtime probes.
+
+Next, test a defensive copy. Different array identities can preserve identical bytes. Can the analysis track which version was copied, then distinguish writes to the original from writes to the copy?

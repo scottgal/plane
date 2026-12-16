@@ -130,7 +130,7 @@ From Plane's root, run `sh fetch/composition/run.sh --assumptions` for a fresh e
 
 ## Can we replace a failed handoff?
 
-Run `sh fetch/composition/run.sh --recompose` to repeat the assumption experiment and build four small .NET 11 consumers from [reviewed fragments](handoff/). The [recipe](handoff/recipe.json) asks for delivery of pinned bytes after a delay. The publisher stays fixed. The original claim about the path is still refuted. The new question is what the consumer receives.
+Run `sh fetch/composition/run.sh --recompose` to repeat the assumption experiment and build six small .NET 11 consumers from [reviewed fragments](handoff/). The [recipe](handoff/recipe.json) asks for delivery of pinned bytes after a delay. The publisher stays fixed. The original claim about the path is still refuted. The new question is what the consumer receives.
 
 A test callback replaces a 16,643-byte document with zeros of the same length at one of two points. The harness compares the output byte for byte with the source. Every candidate also has to deliver an unchanged file and reject a wrong SHA-256 pin.
 
@@ -140,9 +140,21 @@ A test callback replaces a 16,643-byte document with zeros of the same length at
 | Check after delay, reopen at use | Rejected | Wrong bytes |
 | Verify after delay and use that same array | Rejected | Correct |
 | Verify before delay and keep that array | Correct | Correct |
+| Verify and return through different aliases | Correct | Correct |
+| Flip one bit through an alias after verification | Wrong bytes | Wrong bytes |
 
-The [selector](recompose.py) tries to retain the current implementation, then takes the first eligible alternative in recipe order. If rejection on change is acceptable, VerifyAtUse qualifies. If delivery is required after a successful capture, Capture wins. With no payload retention allowed across the delay, none of these four can meet the delivery requirement. Retained bytes describe the payload held across the delay by design. They do not measure peak memory or garbage collection.
+The [selector](recompose.py) tries to retain the current implementation, then takes the first eligible alternative in recipe order. If rejection on change is acceptable, VerifyAtUse qualifies. If delivery is required after a successful capture, Capture wins. With no payload retention allowed across the delay, none of these six can meet the delivery requirement. Retained bytes count distinct read origins used across the delay, multiplied by fixture size. They do not measure peak memory or garbage collection.
 
 The selected source is compiled again with NativeAOT and all four probes repeat. Finally the unchanged publisher downloads a fresh document. The native consumer receives its actual output path. The path changes before use while the consumer still delivers the original bytes. Compare the three hashes in [the integration result](handoff/observed.json).
 
 This is a bounded behavioural experiment with a trusted pin, a fresh publication and two deterministic replacement schedules. It cannot recover previously lost bytes. The original publisher's IL proofs do not cover the new consumer. Only the temporary probe modifies test files. Run `python3 fetch/composition/test_recompose.py` for the recorded checks.
+
+## Was the array that passed verification still intact?
+
+The [Roslyn analysis](../../Handoff.cs) reads the assembled Deliver function. Each File.ReadAllBytes call gets its own origin. A local assignment copies the origin. The analysis follows the argument to Matches and the returned expression, tracking reads across the delay and writes to the verified array. The [recorded flows](handoff/observed.json) include line numbers and the digest of the analysed source.
+
+In [Alias](handoff/Alias.cs.txt), three names refer to one payload. Checking one alias and returning another passed all four probes and cost one retained payload. [MutateAlias](handoff/MutateAlias.cs.txt) returned the very array it checked, but changed one byte through another name. Even on the stable path the consumer received different bytes.
+
+The selector requires both an intact snapshot and passing behavioural evidence. It rejects a source hash mismatch. The delivery policy also requires capture before the delay. The fragment names still identify the reviewed executable set and preference order. They no longer specify retention.
+
+To inspect an assembled harness run `dotnet run -c Release -- handoff path/to/Program.cs`. This is a restricted source analysis of straight-line local aliases and a specific byte mutation. It assumes the fixed harness, file-only callbacks and ordinary library semantics. Reassignment, arbitrary helper calls and additional branches return unknown. Logical retention describes use across a boundary, independently of runtime object lifetime.

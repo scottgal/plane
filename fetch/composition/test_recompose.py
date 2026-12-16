@@ -1,7 +1,10 @@
 import json
 import unittest
 
-from recompose import SOURCE, select
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from recompose import SOURCE, extract, render, select
 
 
 class RecompositionTests(unittest.TestCase):
@@ -36,10 +39,48 @@ class RecompositionTests(unittest.TestCase):
         self.assertEqual(select(dict(tight,contract='safe'),self.rows), 'VerifyAtUse')
         self.assertEqual(self.rows['VerifyAtUse']['outcomes']['delay'], 'rejected')
 
+    def test_aliases_share_one_retained_array(self):
+        alias = self.rows['Alias']
+        flow = alias['flow']
+        self.assertEqual(flow['verified'], flow['returned'])
+        self.assertEqual(flow['retainedArrays'], 1)
+        self.assertEqual(flow['writesAfterCheck'], [])
+        self.assertEqual(select(self.recipe, {'Alias':alias}), 'Alias')
+        self.assertEqual(alias['outcomes'], self.rows['Capture']['outcomes'])
+
+    def test_same_identity_does_not_imply_unchanged_content(self):
+        row = self.rows['MutateAlias']
+        flow = row['flow']
+        self.assertEqual(flow['verified'], flow['returned'])
+        self.assertTrue(flow['writesAfterCheck'])
+        self.assertFalse(flow['sameSnapshot'])
+        self.assertEqual(row['outcomes']['stable'], 'wrong bytes')
+        # Even perfect-looking runtime results cannot overrule the observed write.
+        row['outcomes'] = self.rows['Capture']['outcomes']
+        self.assertIsNone(select(self.recipe, {'MutateAlias':row}))
+
+    def test_source_identity_and_missing_analysis(self):
+        row = self.rows['Capture']
+        row['source'] = 'stale'
+        self.assertIsNone(select(self.recipe, {'Capture':row}))
+        row['flow'] = {'status':'unknown'}
+        self.assertIsNone(select(self.recipe, {'Capture':row}))
+
+    def test_analyse_renamed_aliases_and_unknown_effects(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/'Program.cs'
+            source = render('Alias').replace('original','payload').replace('checkedBytes','first')
+            path.write_text(source)
+            self.assertTrue(extract(path,'handoff')['sameSnapshot'])
+            for effect in ['Array.Clear(payload);', 'payload = File.ReadAllBytes(path);',
+                           'if (payload.Length == 0) return null;']:
+                path.write_text(source.replace('beforeUse();', effect + ' beforeUse();'))
+                self.assertEqual(extract(path,'handoff')['status'], 'unknown')
+
     def test_partial_or_invalid_results(self):
         row = self.rows['Capture']
         del row['outcomes']['beforeUse']
-        self.assertIsNone(select(self.recipe,self.rows))
+        self.assertIsNone(select(self.recipe,{'Capture':row}))
         row['outcomes']['beforeUse'] = 'correct'
         row['outcomes']['stable'] = 'rejected'
         self.assertIsNone(select(dict(self.recipe,contract='safe'),{'Capture':row}))

@@ -1,7 +1,7 @@
 {
   "capability": "deliver pinned bytes to a delayed consumer",
   "current": "CheckThenReopen",
-  "preference": ["CheckThenReopen", "RecheckThenReopen", "VerifyAtUse", "Capture"],
+  "preference": ["CheckThenReopen", "RecheckThenReopen", "VerifyAtUse", "MutateAlias", "Capture", "Alias"],
   "contract": "deliver",
   "maxRetainedBytes": 16643
 }

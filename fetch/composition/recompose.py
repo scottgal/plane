@@ -7,12 +7,11 @@ import sys
 from threading import Thread
 
 from assumptions import digest, experiment
-from run import FETCH, HERE, OriginWithPattern, ThreadingHTTPServer, pinned
+from run import FETCH, HERE, OriginWithPattern, ThreadingHTTPServer, extract, pinned
 
 SOURCE = HERE/'handoff'
-# Retained payload across delay, excluding transient reads and runtime overhead.
-RETAINS = {'CheckThenReopen': False, 'RecheckThenReopen': False,
-           'VerifyAtUse': False, 'Capture': True}
+# Only these reviewed snippets are executable. Eligibility comes from analysis and probes.
+REVIEWED = {'CheckThenReopen', 'RecheckThenReopen', 'VerifyAtUse', 'Capture', 'Alias', 'MutateAlias'}
 SCHEDULES = ('stable', 'wrongPin', 'delay', 'beforeUse')
 
 
@@ -22,7 +21,12 @@ def select(recipe, evidence):
         raise ValueError('Unknown contract')
     for name in recipe['preference']:
         row = evidence.get(name)
-        if not row or row['retainedBytes'] > recipe['maxRetainedBytes']:
+        if not row:
+            continue
+        flow = row.get('flow', {})
+        if (flow.get('status') != 'recognised' or flow.get('sha256') != row['source']
+                or not flow['sameSnapshot'] or (policy == 'deliver' and not flow['capturedBeforeDelay'])
+                or flow['retainedArrays'] * row['payloadBytes'] > recipe['maxRetainedBytes']):
             continue
         outcomes = row['outcomes']
         if outcomes.get('stable') != 'correct' or outcomes.get('wrongPin') != 'rejected':
@@ -33,15 +37,18 @@ def select(recipe, evidence):
     return None
 
 
-def compose(work, sdk, name, native=False):
-    if name not in RETAINS:
+def render(name):
+    if name not in REVIEWED:
         raise ValueError('Unreviewed candidate')
-    work.mkdir()
-    shutil.copy(FETCH/'Fetch.csproj', work/'Fetch.csproj')
     template = (SOURCE/'Consumer.cs.txt').read_text()
     fragment = (SOURCE/(name+'.cs.txt')).read_text().strip()
-    source = template.replace('/*STRATEGY*/',fragment.replace('\n','\n    '))
-    (work/'Program.cs').write_text(source)
+    return template.replace('/*STRATEGY*/',fragment.replace('\n','\n    '))
+
+def compose(work, sdk, name, native=False):
+    source = render(name)
+    work.mkdir()
+    shutil.copy(FETCH/'Fetch.csproj', work/'Fetch.csproj')
+    (work/'Program.cs').write_bytes(source.encode())
     cmd = [sdk,'publish' if native else 'build',work/'Fetch.csproj','-c','Release',
            '-p:NativeClient=true','-p:AssemblyName=plane-consumer','-warnaserror','-o',work/'out']
     if not native:
@@ -109,7 +116,7 @@ def run(root, sdk, core, base):
         work = root/name
         command, source, binary = compose(work,sdk,name)
         evidence[name] = dict(source=source, assembly=binary,
-                              retainedBytes=len(payload) if RETAINS[name] else 0,
+                              flow=extract(work/'Program.cs','handoff'), payloadBytes=len(payload),
                               outcomes=challenge(work,command,payload))
     current = recipe['current']
     chosen = select(recipe, {current:evidence[current]}) or select(recipe,evidence)
