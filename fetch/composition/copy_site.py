@@ -155,7 +155,7 @@ def inspect_copy(root, dll):
     return evidence(listing(root/'tools/ilspycmd', dll))
 
 
-def solve_path(guard, bounds):
+def solve_path(guard, bounds, *, exclude=()):
     """Overapproximate reads entering the reviewed copy block under Stream.Read's contract."""
     match = re.fullmatch(r'(size|offset) (==|!=) ([0-9]+)', guard)
     start, end = bounds
@@ -164,6 +164,11 @@ def solve_path(guard, bounds):
         return {'status':'unknown'}
     variable, relation, value = match.groups()
     op = '=' if relation == '==' else 'distinct'
+    blocked = []
+    for offset, size in exclude:
+        if type(offset) != int or type(size) != int or offset < 0 or size < 1:
+            raise ValueError('Invalid previous read')
+        blocked.append(f'(assert (or (distinct offset {offset}) (distinct size {size})))')
     query = f"""(set-logic QF_LIA)
 (declare-const offset Int)
 (declare-const size Int)
@@ -171,6 +176,7 @@ def solve_path(guard, bounds):
              (<= (+ offset size) 10485760)
              (< offset {end}) (> (+ offset size) {start})))
 (assert ({op} {variable} {value}))
+{' '.join(blocked)}
 (minimize offset)
 (minimize size)
 (check-sat)

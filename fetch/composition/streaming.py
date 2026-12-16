@@ -8,7 +8,7 @@ import subprocess
 import sys
 from threading import Thread
 
-from copy_site import accepts, inspect_copy, eligible_copy, reachability
+from copy_site import accepts, inspect_copy, eligible_copy, reachability, solve_path
 from assumptions import digest, experiment
 from recompose import challenge, handoff, requested
 from run import FETCH, HERE, OriginWithPattern, ThreadingHTTPServer
@@ -33,7 +33,7 @@ def render(stem, recipe):
 
 
 GUARDS = {'branch':'size == 4094', 'badBranch':'size == 4094',
-          'overWidth':'size == 4097', 'afterRange':'offset == 4100'}
+          'lateBranch':'offset == 4097', 'overWidth':'size == 4097', 'afterRange':'offset == 4100'}
 
 
 def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, mutation=None):
@@ -48,6 +48,8 @@ def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, 
         setup = 'var target = Destination(first, last);\n                '
         if mutation in GUARDS:
             rare = 'Destination(first, last)' if mutation == 'branch' else 'Destination(first, last) + 1'
+            if mutation == 'lateBranch':
+                rare = 'Destination(first, last) + size - 1'
             setup = (f'int target;\n                if ({GUARDS[mutation]}) target = {rare};\n'
                      '                else target = Destination(first, last);\n                ')
         if mutation == 'overwrite':
@@ -189,28 +191,63 @@ def branch_control(root,sdk,core,recipe,payload,mutation):
     paths = reachability(site,interval(recipe))
     if paths:
         row['reachability'] = paths
-    good = mutation != 'badBranch'
+    good = mutation not in ('badBranch','lateBranch')
     if (select(recipe,{'Streamed':row}) == 'Streamed') != good:
         raise ValueError('Unexpected branch decision')
     if paths and paths[guard]['status'] == 'unsat':
         return row
-    # Only the fixture whose first read hits the differing arm supports a fixed cap.
-    if paths:
-        model = paths[guard]
-        if model['status'] != 'sat' or model['offset'] != 0:
-            raise ValueError(model)
-        width = model['size']
-    else:
-        width = int(guard.split()[-1])
+    # Selection used only the original path constraints. Blocking a trial below
+    # guides the search for a counterexample and never changes eligibility.
+    model = paths.get(guard) or solve_path(guard,interval(recipe))
+    tried = []
+    for attempt in range(4):
+        if model['status'] != 'sat':
+            break
+        trial = replay_model(work,cmd,recipe,model,attempt)
+        if (trial['actual'] == trial['expected']) == good:
+            row['witness'] = trial
+            return row
+        if good:
+            raise ValueError('Correct control changed bytes')
+        row.setdefault('matchingTrials',[]).append(trial)
+        tried.append((model['offset'],model['size']))
+        model = solve_path(guard,interval(recipe),exclude=tried)
+    raise ValueError('Expected counterexample missing within four trials')
+
+
+def read_plan(model):
+    offset, size = model['offset'], model['size']
+    if (model['status'] != 'sat' or type(offset) != int or type(size) != int
+            or offset < 0 or not 1 <= size <= 4096 or offset + size > 10485760):
+        raise ValueError('Invalid read model')
+    full, tail = divmod(offset,4096)
+    return [4096]*full + ([tail] if tail else []) + [size]
+
+
+def check_trace(plan, trace, length):
+    position = 0
+    for index, (offset,size) in enumerate(trace):
+        expected = plan[index] if index < len(plan) else min(4096,length-position)
+        if offset != position or size != expected or (size == 0 and index != len(trace)-1):
+            raise ValueError('Observed read differs from schedule')
+        position += size
+    if len(trace) <= len(plan) or trace[-1] != [length,0]:
+        raise ValueError('Incomplete read trace')
+
+
+def replay_model(work,cmd,recipe,model,attempt):
+    plan = read_plan(model)
     data = bytes(range(256)) * 17
-    path, output = work/'challenge', work/'witness'
+    if sum(plan) > len(data) or interval(recipe)[1] > len(data):
+        raise ValueError('Model exceeds replay fixture')
+    path, output = work/'challenge', work/f'witness-{attempt}'
     path.write_bytes(data)
-    subprocess.run([*cmd,path,digest(data),f'split-{width}',output],check=True,timeout=20)
-    actual, reference = output.read_bytes(), requested(recipe,data)
-    if (actual == reference) != good:
-        raise ValueError('Unexpected witness')
-    row['witness'] = dict(width=width, expected=reference.hex(), actual=actual.hex())
-    return row
+    schedule = 'plan-' + ','.join(map(str,plan))
+    raw = subprocess.check_output([*cmd,path,digest(data),schedule,output],text=True,timeout=20)
+    trace = [list(map(int,line.split())) for line in raw.splitlines()]
+    check_trace(plan,trace,len(data))
+    return dict(offset=model['offset'],width=model['size'],plan=plan,trace=trace,
+                expected=requested(recipe,data).hex(),actual=output.read_bytes().hex())
 
 
 def run(root,sdk,core,base,mode):

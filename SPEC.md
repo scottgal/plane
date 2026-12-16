@@ -241,3 +241,9 @@ Next, can Plane distinguish an unreachable bad arm from a reachable one using th
 [Reachability replay](fetch/composition/README.md#can-the-differing-branch-actually-run) checked the differing arms against the read and overlap constraints. Z3 ruled out size 4,097 and offset 4,100 for [4092,4100). Size 4,094 was feasible at offset zero and its replay produced the wrong bytes. Shifting both bounds one byte makes offset 4,100 feasible again.
 
 Next, can we turn a model with a nonzero offset into a sequence of short reads and independently reproduce a defect that only occurs after the first chunk?
+
+## What if a feasible read schedule gives the right answer?
+
+[Multi-read replay](fetch/composition/README.md#what-if-the-first-reachable-example-works) reached offset 4,097 after reads of 4,096 and one byte. A one-byte third read returned the correct slice. Excluding that single model gave a two-byte third read that corrupted the output. The observed positions and lengths matched both schedules through EOF. The four-trial search budget applies only to generating examples.
+
+Next, can we derive the condition for a different destination from the IL expressions and ask Z3 for a distinguishing read directly? Test against a harmless arithmetic rewrite where both destinations always agree.

@@ -221,9 +221,9 @@ The [recipe](stream/recipe.json) prefers Whole and allows 65,536 bytes of manage
 
 | Build | Managed bytes per read, five warm samples | Runtime cases passed |
 |---|---:|---:|
-| Whole | 10,486,240 to 10,494,384 | 23/23 |
-| Streamed | 4,704 to 4,760 | 23/23 |
-| Streamed, .NET 11 NativeAOT | 4,704 | 23/23 |
+| Whole | 10,486,256 to 10,494,400 | 23/23 |
+| Streamed | 4,720 to 4,776 | 23/23 |
+| Streamed, .NET 11 NativeAOT | 4,720 | 23/23 |
 
 The budget rules out Whole. The [measurements](stream/observed.json) cover opening, reading, hashing, extracting and disposing on the calling thread after one warm-up. They exclude output, test fixture changes and unmanaged allocations. They do not measure process peak memory or the publisher.
 
@@ -239,7 +239,7 @@ Change the recipe from [4,12) to [4092,4100). On full reads the first chunk cont
 
 The [crossing recipe](stream/crossing.json) supplies two integers. Plane validates them, computes the length and renders the reader, whole-file control and five IL checks. The proof describes the interval in document coordinates independently of the reader's clipping helpers. A separate prefix calculation counts how many requested bytes precede a given position. Checking that count for one step still leaves the actual loop and byte order to runtime tests.
 
-In the [crossing replay](stream/crossing-observed.json) both managed readers and the native streaming build matched all 23 expectations each, including 12 forced read widths. Those fixtures use deterministic SHAKE-256 output because the published test document repeats every 256 bytes. An incorrect page offset could otherwise return identical bytes. The native build again allocated 4,704 managed bytes in each of five measured reads.
+In the [crossing replay](stream/crossing-observed.json) both managed readers and the native streaming build matched all 23 expectations each, including 12 forced read widths. Those fixtures use deterministic SHAKE-256 output because the published test document repeats every 256 bytes. An incorrect page offset could otherwise return identical bytes. The native build again allocated 4,720 managed bytes in each of five measured reads.
 
 As a negative control, Plane compiled the new checks against the old reader. Four were refuted. CopyBounds now checks the actual offset helpers and correctly passes for either eight-byte interval. An old reader can fit its output array perfectly while extracting the wrong bytes. Selection also rejects saved observations for a different interval.
 
@@ -322,6 +322,23 @@ The [analyser](copy_site.py) checks the surrounding caller against the reviewed 
 
 Only an unsatisfiable query can excuse a differing arm. Selection rechecks the saved listing and solver result for the current interval. A changed outer caller, unsupported branch, missing solver or unknown answer leaves the difference unresolved. Moving the range to [4093,4101) makes offset 4,100 feasible with a single byte.
 
-A satisfying assignment describes a possible chunk. It does not establish that a particular stream produces that chunk or that a differing expression changes the result. For the reachable fixture the model gives a first-read cap of 4,094. The subsequent replay confirms the error. The harness currently handles this first-read witness only.
+A satisfying assignment describes a possible chunk. It does not establish that a particular stream produces that chunk or that a differing expression changes the result. For the reachable fixture the model gives a first-read cap of 4,094. The subsequent replay confirms the error.
 
 Run `sh fetch/composition/run.sh --stream-crossing` with `z3` on PATH (tested with 4.16.0). The [record](stream/crossing-observed.json) preserves both the mismatched expressions' path results and the reachability decisions.
+
+## What if the first reachable example works?
+
+The lateBranch variant changes the destination at offset 4,097 by adding the read size minus one. A one-byte read passes through that code and adds zero. All 23 ordinary cases pass, including one-byte reads. The helper proofs also pass. The caller analysis rules out selecting the variant before replay.
+
+Z3 minimises offset and then size. Plane fills the prefix with 4 KiB reads and a short remainder, then asks for the modelled chunk. The probe logs the actual position and count of each read through EOF. The harness checks those observations against the plan before comparing the output with a Python slice of the 4,352-byte fixture.
+
+| Read caps through the target | Third read (offset, size) | Returned bytes |
+|---|---|---|
+| 4096, 1, 1 | 4097, 1 | `fcfdfeff00010203` (correct) |
+| 4096, 1, 2 | 4097, 2 | `fcfdfeff00000103` (wrong) |
+
+After the first match the search excludes just the pair (4097, 1). The branch remains eligible for exploration. On the second trial the reader shifts two bytes one position to the right. The following read overwrites the last of them. The digest of the input still matches.
+
+The [record](stream/crossing-observed.json) keeps the first model, matching trial and counterexample separately. The harness allows four trials per control. Exhausting that budget leaves a difference unresolved and fails the expected-defect experiment. Exclusions never enter the solver query used by selection.
+
+Run `sh fetch/composition/run.sh --stream-crossing` to replay. The branch controls run on managed .NET 11. The ordinary NativeAOT allocation measurement now includes 16 additional bytes per read for the probe's schedule fields.

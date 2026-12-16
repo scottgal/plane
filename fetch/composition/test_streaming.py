@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from copy_site import BASELINE, accepts, evidence, solve_path, eligible_copy
-from streaming import SOURCE, EXPECTED, OBLIGATIONS, select, render, digest
+from streaming import SOURCE, EXPECTED, OBLIGATIONS, select, render, digest, read_plan, check_trace
 
 
 class StreamingTests(unittest.TestCase):
@@ -111,6 +111,26 @@ class CrossingTests(StreamingTests):
                 self.assertNotIn('split-4094',EXPECTED)
                 self.assertEqual(witness['expected'],'fcfdfeff00010203')
                 self.assertEqual(witness['actual'],'fcfdfeff00010203' if valid else '00fcfeff00010203')
+
+    def test_late_branch_refines_a_matching_trial(self):
+        row = self.report['lateBranch']
+        self.assertEqual(row['outcomes'],EXPECTED)
+        self.assertEqual(row['proofs'],dict.fromkeys(OBLIGATIONS,'proved'))
+        self.assertIsNone(select(self.recipe,{'Streamed':row}))
+        first, = row['matchingTrials']
+        second = row['witness']
+        guard = 'offset == 4097'
+        original = row['reachability'][guard]
+        self.assertEqual(solve_path(guard,self.recipe['range']),original)
+        retry = solve_path(guard,self.recipe['range'],exclude=[(4097,1)])
+        for trial,model,size in [(first,original,1),(second,retry,2)]:
+            self.assertEqual(trial['plan'],[4096,1,size])
+            self.assertEqual(read_plan(model),trial['plan'])
+            self.assertEqual(trial['trace'][2],[4097,size])
+            check_trace(trial['plan'],trial['trace'],4352)
+            self.assertEqual(trial['expected'],'fcfdfeff00010203')
+        self.assertEqual(first['actual'],first['expected'])
+        self.assertEqual(second['actual'],'fcfdfeff00000103')
 
     def test_unreachable_paths_require_replayable_evidence(self):
         for name,guard in [('overWidth','size == 4097'),('afterRange','offset == 4100')]:
@@ -229,3 +249,19 @@ class PathTests(unittest.TestCase):
         self.assertEqual(solve_path('offset == 0',[4096,4104]),{'status':'unsat'})
         self.assertEqual(solve_path('offset == 1',[4096,4104])['size'],4096)
         self.assertEqual(solve_path('size >= 4097',[4092,4100]),{'status':'unknown'})
+
+
+class ScheduleTests(unittest.TestCase):
+    def test_prefix_and_bounds(self):
+        for offset,plan in [(0,[2]),(4096,[4096,2]),(8193,[4096,4096,1,2])]:
+            self.assertEqual(read_plan(dict(status='sat',offset=offset,size=2)),plan)
+        for offset,size in [(-1,1),(0,0),(0,4097),(10485759,2),(True,1)]:
+            with self.assertRaises(ValueError):
+                read_plan(dict(status='sat',offset=offset,size=size))
+
+    def test_require_exact_observation(self):
+        check_trace([3,1],[[0,3],[3,1],[4,0]],4)
+        for trace in ([],[[0,3],[3,1]],[[0,3],[2,1],[4,0]],
+                      [[0,2],[2,2],[4,0]],[[0,3],[3,1],[4,0],[4,0]]):
+            with self.assertRaises(ValueError):
+                check_trace([3,1],trace,4)

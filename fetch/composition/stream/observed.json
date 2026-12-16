@@ -16,7 +16,7 @@
     "Proof": "a8754332faabf53935de4ce59f044ddedd98c7921975d1924bc8bf5dabc26e1c",
     "Whole": "5be24c3607780826430a90a2f71481ba9334b3fc2280cffeb02e9d0b79ec086f"
   },
-  "publisher": "f69ee01217103789b7a81bd1b8d2afcd361f37e98fdd16b739ec33bfc28e03b3",
+  "publisher": "57a831e72d0c5cb5fadd400e2c1eb9e320e96a48c715547d250a313ed1838540",
   "payloadBytes": 10485760,
   "candidates": {
     "Whole": {
@@ -25,11 +25,11 @@
         12
       ],
       "allocatedBytes": [
-        10494384,
-        10486464,
-        10494384,
-        10486464,
-        10486240
+        10494400,
+        10486480,
+        10494400,
+        10486480,
+        10486256
       ],
       "outcomes": {
         "stable": "correct",
@@ -56,7 +56,7 @@
         "watch": "correct",
         "lastByteChanged": "rejected"
       },
-      "binary": "a7328b252d6df9078b9371226124a7d87a06ec18448fe5ff1e3bb93e54847162"
+      "binary": "48d74cddb61aeed96bb643059bce6fa2411410c0eb3e5fbf68249af2796a7fe0"
     },
     "Streamed": {
       "interval": [
@@ -64,11 +64,11 @@
         12
       ],
       "allocatedBytes": [
-        4704,
-        4704,
-        4704,
-        4760,
-        4704
+        4720,
+        4720,
+        4720,
+        4776,
+        4720
       ],
       "outcomes": {
         "stable": "correct",
@@ -95,7 +95,7 @@
         "watch": "correct",
         "lastByteChanged": "rejected"
       },
-      "binary": "d188d2d9eac41b1b455f2675b4c123aee47d4770fd9d72d82bab318bf64cc489",
+      "binary": "950701542ffb3e05015de8ba159c658fafd9e67eca5e5d819e12a00213369182",
       "proofs": {
         "ByteOrder": "proved",
         "CopyBounds": "proved",
@@ -118,11 +118,11 @@
       12
     ],
     "allocatedBytes": [
-      4704,
-      4704,
-      4704,
-      4704,
-      4704
+      4720,
+      4720,
+      4720,
+      4720,
+      4720
     ],
     "outcomes": {
       "stable": "correct",
@@ -149,7 +149,7 @@
       "watch": "correct",
       "lastByteChanged": "rejected"
     },
-    "binary": "774358bf442a3cfab01d0f1bae13ac459eb511b14120b71d8c5dfd92eeb2198b"
+    "binary": "75d68c69a705f5f73431fb865ba1cb31f639c9dbc959accbc74d91bb40f9f390"
   },
   "integration": {
     "published": "aecf3c2ab8aca74852bca07b54136cecb3fdafdc35540068ed952c0b89538e0d",

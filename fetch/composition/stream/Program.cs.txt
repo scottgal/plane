@@ -34,8 +34,25 @@ catch (EndOfStreamException) { return 1; }
 sealed class Probe(string path, string schedule, string output)
     : FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1)
 {
+    private int next;
+    private readonly int[]? plan = schedule.StartsWith("plan-", StringComparison.Ordinal)
+        ? Array.ConvertAll(schedule[5..].Split(','), int.Parse) : null;
+
     public override int Read(byte[] buffer, int offset, int count)
     {
+        if (plan != null)
+        {
+            if (next < plan.Length)
+            {
+                var width = plan[next++];
+                if (width <= 0 || width > count) throw new InvalidOperationException("Invalid read cap");
+                count = width;
+            }
+            var position = Position;
+            var actual = base.Read(buffer, offset, count);
+            Console.WriteLine($"{position} {actual}");
+            return actual;
+        }
         if (schedule == "interrupt")
         {
             if (Position >= 4096) throw new EndOfStreamException();
