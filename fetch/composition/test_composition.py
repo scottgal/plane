@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from run import FETCH, FLOW_CASES, HERE, LEAVES, READER_CASES, aggregate, extract
+from run import DATA_CASES, FETCH, FLOW_CASES, HERE, LEAVES, READER_CASES, aggregate, extract
 
 
 class CompositionTests(unittest.TestCase):
@@ -73,6 +73,39 @@ class CompositionTests(unittest.TestCase):
             path = Path(tmp)/'Program.cs'
             for changed in ['', move + move, 'if (length >= 0) ' + move]:
                 path.write_text(source.read_text().replace(move, changed))
+                self.assertEqual(extract(path, 'flow')['status'], 'unknown')
+
+    def test_content_failures_preserve_control(self):
+        for name, (_, expected, _) in DATA_CASES.items():
+            run = self.runs[name]
+            self.assertEqual(run['groups']['control'], 'proved')
+            self.assertEqual(run['groups']['content'], 'refuted')
+            self.assertEqual({k for k,v in run['checks'].items() if v == 'refuted'}, expected)
+            self.assertFalse(run['loopback'][0]['digestMatchesTarget'])
+
+    def test_pinned_file(self):
+        original = self.runs['original']['pinned']
+        self.assertEqual(original['reportedDigest'], original['sourceDigest'])
+        self.assertEqual(original['targetDigest'], original['sourceDigest'])
+        self.assertGreater(original['targetBytes'], 2 * self.runs['original']['stage']['capacity'])
+        for name in ('overwriteStage', 'emptyWrite'):
+            pin = self.runs[name]['pinned']
+            self.assertEqual(pin['status'], 'published')
+            self.assertEqual(pin['reportedDigest'], original['reportedDigest'])
+            self.assertNotEqual(pin['targetDigest'], pin['reportedDigest'])
+        self.assertEqual(self.runs['overwriteStage']['pinned']['targetBytes'], original['targetBytes'])
+        self.assertEqual(self.runs['emptyWrite']['pinned']['targetBytes'], 0)
+        self.assertEqual(self.runs['emptyHash']['pinned']['status'], 'digest-mismatch')
+
+    def test_unmodelled_staging_effects(self):
+        source = (FETCH/'Program.cs').read_text()
+        move = 'File.Move(stage, target, overwrite: true);'
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/'Program.cs'
+            for changed in [source.replace(move, 'File.AppendAllText(stage, "x"); ' + move),
+                            source.replace('new FileStream(stage,', 'new FileStream(meta,'),
+                            source.replace('FileMode.CreateNew', 'FileMode.Append')]:
+                path.write_text(changed)
                 self.assertEqual(extract(path, 'flow')['status'], 'unknown')
 
     def test_missing_child_or_connection(self):

@@ -2,11 +2,13 @@
   "corelib": "11.0.0",
   "runs": {
     "original": {
-      "assembly": "ab952a5ad14f573d2290bdf40ea640d248659f9d25d563e002ace0a054ac5582",
+      "assembly": "fa88cd5f6331002fc9ddcb36fdd4579e65da86bb88a978f25a81dee8a5bb46a7",
       "stage": {
         "status": "recognised",
         "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
         "capacity": 8192,
+        "writeLength": "size",
+        "hashLength": "size",
         "eofComplete": true,
         "rejectedComplete": false,
         "update": "accumulate",
@@ -21,10 +23,14 @@
         "sha256": "f602e506d3b6b66f1eaace5f514f0f0f8a2ed2106b4201bf01843141d5927a61",
         "denied": false,
         "accepted": true,
+        "preserved": true,
         "decisionLine": 79,
         "moveLine": 82
       },
       "checks": {
+        "WritePrefix": "proved",
+        "HashPrefix": "proved",
+        "PreservedUntilMove": "proved",
         "DeniedPreserves": "proved",
         "AllowedReplaces": "proved",
         "StageExit": "proved",
@@ -43,6 +49,8 @@
         "reader": "proved",
         "release": "proved",
         "decision": "proved",
+        "control": "proved",
+        "content": "proved",
         "fetchDecision": "proved"
       },
       "witnesses": [],
@@ -50,7 +58,8 @@
         {
           "status": "published",
           "targetBytes": 11,
-          "replaced": true
+          "replaced": true,
+          "digestMatchesTarget": true
         },
         {
           "status": "digest-mismatch",
@@ -62,14 +71,23 @@
           "targetBytes": 8,
           "replaced": false
         }
-      ]
+      ],
+      "pinned": {
+        "status": "published",
+        "targetBytes": 16643,
+        "sourceDigest": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40",
+        "reportedDigest": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40",
+        "targetDigest": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40"
+      }
     },
     "ignoreCompletion": {
-      "assembly": "6f811e3da1afaebb1abacc889edc959a907da83dcc6eaf39319acdede1440b58",
+      "assembly": "05b9e6856ba910af17e467fac2a5e312a66950d70528771fcf72a4e0f08409d9",
       "stage": {
         "status": "recognised",
         "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
         "capacity": 8192,
+        "writeLength": "size",
+        "hashLength": "size",
         "eofComplete": true,
         "rejectedComplete": false,
         "update": "accumulate",
@@ -84,10 +102,14 @@
         "sha256": "f602e506d3b6b66f1eaace5f514f0f0f8a2ed2106b4201bf01843141d5927a61",
         "denied": false,
         "accepted": true,
+        "preserved": true,
         "decisionLine": 79,
         "moveLine": 82
       },
       "checks": {
+        "WritePrefix": "proved",
+        "HashPrefix": "proved",
+        "PreservedUntilMove": "proved",
         "DeniedPreserves": "proved",
         "AllowedReplaces": "proved",
         "StageExit": "proved",
@@ -106,6 +128,8 @@
         "reader": "proved",
         "release": "refuted",
         "decision": "refuted",
+        "control": "refuted",
+        "content": "proved",
         "fetchDecision": "refuted"
       },
       "witnesses": [
@@ -116,7 +140,8 @@
         {
           "status": "published",
           "targetBytes": 11,
-          "replaced": true
+          "replaced": true,
+          "digestMatchesTarget": true
         },
         {
           "status": "digest-mismatch",
@@ -131,11 +156,13 @@
       ]
     },
     "ignoreDigest": {
-      "assembly": "1e8f34a5e871d7df25d08c429effcf1e79e20263f5405744cb040409a7fb21e6",
+      "assembly": "2b9f3ba52b729a9308a0b6af2cecae5a3dd6083a85621f4f97be2e3c7f75b161",
       "stage": {
         "status": "recognised",
         "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
         "capacity": 8192,
+        "writeLength": "size",
+        "hashLength": "size",
         "eofComplete": true,
         "rejectedComplete": false,
         "update": "accumulate",
@@ -150,10 +177,14 @@
         "sha256": "f602e506d3b6b66f1eaace5f514f0f0f8a2ed2106b4201bf01843141d5927a61",
         "denied": false,
         "accepted": true,
+        "preserved": true,
         "decisionLine": 79,
         "moveLine": 82
       },
       "checks": {
+        "WritePrefix": "proved",
+        "HashPrefix": "proved",
+        "PreservedUntilMove": "proved",
         "DeniedPreserves": "proved",
         "AllowedReplaces": "proved",
         "StageExit": "proved",
@@ -172,6 +203,8 @@
         "reader": "proved",
         "release": "refuted",
         "decision": "refuted",
+        "control": "refuted",
+        "content": "proved",
         "fetchDecision": "refuted"
       },
       "witnesses": [
@@ -181,12 +214,14 @@
         {
           "status": "published",
           "targetBytes": 11,
-          "replaced": true
+          "replaced": true,
+          "digestMatchesTarget": true
         },
         {
           "status": "published",
           "targetBytes": 11,
-          "replaced": true
+          "replaced": true,
+          "digestMatchesTarget": true
         },
         {
           "status": "oversize",
@@ -196,11 +231,13 @@
       ]
     },
     "denyAll": {
-      "assembly": "55cf58c514f0622404bd51ec16f6a2511d015f3e5eade8f75f201d8888d93150",
+      "assembly": "503ec0ebed10b7135bfc10c16f56d4934cd24d3b0f138ed32868dbfdaa3243b4",
       "stage": {
         "status": "recognised",
         "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
         "capacity": 8192,
+        "writeLength": "size",
+        "hashLength": "size",
         "eofComplete": true,
         "rejectedComplete": false,
         "update": "accumulate",
@@ -215,10 +252,14 @@
         "sha256": "f602e506d3b6b66f1eaace5f514f0f0f8a2ed2106b4201bf01843141d5927a61",
         "denied": false,
         "accepted": true,
+        "preserved": true,
         "decisionLine": 79,
         "moveLine": 82
       },
       "checks": {
+        "WritePrefix": "proved",
+        "HashPrefix": "proved",
+        "PreservedUntilMove": "proved",
         "DeniedPreserves": "proved",
         "AllowedReplaces": "proved",
         "StageExit": "proved",
@@ -237,6 +278,8 @@
         "reader": "proved",
         "release": "refuted",
         "decision": "refuted",
+        "control": "refuted",
+        "content": "proved",
         "fetchDecision": "refuted"
       },
       "witnesses": [
@@ -261,12 +304,481 @@
         }
       ]
     },
+    "emptyWrite": {
+      "assembly": "8b853a8874ba4ba73b39bb0d2968e9e487326626f8d5c42d60be0c8528e3729e",
+      "stage": {
+        "status": "recognised",
+        "sha256": "fe3291dcdf6b193c15607f77b7bb346cc7723a7aaab914a47610b1225ceae3d2",
+        "capacity": 8192,
+        "writeLength": "zero",
+        "hashLength": "size",
+        "eofComplete": true,
+        "rejectedComplete": false,
+        "update": "accumulate",
+        "lines": [
+          22,
+          23,
+          26
+        ]
+      },
+      "flow": {
+        "status": "recognised",
+        "sha256": "f602e506d3b6b66f1eaace5f514f0f0f8a2ed2106b4201bf01843141d5927a61",
+        "denied": false,
+        "accepted": true,
+        "preserved": true,
+        "decisionLine": 79,
+        "moveLine": 82
+      },
+      "checks": {
+        "WritePrefix": "refuted",
+        "HashPrefix": "proved",
+        "PreservedUntilMove": "proved",
+        "DeniedPreserves": "proved",
+        "AllowedReplaces": "proved",
+        "StageExit": "proved",
+        "CompleteRelease": "proved",
+        "ReaderDomain": "proved",
+        "ReaderStep": "proved",
+        "Publication": "proved",
+        "FromContracts": "proved",
+        "Oversize": "proved",
+        "Step": "proved",
+        "IncompleteNeverPublishes": "proved",
+        "CorruptionNeverPublishes": "proved",
+        "LengthAndLimit": "proved"
+      },
+      "groups": {
+        "reader": "proved",
+        "release": "proved",
+        "decision": "proved",
+        "control": "proved",
+        "content": "refuted",
+        "fetchDecision": "refuted"
+      },
+      "witnesses": [
+        "returns false at Composition::WritePrefix when size = 8192 (0x2000)"
+      ],
+      "loopback": [
+        {
+          "status": "published",
+          "targetBytes": 0,
+          "replaced": true,
+          "digestMatchesTarget": false
+        },
+        {
+          "status": "digest-mismatch",
+          "targetBytes": 8,
+          "replaced": false
+        },
+        {
+          "status": "oversize",
+          "targetBytes": 8,
+          "replaced": false
+        }
+      ],
+      "pinned": {
+        "status": "published",
+        "targetBytes": 0,
+        "sourceDigest": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40",
+        "reportedDigest": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40",
+        "targetDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "emptyHash": {
+      "assembly": "1685bbf194adb06ef4a92bdd332febe257da882a55e790956c90f846871bcc7b",
+      "stage": {
+        "status": "recognised",
+        "sha256": "9bbeec65c57b6256d386a5ea94fe7ffe8078cdf76d046626db1a4e24d78f87a5",
+        "capacity": 8192,
+        "writeLength": "size",
+        "hashLength": "zero",
+        "eofComplete": true,
+        "rejectedComplete": false,
+        "update": "accumulate",
+        "lines": [
+          22,
+          23,
+          26
+        ]
+      },
+      "flow": {
+        "status": "recognised",
+        "sha256": "f602e506d3b6b66f1eaace5f514f0f0f8a2ed2106b4201bf01843141d5927a61",
+        "denied": false,
+        "accepted": true,
+        "preserved": true,
+        "decisionLine": 79,
+        "moveLine": 82
+      },
+      "checks": {
+        "WritePrefix": "proved",
+        "HashPrefix": "refuted",
+        "PreservedUntilMove": "proved",
+        "DeniedPreserves": "proved",
+        "AllowedReplaces": "proved",
+        "StageExit": "proved",
+        "CompleteRelease": "proved",
+        "ReaderDomain": "proved",
+        "ReaderStep": "proved",
+        "Publication": "proved",
+        "FromContracts": "proved",
+        "Oversize": "proved",
+        "Step": "proved",
+        "IncompleteNeverPublishes": "proved",
+        "CorruptionNeverPublishes": "proved",
+        "LengthAndLimit": "proved"
+      },
+      "groups": {
+        "reader": "proved",
+        "release": "proved",
+        "decision": "proved",
+        "control": "proved",
+        "content": "refuted",
+        "fetchDecision": "refuted"
+      },
+      "witnesses": [
+        "returns false at Composition::HashPrefix when size = 8192 (0x2000)"
+      ],
+      "loopback": [
+        {
+          "status": "published",
+          "targetBytes": 11,
+          "replaced": true,
+          "digestMatchesTarget": false
+        },
+        {
+          "status": "digest-mismatch",
+          "targetBytes": 8,
+          "replaced": false
+        },
+        {
+          "status": "oversize",
+          "targetBytes": 8,
+          "replaced": false
+        }
+      ],
+      "pinned": {
+        "status": "digest-mismatch",
+        "targetBytes": 8,
+        "sourceDigest": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40",
+        "reportedDigest": null,
+        "targetDigest": "6da0633528deaa0144e7b058315f0b753ec0b945163a72bf96a0d18180f9de0d"
+      }
+    },
+    "overwriteStage": {
+      "assembly": "6492f56102172eaf719948505b372db0c30533efeb25ebd54544fb1f8834e5ac",
+      "stage": {
+        "status": "recognised",
+        "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
+        "capacity": 8192,
+        "writeLength": "size",
+        "hashLength": "size",
+        "eofComplete": true,
+        "rejectedComplete": false,
+        "update": "accumulate",
+        "lines": [
+          22,
+          23,
+          26
+        ]
+      },
+      "flow": {
+        "status": "recognised",
+        "sha256": "a03a5db7528905691345f3b4a00c6fb03b8fe21af43b532bd56b850a39c1b202",
+        "denied": false,
+        "accepted": true,
+        "preserved": false,
+        "decisionLine": 79,
+        "moveLine": 83
+      },
+      "checks": {
+        "WritePrefix": "proved",
+        "HashPrefix": "proved",
+        "PreservedUntilMove": "refuted",
+        "DeniedPreserves": "proved",
+        "AllowedReplaces": "proved",
+        "StageExit": "proved",
+        "CompleteRelease": "proved",
+        "ReaderDomain": "proved",
+        "ReaderStep": "proved",
+        "Publication": "proved",
+        "FromContracts": "proved",
+        "Oversize": "proved",
+        "Step": "proved",
+        "IncompleteNeverPublishes": "proved",
+        "CorruptionNeverPublishes": "proved",
+        "LengthAndLimit": "proved"
+      },
+      "groups": {
+        "reader": "proved",
+        "release": "proved",
+        "decision": "proved",
+        "control": "proved",
+        "content": "refuted",
+        "fetchDecision": "refuted"
+      },
+      "witnesses": [
+        "returns false at Composition::PreservedUntilMove when stagedByte = 1 (0x1)"
+      ],
+      "loopback": [
+        {
+          "status": "published",
+          "targetBytes": 11,
+          "replaced": true,
+          "digestMatchesTarget": false
+        },
+        {
+          "status": "digest-mismatch",
+          "targetBytes": 8,
+          "replaced": false
+        },
+        {
+          "status": "oversize",
+          "targetBytes": 8,
+          "replaced": false
+        }
+      ],
+      "pinned": {
+        "status": "published",
+        "targetBytes": 16643,
+        "sourceDigest": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40",
+        "reportedDigest": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40",
+        "targetDigest": "b201ff943038b6885228e90107aa0dbfb3fef294fcd24353098c24bfbf690aa0"
+      }
+    },
+    "ignoreDecision": {
+      "assembly": "816f09a2e4cd1bf1646fbd87e46dcb78b86dc9b3d3f85aa00b3567fc76161510",
+      "stage": {
+        "status": "recognised",
+        "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
+        "capacity": 8192,
+        "writeLength": "size",
+        "hashLength": "size",
+        "eofComplete": true,
+        "rejectedComplete": false,
+        "update": "accumulate",
+        "lines": [
+          22,
+          23,
+          26
+        ]
+      },
+      "flow": {
+        "status": "recognised",
+        "sha256": "f55ddb640decbbd46de1d2c4d802dc89f93f2421ffdd6960d033094a40d57de8",
+        "denied": true,
+        "accepted": true,
+        "preserved": true,
+        "decisionLine": 79,
+        "moveLine": 81
+      },
+      "checks": {
+        "WritePrefix": "proved",
+        "HashPrefix": "proved",
+        "PreservedUntilMove": "proved",
+        "DeniedPreserves": "refuted",
+        "AllowedReplaces": "proved",
+        "StageExit": "proved",
+        "CompleteRelease": "proved",
+        "ReaderDomain": "proved",
+        "ReaderStep": "proved",
+        "Publication": "proved",
+        "FromContracts": "proved",
+        "Oversize": "proved",
+        "Step": "proved",
+        "IncompleteNeverPublishes": "proved",
+        "CorruptionNeverPublishes": "proved",
+        "LengthAndLimit": "proved"
+      },
+      "groups": {
+        "reader": "proved",
+        "release": "proved",
+        "decision": "proved",
+        "control": "refuted",
+        "content": "proved",
+        "fetchDecision": "refuted"
+      },
+      "witnesses": [
+        "returns false at Composition::DeniedPreserves"
+      ],
+      "loopback": [
+        {
+          "status": "published",
+          "targetBytes": 11,
+          "replaced": true,
+          "digestMatchesTarget": true
+        },
+        {
+          "status": "published",
+          "targetBytes": 11,
+          "replaced": true,
+          "digestMatchesTarget": true
+        },
+        {
+          "status": "published",
+          "targetBytes": 10485760,
+          "replaced": true
+        }
+      ]
+    },
+    "invertDecision": {
+      "assembly": "1c292019a68bba1dd95824ff7f72ad23d7cea68faee5f20d48dd1a78d9503867",
+      "stage": {
+        "status": "recognised",
+        "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
+        "capacity": 8192,
+        "writeLength": "size",
+        "hashLength": "size",
+        "eofComplete": true,
+        "rejectedComplete": false,
+        "update": "accumulate",
+        "lines": [
+          22,
+          23,
+          26
+        ]
+      },
+      "flow": {
+        "status": "recognised",
+        "sha256": "7fec1ff8063379729859221442365511d786c8e7cfbeedc28041d49704f4134d",
+        "denied": true,
+        "accepted": false,
+        "preserved": true,
+        "decisionLine": 79,
+        "moveLine": 82
+      },
+      "checks": {
+        "WritePrefix": "proved",
+        "HashPrefix": "proved",
+        "PreservedUntilMove": "proved",
+        "DeniedPreserves": "refuted",
+        "AllowedReplaces": "refuted",
+        "StageExit": "proved",
+        "CompleteRelease": "proved",
+        "ReaderDomain": "proved",
+        "ReaderStep": "proved",
+        "Publication": "proved",
+        "FromContracts": "proved",
+        "Oversize": "proved",
+        "Step": "proved",
+        "IncompleteNeverPublishes": "proved",
+        "CorruptionNeverPublishes": "proved",
+        "LengthAndLimit": "proved"
+      },
+      "groups": {
+        "reader": "proved",
+        "release": "proved",
+        "decision": "proved",
+        "control": "refuted",
+        "content": "proved",
+        "fetchDecision": "refuted"
+      },
+      "witnesses": [
+        "returns false at Composition::DeniedPreserves",
+        "returns false at Composition::AllowedReplaces"
+      ],
+      "loopback": [
+        {
+          "status": "truncated",
+          "targetBytes": 8,
+          "replaced": false
+        },
+        {
+          "status": "published",
+          "targetBytes": 11,
+          "replaced": true,
+          "digestMatchesTarget": true
+        },
+        {
+          "status": "published",
+          "targetBytes": 10485760,
+          "replaced": true
+        }
+      ]
+    },
+    "moveFirst": {
+      "assembly": "750740c3f9ccc582ae8786c973e1a5ca9fba10431480d5c9a54014b23f831afc",
+      "stage": {
+        "status": "recognised",
+        "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
+        "capacity": 8192,
+        "writeLength": "size",
+        "hashLength": "size",
+        "eofComplete": true,
+        "rejectedComplete": false,
+        "update": "accumulate",
+        "lines": [
+          22,
+          23,
+          26
+        ]
+      },
+      "flow": {
+        "status": "recognised",
+        "sha256": "1dad51bb2a6817293717ebbbf1d8454effbff94c670ab7d54c53dbea79f4539f",
+        "denied": true,
+        "accepted": true,
+        "preserved": true,
+        "decisionLine": 80,
+        "moveLine": 79
+      },
+      "checks": {
+        "WritePrefix": "proved",
+        "HashPrefix": "proved",
+        "PreservedUntilMove": "proved",
+        "DeniedPreserves": "refuted",
+        "AllowedReplaces": "proved",
+        "StageExit": "proved",
+        "CompleteRelease": "proved",
+        "ReaderDomain": "proved",
+        "ReaderStep": "proved",
+        "Publication": "proved",
+        "FromContracts": "proved",
+        "Oversize": "proved",
+        "Step": "proved",
+        "IncompleteNeverPublishes": "proved",
+        "CorruptionNeverPublishes": "proved",
+        "LengthAndLimit": "proved"
+      },
+      "groups": {
+        "reader": "proved",
+        "release": "proved",
+        "decision": "proved",
+        "control": "refuted",
+        "content": "proved",
+        "fetchDecision": "refuted"
+      },
+      "witnesses": [
+        "returns false at Composition::DeniedPreserves"
+      ],
+      "loopback": [
+        {
+          "status": "published",
+          "targetBytes": 11,
+          "replaced": true,
+          "digestMatchesTarget": true
+        },
+        {
+          "status": "digest-mismatch",
+          "targetBytes": 11,
+          "replaced": true
+        },
+        {
+          "status": "oversize",
+          "targetBytes": 10485760,
+          "replaced": true
+        }
+      ]
+    },
     "falseSuccess": {
-      "assembly": "9a3e1a8ed3461ae40527ec5284c3f2e86699a9e6326d9a3ec40cce1f66fc85d1",
+      "assembly": "bc3f12711dd8b309ee4f2d686b0dd34f10297315d6f0679b07a73b27c26d8b81",
       "stage": {
         "status": "recognised",
         "sha256": "c84373d69d6475f2fd590c2e31d6b45fb62aee58bf52a826f5696526af340140",
         "capacity": 8192,
+        "writeLength": "size",
+        "hashLength": "size",
         "eofComplete": true,
         "rejectedComplete": true,
         "update": "accumulate",
@@ -281,10 +793,14 @@
         "sha256": "f602e506d3b6b66f1eaace5f514f0f0f8a2ed2106b4201bf01843141d5927a61",
         "denied": false,
         "accepted": true,
+        "preserved": true,
         "decisionLine": 79,
         "moveLine": 82
       },
       "checks": {
+        "WritePrefix": "proved",
+        "HashPrefix": "proved",
+        "PreservedUntilMove": "proved",
         "DeniedPreserves": "proved",
         "AllowedReplaces": "proved",
         "StageExit": "refuted",
@@ -303,6 +819,8 @@
         "reader": "refuted",
         "release": "proved",
         "decision": "refuted",
+        "control": "refuted",
+        "content": "proved",
         "fetchDecision": "refuted"
       },
       "witnesses": [
@@ -313,7 +831,8 @@
         {
           "status": "published",
           "targetBytes": 11,
-          "replaced": true
+          "replaced": true,
+          "digestMatchesTarget": true
         },
         {
           "status": "digest-mismatch",
@@ -328,11 +847,13 @@
       ]
     },
     "falseFailure": {
-      "assembly": "7d06848fe5ce95ce2c2639e27896d2cf53535456079138b0618be6898f307cef",
+      "assembly": "1df1df0d0bc839e580cd825e0ea2bc56fd35b1a45c9f54e7b55eea7fd9563e05",
       "stage": {
         "status": "recognised",
         "sha256": "2324f63081bdbca29f40d002876c7e8dbc996ac30497be88b11b5a9cab5a1b8f",
         "capacity": 8192,
+        "writeLength": "size",
+        "hashLength": "size",
         "eofComplete": false,
         "rejectedComplete": false,
         "update": "accumulate",
@@ -347,10 +868,14 @@
         "sha256": "f602e506d3b6b66f1eaace5f514f0f0f8a2ed2106b4201bf01843141d5927a61",
         "denied": false,
         "accepted": true,
+        "preserved": true,
         "decisionLine": 79,
         "moveLine": 82
       },
       "checks": {
+        "WritePrefix": "proved",
+        "HashPrefix": "proved",
+        "PreservedUntilMove": "proved",
         "DeniedPreserves": "proved",
         "AllowedReplaces": "proved",
         "StageExit": "refuted",
@@ -369,6 +894,8 @@
         "reader": "refuted",
         "release": "proved",
         "decision": "refuted",
+        "control": "refuted",
+        "content": "proved",
         "fetchDecision": "refuted"
       },
       "witnesses": [
@@ -394,11 +921,13 @@
       ]
     },
     "resetCounter": {
-      "assembly": "445524a2f291e755a6b46cdd0719e9637d59a49999fdb4d5a9eb17ff5a590d2b",
+      "assembly": "b37a9776789d18a7d03b2023ce5bd30848ac54fb317300337c392a821436a925",
       "stage": {
         "status": "recognised",
         "sha256": "79a161877cf6c07c91a4c582daa65d453b886968e903da5ec22d7b47d274b5b7",
         "capacity": 8192,
+        "writeLength": "size",
+        "hashLength": "size",
         "eofComplete": true,
         "rejectedComplete": false,
         "update": "replace",
@@ -413,10 +942,14 @@
         "sha256": "f602e506d3b6b66f1eaace5f514f0f0f8a2ed2106b4201bf01843141d5927a61",
         "denied": false,
         "accepted": true,
+        "preserved": true,
         "decisionLine": 79,
         "moveLine": 82
       },
       "checks": {
+        "WritePrefix": "proved",
+        "HashPrefix": "proved",
+        "PreservedUntilMove": "proved",
         "DeniedPreserves": "proved",
         "AllowedReplaces": "proved",
         "StageExit": "proved",
@@ -435,6 +968,8 @@
         "reader": "refuted",
         "release": "proved",
         "decision": "refuted",
+        "control": "refuted",
+        "content": "proved",
         "fetchDecision": "refuted"
       },
       "witnesses": [
@@ -444,7 +979,8 @@
         {
           "status": "published",
           "targetBytes": 11,
-          "replaced": true
+          "replaced": true,
+          "digestMatchesTarget": true
         },
         {
           "status": "digest-mismatch",
@@ -454,202 +990,6 @@
         {
           "status": "published",
           "targetBytes": 10485761,
-          "replaced": true
-        }
-      ]
-    },
-    "ignoreDecision": {
-      "assembly": "fd9670d2d0fe127447d62c6e0164f28f3b812bf294e264a3e3a92cf16f2da362",
-      "stage": {
-        "status": "recognised",
-        "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
-        "capacity": 8192,
-        "eofComplete": true,
-        "rejectedComplete": false,
-        "update": "accumulate",
-        "lines": [
-          22,
-          23,
-          26
-        ]
-      },
-      "flow": {
-        "status": "recognised",
-        "sha256": "f55ddb640decbbd46de1d2c4d802dc89f93f2421ffdd6960d033094a40d57de8",
-        "denied": true,
-        "accepted": true,
-        "decisionLine": 79,
-        "moveLine": 81
-      },
-      "checks": {
-        "DeniedPreserves": "refuted",
-        "AllowedReplaces": "proved",
-        "StageExit": "proved",
-        "CompleteRelease": "proved",
-        "ReaderDomain": "proved",
-        "ReaderStep": "proved",
-        "Publication": "proved",
-        "FromContracts": "proved",
-        "Oversize": "proved",
-        "Step": "proved",
-        "IncompleteNeverPublishes": "proved",
-        "CorruptionNeverPublishes": "proved",
-        "LengthAndLimit": "proved"
-      },
-      "groups": {
-        "reader": "proved",
-        "release": "proved",
-        "decision": "proved",
-        "fetchDecision": "refuted"
-      },
-      "witnesses": [
-        "returns false at Composition::DeniedPreserves"
-      ],
-      "loopback": [
-        {
-          "status": "published",
-          "targetBytes": 11,
-          "replaced": true
-        },
-        {
-          "status": "published",
-          "targetBytes": 11,
-          "replaced": true
-        },
-        {
-          "status": "published",
-          "targetBytes": 10485760,
-          "replaced": true
-        }
-      ]
-    },
-    "invertDecision": {
-      "assembly": "96fe8c924f0dae5ee867080b10c2f178e15c0b7a3a9d69b357f8fac9cf409e34",
-      "stage": {
-        "status": "recognised",
-        "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
-        "capacity": 8192,
-        "eofComplete": true,
-        "rejectedComplete": false,
-        "update": "accumulate",
-        "lines": [
-          22,
-          23,
-          26
-        ]
-      },
-      "flow": {
-        "status": "recognised",
-        "sha256": "7fec1ff8063379729859221442365511d786c8e7cfbeedc28041d49704f4134d",
-        "denied": true,
-        "accepted": false,
-        "decisionLine": 79,
-        "moveLine": 82
-      },
-      "checks": {
-        "DeniedPreserves": "refuted",
-        "AllowedReplaces": "refuted",
-        "StageExit": "proved",
-        "CompleteRelease": "proved",
-        "ReaderDomain": "proved",
-        "ReaderStep": "proved",
-        "Publication": "proved",
-        "FromContracts": "proved",
-        "Oversize": "proved",
-        "Step": "proved",
-        "IncompleteNeverPublishes": "proved",
-        "CorruptionNeverPublishes": "proved",
-        "LengthAndLimit": "proved"
-      },
-      "groups": {
-        "reader": "proved",
-        "release": "proved",
-        "decision": "proved",
-        "fetchDecision": "refuted"
-      },
-      "witnesses": [
-        "returns false at Composition::DeniedPreserves",
-        "returns false at Composition::AllowedReplaces"
-      ],
-      "loopback": [
-        {
-          "status": "truncated",
-          "targetBytes": 8,
-          "replaced": false
-        },
-        {
-          "status": "published",
-          "targetBytes": 11,
-          "replaced": true
-        },
-        {
-          "status": "published",
-          "targetBytes": 10485760,
-          "replaced": true
-        }
-      ]
-    },
-    "moveFirst": {
-      "assembly": "5b39a3b511b42997a4c559209c4cf3a3e9392540dac226d78217810c7fbc19a8",
-      "stage": {
-        "status": "recognised",
-        "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
-        "capacity": 8192,
-        "eofComplete": true,
-        "rejectedComplete": false,
-        "update": "accumulate",
-        "lines": [
-          22,
-          23,
-          26
-        ]
-      },
-      "flow": {
-        "status": "recognised",
-        "sha256": "1dad51bb2a6817293717ebbbf1d8454effbff94c670ab7d54c53dbea79f4539f",
-        "denied": true,
-        "accepted": true,
-        "decisionLine": 80,
-        "moveLine": 79
-      },
-      "checks": {
-        "DeniedPreserves": "refuted",
-        "AllowedReplaces": "proved",
-        "StageExit": "proved",
-        "CompleteRelease": "proved",
-        "ReaderDomain": "proved",
-        "ReaderStep": "proved",
-        "Publication": "proved",
-        "FromContracts": "proved",
-        "Oversize": "proved",
-        "Step": "proved",
-        "IncompleteNeverPublishes": "proved",
-        "CorruptionNeverPublishes": "proved",
-        "LengthAndLimit": "proved"
-      },
-      "groups": {
-        "reader": "proved",
-        "release": "proved",
-        "decision": "proved",
-        "fetchDecision": "refuted"
-      },
-      "witnesses": [
-        "returns false at Composition::DeniedPreserves"
-      ],
-      "loopback": [
-        {
-          "status": "published",
-          "targetBytes": 11,
-          "replaced": true
-        },
-        {
-          "status": "digest-mismatch",
-          "targetBytes": 11,
-          "replaced": true
-        },
-        {
-          "status": "oversize",
-          "targetBytes": 10485760,
           "replaced": true
         }
       ]

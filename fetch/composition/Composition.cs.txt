@@ -15,6 +15,31 @@ static class Stage
 
 static class Composition
 {
+    // Both calls must use the actual read prefix, even when both lengths agree.
+    [Prove]
+    static bool WritePrefix(int size)
+    {
+        Prove.Assume(size > 0 && size <= Download.Width);
+        var written = /*WRITE*/;
+        return written == size;
+    }
+
+    [Prove]
+    static bool HashPrefix(int size)
+    {
+        Prove.Assume(size > 0 && size <= Download.Width);
+        var hashed = /*HASH*/;
+        return hashed == size;
+    }
+
+    [Prove]
+    static bool PreservedUntilMove(int stagedByte)
+    {
+        Prove.Assume(stagedByte >= 0 && stagedByte <= 255);
+        var published = /*FINAL*/;
+        return published == stagedByte;
+    }
+
     // Normal control flow projected from the actual caller in this build.
     static bool ReachesMove(bool allowed) => allowed ? /*ACCEPTED*/ : /*DENIED*/;
 

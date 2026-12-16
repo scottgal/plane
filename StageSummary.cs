@@ -16,8 +16,8 @@ static class StageSummary
             var v6 = await v0 . ReadAsync ( v4 , v2 ) ;
             if ( v6 == 0 ) return ( EOF , v5 , Convert . ToHexStringLower ( v3 . GetHashAndReset ( ) ) ) ;
             if ( Reject ( v5 , v6 ) ) return ( REJECTED , v5 , "" ) ;
-            await v1 . WriteAsync ( v4 . AsMemory ( 0 , v6 ) , v2 ) ;
-            v3 . AppendData ( v4 , 0 , v6 ) ;
+            await v1 . WriteAsync ( v4 . AsMemory ( 0 , WRITE ) , v2 ) ;
+            v3 . AppendData ( v4 , 0 , HASH ) ;
             v5 UPDATE v6 ;
         } }
         """;
@@ -51,6 +51,8 @@ static class StageSummary
         var method = methods[0];
         var slots = Normalise.Body(method, model).Slots;
         var pattern = Regex.Escape(Regex.Replace(Shape, @"\s+", " "))
+            .Replace("WRITE", "(?<write>v6|0)")
+            .Replace("HASH", "(?<hash>v6|0)")
             .Replace("EOF", "(?<eof>true|false)")
             .Replace("REJECTED", "(?<rejected>true|false)")
             .Replace("UPDATE", @"(?<update>\+=|=)");
@@ -68,6 +70,8 @@ static class StageSummary
             return Unknown("expected positive fixed buffer width");
         return new {
             status = "recognised", sha256, capacity,
+            writeLength = match.Groups["write"].Value == "v6" ? "size" : "zero",
+            hashLength = match.Groups["hash"].Value == "v6" ? "size" : "zero",
             eofComplete = match.Groups["eof"].Value == "true",
             rejectedComplete = match.Groups["rejected"].Value == "true",
             update = match.Groups["update"].Value == "+=" ? "accumulate" : "replace",

@@ -151,3 +151,9 @@ Next, check whether the caller actually consumes the decision before replacing t
 ## Does a correct decision actually control publication?
 
 [Caller flow analysis](fetch/composition/README.md#does-the-caller-act-on-the-decision) separated deciding from acting. All three new faulty callers passed the decision subtree. Moving before the check even preserved the original statuses and exit codes, while overwriting both rejected targets. Keep file effects as independent evidence. A remaining assumption is that the file being moved contains the exact bytes whose digest was checked.
+
+## Do the bytes survive publication?
+
+[The content experiment](fetch/composition/README.md#are-the-published-bytes-the-ones-we-hashed) identified three faulty variants whose control flow and publication decision passed. In the same-length overwrite case the reported SHA-256 matched the manifest, while independently hashing the target found a different digest. Keep the distinction between the value a component reports and the effect observable by its consumer.
+
+The next question is evidence reuse. Can a change confined to the move invalidate the enclosing content guarantee while retaining the independent reader evidence? Require an explicit dependency trail and compare incremental results against a clean verification run.

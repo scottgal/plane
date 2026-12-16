@@ -57,6 +57,22 @@ All three faulty callers still passed the entire decision subtree. With the earl
 
 The analysis uses method signatures for staging and the decision to bind the branch in isolation. It recognises the specific FetchAsync local function, direct Boolean call and two named File.Move destinations. Missing or duplicate data moves and unresolved branches on the path yield unknown. The IL checks operate on the extracted reachability pair. They depend on that projection being faithful. Exceptions, indirect writes, aliases and arbitrary side effects are outside this analysis.
 
+## Are the published bytes the ones we hashed?
+
+The reader starts with a fresh file and a fresh SHA-256 state. On each accepted read of N bytes, the write and hash calls must consume the same buffer, starting at zero, for exactly N bytes. Checking only that the two lengths agree would let both calls consume zero bytes. The loop recogniser fixes the buffer, offsets and order. WritePrefix and HashPrefix check each projected length independently.
+
+The caller must open the staging path with CreateNew, pass that stream to the reader, then move the staged file without changing it. PreservedUntilMove models the recognised path as either preserving each byte or replacing it with zero. Other intervening effects, a different output path or append mode leave the result unknown.
+
+The extra loopback request uses a known 16,643-byte pattern, longer than two full buffers. The manifest pins its SHA-256. The harness independently compares the saved bytes with the source and hashes the saved file. Each of these three variants preserves the decision and control-flow checks.
+
+| Change | Refuted obligation | Pinned request |
+|---|---|---|
+| Write zero bytes per read | WritePrefix | Published an empty file and reported the expected digest |
+| Hash zero bytes per read | HashPrefix | Rejected the valid file and preserved the previous target |
+| Overwrite the closed stage with zeros before moving | PreservedUntilMove | Published the correct length and reported the expected digest, but the saved bytes differed |
+
+The recorded source, reported and target digests are in the pinned entries in [observed.json](observed.json). This experiment assumes exclusive access to the directory, stable inputs, ordinary stream semantics and a faithful file move. It cannot exclude another process changing the file or prove the cryptographic implementation.
+
 ## Scope and replay
 
 The adapter, proof obligations and dependency graph are hand-written for the HTTP 200 path. The proof checks a projection of the recognised source. Its correspondence to the compiled async state machine remains an assumption. It also assumes the stream honours the requested width, successful writes transfer the supplied bytes, and the caller passes truthful state to the adapter. The runtime probes exercise those assumptions on selected paths. We have no general proof of the async loop, digest computation, file replacement, exceptions, concurrency, cache or native executable.
@@ -68,4 +84,4 @@ sh fetch/composition/run.sh
 python3 fetch/composition/test_composition.py
 ```
 
-The experiment expects the nine negative controls to fail their specified obligations. Each build runs in a temporary directory. The checked-in client stays unchanged.
+The experiment expects the twelve negative controls to fail their specified obligations. Each build runs in a temporary directory. The checked-in client stays unchanged.

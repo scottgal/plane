@@ -76,6 +76,8 @@ static class PublicationFlow
             move.Ancestors().OfType<FinallyClauseSyntax>().Any() ||
             functions[0].DescendantNodes().Any(n => n is GotoStatementSyntax))
             return Unknown("unsupported staging boundary");
+        var preserved = StagingPath(stages[0], move);
+        if (preserved == null) return Unknown("unrecognised staging path or intervening effect");
         // From a normal staging return follow both possible gate values. A move
         // before the gate is unconditional. Ternaries inside a return cannot publish.
         bool? Reaches(bool allowed)
@@ -102,8 +104,50 @@ static class PublicationFlow
         var denied = Reaches(false);
         var accepted = Reaches(true);
         if (denied == null || accepted == null) return Unknown("missing edge");
-        return new { status="recognised", sha256, denied, accepted,
+        return new { status="recognised", sha256, denied, accepted, preserved,
             decisionLine=gate.GetLocation().GetLineSpan().StartLinePosition.Line+1,
             moveLine=move.GetLocation().GetLineSpan().StartLinePosition.Line+1 };
+    }
+
+    // Recognise only the closed, single-writer fixture. Any additional statement
+    // between creating the file and moving it needs its own effect summary.
+    static bool? StagingPath(InvocationExpressionSyntax stage, InvocationExpressionSyntax move)
+    {
+        if (move.Parent?.Parent is not BlockSyntax block || block.Parent is not TryStatementSyntax ||
+            block.Statements.Count < 3 || !block.Statements[1].Span.Contains(stage.Span))
+            return null;
+        static bool Is(StatementSyntax statement, string pattern) =>
+            SyntaxFactory.AreEquivalent(statement, SyntaxFactory.ParseStatement(pattern));
+        if (!Is(block.Statements[0], "(bool Complete, int Bytes, string Digest) result;") ||
+            !Is(block.Statements[1], """
+                await using (var output = new FileStream(stage, FileMode.CreateNew, FileAccess.Write, FileShare.None, 8192, true))
+                await using (var source = await response.Content.ReadAsStreamAsync(token))
+                    result = await Download.StageAsync(source, output, token);
+                """))
+            return null;
+        var preserved = true;
+        foreach (var statement in block.Statements.Skip(2))
+        {
+            if (statement == move.Parent)
+                return Is(statement, "File.Move(stage, target, overwrite: true);") ? preserved : null;
+            if (Is(statement, "token.ThrowIfCancellationRequested();")) continue;
+            if (Is(statement, "File.WriteAllBytes(stage, new byte[result.Bytes]);"))
+            {
+                preserved = false;
+                continue;
+            }
+            const string failure = """
+                return new(!result.Complete ? "oversize" : !job.Matches(result.Digest) ? "digest-mismatch" : "truncated");
+                """;
+            bool IsGate(string method)
+            {
+                var call = method + "(result.Complete, result.Bytes, length, job.Matches(result.Digest))";
+                return Is(statement, call + ";") || Is(statement, $"if (!{call}) {failure}") ||
+                       Is(statement, $"if ({call}) {failure}");
+            }
+            if (IsGate("Connection.Allow") || IsGate("Download.CanPublish")) continue;
+            return null;
+        }
+        return null;
     }
 }
