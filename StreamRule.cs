@@ -28,6 +28,8 @@ static class StreamRule
             body.Statements.OfType<WhileStatementSyntax>().ToArray() is not [var loop] ||
             loop.Statement is not BlockSyntax block)
             throw Unknown("expected one top-level while loop");
+        if (loop.Condition.IsKind(SyntaxKind.TrueLiteralExpression))
+            return ParameterReader.Inspect(method, model);
         if (loop.Condition is not BinaryExpressionSyntax cmp || !cmp.IsKind(SyntaxKind.GreaterThanExpression) ||
             !Zero(cmp.Right) || Strip(cmp.Left) is not AssignmentExpressionSyntax read ||
             !read.IsKind(SyntaxKind.SimpleAssignmentExpression) ||

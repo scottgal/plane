@@ -87,3 +87,9 @@ Can we extract the staging strategy from a different existing implementation and
 ## Corpus discovery review
 
 [Default-branch discovery](corpus/README.md) found five method candidates by title and read/write calls in the first snapshot. One matched the original reader grammar. A second family uses a caller-supplied limit, a 16 KiB buffer and an explicit break at EOF. Can we recover a symbolic limit and bind it at a call site? Keep the distinction between buffer capacity and the maximum accepted response. Reject a changed comparison or write order and retain unresolved callers.
+
+## Caller binding review
+
+[Three formerly unresolved readers](corpus/README.md#a-limit-belongs-to-a-call) share the same parameterised decision. Binding each call separately exposed two limits. A 2 MiB prefix and one more byte separate the Markdown caller from the image callers. The original 10 MiB recipe agrees with the latter on the size decision alone. The tests also reversed the requested limit, so neither policy is privileged.
+
+Can we reuse the parameterised reader by specialising the limit from the recipe, independently of its original callers? Require evidence for how exceptions map to Boolean rejection, and establish whether a 16 KiB buffer can be narrowed without changing the publication policy. Keep dynamic call sites unresolved.
