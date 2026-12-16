@@ -1,0 +1,38 @@
+using System.Globalization;
+
+if (args.Length != 1) throw new ArgumentException("Supply a window origin with UTC offset.");
+var origin = Instant(args[0]);
+while (Console.ReadLine() is { } line)
+{
+    try
+    {
+        var bookings = line.Length == 0 ? Array.Empty<Reservation>() : line.Split(';').Select(Read).ToArray();
+        Console.WriteLine(FirstConflict(origin, bookings));
+    }
+    catch (Exception e) when (e is FormatException or OverflowException or ArgumentOutOfRangeException)
+    {
+        Console.WriteLine("invalid");
+    }
+}
+
+static DateTimeOffset Instant(string text) => DateTimeOffset.ParseExact(text,
+    "yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture);
+
+static Reservation Read(string text)
+{
+    var values = text.Split(',');
+    if (values.Length != 3) throw new FormatException();
+    return new(int.Parse(values[0], CultureInfo.InvariantCulture), Instant(values[1]), Instant(values[2]));
+}
+
+static string FirstConflict(DateTimeOffset origin, Reservation[] bookings)
+{
+    // Exercise the child's timestamp and room validation even for a singleton or a late invalid row.
+    foreach (var item in bookings)
+        _ = Rooms.Clash(origin, item, item);
+
+    TRAVERSAL
+        if (Rooms.Clash(origin, bookings[i], bookings[j]))
+            return $"{i},{j}";
+    return "free";
+}

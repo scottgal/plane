@@ -33,17 +33,28 @@ def validate(entry):
         raise ValueError('Stale or incomplete turnaround evidence')
 
 
-def read(path):
+def read_data(path):
     saved = json.loads(path.read_text())
-    if saved['digest'] != rooms.stamp(saved['entries']):
+    payload = saved['entries'] if 'parents' not in saved else {
+        'entries':saved['entries'], 'parents':saved['parents']}
+    if saved['digest'] != rooms.stamp(payload):
         raise ValueError('Changed catalogue')
-    return saved['entries']
+    return saved
 
 
-def save(path, entries):
+def read(path):
+    return read_data(path)['entries']
+
+
+def save(path, entries, *, parents=None):
     for entry in entries:
         validate(entry)
-    data = dict(entries=entries,digest=rooms.stamp(entries))
+    if parents is None:
+        parents = read_data(path).get('parents',{}) if path.exists() else {}
+    data = dict(entries=entries)
+    if parents:
+        data['parents'] = parents
+    data['digest'] = rooms.stamp(data if parents else entries)
     with NamedTemporaryFile('w',dir=path.parent,delete=False) as tmp:
         tmp.write(json.dumps(data,indent=2)+'\n')
     Path(tmp.name).replace(path)
@@ -112,7 +123,7 @@ if __name__ == '__main__':
     mode.add_argument('--learn',action='store_true',help='recheck existing source before deriving a missing entry')
     args = parser.parse_args()
     if args.rebuild:
-        save(args.catalogue,[learn(2,shifts.MAX_WINDOW),learn(2016,2016),learn(2016,2017)])
+        save(args.catalogue,[learn(2,shifts.MAX_WINDOW),learn(2016,2016),learn(2016,2017)],parents={})
     else:
         decision, files = resolve(args.slots,args.window,args.catalogue,allow_search=args.learn)
         if args.emit and files:

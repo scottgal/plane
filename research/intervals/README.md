@@ -471,17 +471,19 @@ The first call reports `reverified`. The compiled proof covers the existing sour
 
 > Check room booking conflicts over 7 days with 15 minutes between bookings in 5-minute slots.
 
-The [prompt grammar](prompt.py) recognises one task. Supply a window, minimum gap and grid in any order, exactly once. A week means seven elapsed 24-hour days. Unrecognised clauses, duplicate requirements and values that would require rounding stop resolution. The grammar fixes half-open intervals and the five-minute grid.
+The [prompt grammar](prompt.py) recognises a pair decision and a list search. Supply a window, minimum gap and grid in any order, exactly once. A week means seven elapsed 24-hour days. Unrecognised clauses, duplicate requirements and values that would require rounding stop resolution. The grammar fixes half-open intervals and the five-minute grid.
 
 ```text
-request  ::= ("check" | "detect") ("room booking conflicts" | "room clashes") clause+ ["."]
+request  ::= intent clause+ ["."]
+intent   ::= ("check" | "detect") ("room booking conflicts" | "room clashes")
+           | "find the first conflicting room booking pair in input order"
 clause   ::= ("over" | "for") duration
            | "with" ["at least"] duration ("between bookings" | "turnaround")
            | "in" integer ("-" | " ") ("minute" | "minutes") "slots"
 duration ::= integer ("minute" | "hour" | "day" | "week") ["s"]
 ```
 
-The prompt describes the required decision. It says nothing about how to implement it. The [resolver](compose.py) tries the whole contract first. A miss opens one decomposition rule for this experiment.
+The prompt describes the required decision. It says nothing about how to implement it. The [resolver](compose.py) tries the whole contract first. For a pair request the following rule handles a miss.
 
 ```mermaid
 flowchart TD
@@ -507,4 +509,36 @@ python3 compose.py 'Detect room clashes in 5 minute slots with at least 15 minut
 diff -r "$folder/app" "$folder/again"
 ```
 
-Without `--build` the resolver only reads saved evidence. An incomplete recipe prints the matched child and missing leaf, exits with status 1 and emits no source. Code generation is limited to outward endpoint shifts. The compiled proof covers the integer composition. A test that drops one extension fails that proof even though the reused overlap implementation still passes its own checks.
+Without `--build` the resolver only reads saved evidence. An incomplete recipe prints the matched child and missing leaf, exits with status 1 and emits no source. Pair generation is limited to outward endpoint shifts. The compiled proof covers the integer composition. A test that drops one extension fails that proof even though the reused overlap implementation still passes its own checks.
+
+## Can a complete recipe become a child?
+
+> Find the first conflicting room booking pair in input order over 7 days with 15 minutes between bookings in 5-minute slots.
+
+Here "first" means the lowest zero-based first index, then the lowest second index. There is no timestamp sort. One invalid booking invalidates the whole line, even if two earlier bookings clash. An empty list or a valid singleton returns `free`.
+
+The [list resolver](booking_list.py) asks for the existing pair recipe. It keeps that recipe's C# sources and replaces only the console entry point. Three possible loops call the same pair decision. The letters below stand for identical five-minute bookings in rooms A and B respectively.
+
+| Input | Required answer | What went wrong |
+| --- | --- | --- |
+| A, B, A | 0,2 | Comparing neighbours missed the only conflict |
+| A, B, B, A | 0,3 | Visiting pairs by second index returned 1,2 first |
+
+The loop that visits pairs by first index passed 4,692 comparisons for a fifteen-minute gap. These include all 4,681 lists of length zero through four drawn from eight sample bookings, plus eleven targeted cases. The reference enumerates all conflicts and takes their minimum. The client stops at its first match after validating the input.
+
+The catalogue records **tested** for the parent. The child's integer proof cannot establish traversal order, input parsing or rejection of invalid lists. A parent hit checks the original child proof and source hashes, the assembled client and the test examples before returning source offline.
+
+Run from this directory with the pair experiment's prerequisites. The first command after setup builds the pair. The next reuses it as a child. The final lookup retrieves the completed parent.
+
+```sh
+folder=$(mktemp -d)
+cp rooms/catalogue.json "$folder/local.json"
+rules='over 7 days with 15 minutes between bookings in 5-minute slots'
+request="Find the first conflicting room booking pair in input order $rules"
+python3 compose.py "Check room booking conflicts $rules" --build --catalogue "$folder/local.json"
+python3 compose.py "$request" --build --catalogue "$folder/local.json"
+python3 compose.py "$request" --catalogue "$folder/local.json" --emit "$folder/app"
+a='7,2026-12-14T00:00:00+00:00,2026-12-14T00:05:00+00:00'
+b='8,2026-12-14T00:00:00+00:00,2026-12-14T00:05:00+00:00'
+printf '%s\n' "$a;$b;$a" "$a;$b;$b;$a" | dotnet run -c Release --project "$folder/app" -- 2026-12-14T00:00:00+00:00
+```

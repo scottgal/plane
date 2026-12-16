@@ -521,3 +521,9 @@ Next, when a caller outgrows a saved range, can we try verifying the existing so
 [Prompt to recipe](intervals/README.md#from-a-prompt-to-a-recipe) normalised one week and seven days to the same window. The first fifteen-minute request reused the ranked overlap recipe, generated the missing adjustment and checked the assembled integer decision. The paraphrase retrieved byte-identical client files offline. The parser accepts controlled English and the resolver has one recursive decomposition rule.
 
 Next, can a second parent reuse that whole fifteen-minute recipe as a child? Try checking a list of bookings and returning the first conflicting pair. Define which pair comes first before generating the traversal, and test a list whose only conflict is between non-adjacent entries.
+
+## Can the pair decision become a child of a list search?
+
+[First conflicting pair](intervals/README.md#can-a-complete-recipe-become-a-child) reused the fifteen-minute recipe and changed only the console entry point. Two counterexamples rejected neighbour-only and second-index-first traversal. The selected parent passed 4,692 comparisons and could be retrieved offline with its child evidence intact. Its evidence remains bounded testing.
+
+Next, can we verify the traversal separately from the pair decision? Given an arbitrary predicate on pairs, establish that the loop visits every valid pair once in the required order unless it stops on a match.

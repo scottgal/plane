@@ -5,6 +5,7 @@ import turnaround
 
 # Literal grammar terminals. A clause consumes one duration, including its unit.
 INTENT = r'(?:check|detect) (?:room booking conflicts|room clashes)'
+LIST_INTENT = 'find the first conflicting room booking pair in input order'
 DURATION = r'([0-9]{1,7}) (minutes?|hours?|days?|weeks?)'
 CLAUSES = {
     'window': rf'(?:over|for) {DURATION}',
@@ -16,7 +17,7 @@ MINUTES = {'minute':1,'hour':60,'day':1440,'week':10080}
 
 def parse(text):
     remaining = ' '.join(text.lower().split()).removesuffix('.')
-    start = re.match(INTENT+r'(?= |$)',remaining)
+    start = re.match(r'(?:'+INTENT+'|'+LIST_INTENT+r')(?= |$)',remaining)
     if not start:
         raise ValueError('Expected a room booking conflict request')
     remaining = remaining[start.end():].strip()
@@ -40,5 +41,10 @@ def parse(text):
         raise ValueError('Only a five-minute grid and exact multiples are supported')
     gap,window = values['gap']//5,values['window']//5
     turnaround.validate(gap,window)
-    return dict(capability='sameRoomConflict',gridMinutes=5,windowSlots=window,
+    pair = dict(capability='sameRoomConflict',gridMinutes=5,windowSlots=window,
                 minimumGapSlots=gap,interval='half-open')
+
+    if start.group() == LIST_INTENT:
+        return dict(capability='firstConflict',order='lexicographic',indexBase=0,
+                    invalid='rejectWholeList',pair=pair)
+    return pair
