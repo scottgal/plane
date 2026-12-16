@@ -77,7 +77,7 @@ def rank(scope,clients):
     return dict(evidence,preferred=LABELS[decision['winner']],reason='pairedRounds')
 
 
-def select(goal):
+def qualify_goal(goal):
     contract = dict(goal)
     scope = contract.pop('performanceScope')
     if contract!=prompt.parse(prompt.REFERENCE_INTENT):
@@ -86,17 +86,31 @@ def select(goal):
             not isinstance(scope['workload'],dict) or not isinstance(scope['workload'].get('name'),str)
             or not isinstance(scope['environment'],dict)):
         raise ValueError('Expected workload and environment in performance scope')
+    return scope,*qualified_clients()
+
+
+def qualified_clients():
     clients = candidates()
     checks = qualification(clients,list(hybrid.cases()))
     digest = rooms.stamp(checks)
     if json.loads(BEHAVIOUR.read_text())!=dict(checks,digest=digest):
         raise ValueError('Stale behavioural qualification')
+    return clients,checks,digest
+
+
+def optional_rank(ranker,*args):
     try:
-        preference = rank(scope,clients)
+        return ranker(*args)
     except FileNotFoundError:
-        preference = dict(reason='missingEvidence',preferred=None)
+        return dict(reason='missingEvidence',preferred=None)
     except (ValueError,KeyError,TypeError,IndexError,AttributeError,OverflowError):
-        preference = dict(reason='invalidEvidence',preferred=None)
+        return dict(reason='invalidEvidence',preferred=None)
+
+
+
+def select(goal):
+    scope,clients,checks,digest = qualify_goal(goal)
+    preference = optional_rank(rank,scope,clients)
     selected = preference['preferred'] or 'dictionary'
     return dict(contract=goal,route='retrieved',evidence='tested',qualification=digest,
                 candidates=checks['clients'],preference=preference,implementation=selected,

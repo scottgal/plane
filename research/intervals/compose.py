@@ -25,6 +25,10 @@ def children(goal):
 def visit(goal,path,build):
     if goal['capability'] == 'firstDuplicate':
         if 'performanceScope' in goal:
+            scope = goal['performanceScope']
+            if isinstance(scope,dict) and scope.get('surface')=='importLine':
+                import import_line
+                return import_line.select(goal)
             import preference
             return preference.select(goal)
         if 'budget' in goal:

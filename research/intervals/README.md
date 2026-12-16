@@ -920,3 +920,33 @@ The recipe hash includes the scope. [Selection](preference.py) checks both sourc
 For the early fixture, the prefix saved at least 3% in all 45 paired rounds. The recipe returns both candidate hashes, the timing receipt, the decision and the selected source hash. Change the target or workload and `preference.preferred` becomes null. Missing or stale timing evidence, inconclusive rounds and a failed noise control have the same effect. Both clients remain eligible. The CLI emits the dictionary by convention when it cannot rank them.
 
 This compares the search methods on synthetic inputs. It gives no end-to-end latency guarantee. The option applies only to the unbudgeted exact-text duplicate recipe. Existing budget checks and ordinary requests are unchanged.
+
+## Does the fastest search make the fastest import?
+
+The previous recipe starts the clock with 128 references already in an array. The caller has a tab-separated line. The [parent recipe](import_line.py) splits the line, rejects empty fields, calls the selected search and formats the answer. The benchmark runs the same C# methods the CLI emits. Reading and writing the console happens outside the measurement.
+
+The parent checks the child's [behavioural evidence](performance/qualified.json) and records its digest. Each assembled client then passed 4,144 examples through the CLI, including invalid fields and competing duplicate pairs. The [composition record](performance/import-qualified.json) binds that child evidence to both new source trees. Changing the joining code requires a fresh check even if the searches are untouched.
+
+The parent ranks its candidates using only [import timings](performance/import-time.json). The threshold is still a 3% saving in 11 of 15 rounds in each of three runs. The control calls the same prefix method under a second label.
+
+| Workload | Rounds favouring prefix | Largest median control gap | Parent decision |
+| --- | --- | ---: | --- |
+| Early | 15 / 15 / 15 | 3.30% | Noise veto |
+| Frequent-high | 9 / 6 / 8 | 2.42% | Inconclusive |
+
+On early inputs the prefix beat the dictionary in every round. The first run also measured a 3.30% median difference between identical calls. The predeclared rule vetoed the preference. This leaves both candidates eligible. The dictionary is the default, with no claim that it won. A missing import timing record has the same effect, even when the search-only record prefers the prefix.
+
+Compare the two resolutions for the same prompt. The scope files differ only by the parent's `surface` field.
+
+```sh
+request='find the first duplicate reference pair in input order using exact text'
+folder=$(mktemp -d)
+python3 compose.py "$request" --performance-scope performance/early-scope.json
+python3 compose.py "$request" --performance-scope performance/import-scope.json --emit "$folder/app"
+printf 'A\tB\tB\tA\nA\tB\n' | DOTNET_TieredCompilation=0 dotnet run -c Release --project "$folder/app"
+python3 import_line.py > "$folder/qualification.json"
+python3 import_line.py --measure > "$folder/timings.json"
+python3 -m unittest verify_import_line
+```
+
+The last two experiments use the checked-in child evidence. Measurement also checks the saved composition qualification before running. This spike covers one level of composition and two synthetic workloads.

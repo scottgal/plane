@@ -599,3 +599,9 @@ Next, can a recipe carry a performance preference scoped to its workload and env
 [Scoped selection](intervals/README.md#can-a-recipe-reuse-a-timing-result) qualifies two duplicate-search clients independently of their timing records. The early fixture prefers the nine-check prefix. Changing the declared workload or execution target removes the preference while retaining both candidates. An invalid behavioural record blocks emission. This is opt-in and matches exact synthetic workloads only.
 
 Next, can a parent recipe reuse a child's behavioural evidence while requiring fresh performance measurements for the composition? A fast search might make little difference once parsing and formatting are included.
+
+## Can a parent use its child's evidence without inheriting its timing preference?
+
+[Import composition](intervals/README.md#does-the-fastest-search-make-the-fastest-import) binds a tested search to parsing and formatting, then independently checks both assembled clients. The search-only result preferred the prefix on early duplicates. The parent saw 45 qualifying rounds but also a 3.30% median difference between identical calls in one run, triggering the existing noise veto. Neither workload justified changing the default. Missing parent timing evidence leaves both qualified choices available.
+
+Next, can we localise rechecking after an edit? Change the required output format, keep search and parsing fixed, and test which checks can be reused and which composition evidence must be rebuilt.

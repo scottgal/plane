@@ -1,0 +1,37 @@
+var lines = inputs.Select(values => string.Join('\t', values)).ToArray();
+var methods = new Dictionary<string,Func<string,string>> {
+    ["dictionary"] = DictionaryLine.Process,
+    ["prefix9"] = PrefixLine.Process,
+    ["replica"] = PrefixLine.Process
+};
+foreach (var method in methods.Values)
+{
+    for (int i = 0; i < lines.Length; i++)
+    {
+        string answer = expected[i] is { } pair ? $"{pair.Item1},{pair.Item2}" : "unique";
+        if (method(lines[i]) != answer) throw new Exception($"Incorrect import {i}");
+    }
+}
+var names = methods.Keys.ToArray();
+var random = new Random(SHUFFLE_SEED);
+var rounds = new List<Dictionary<string,double>>();
+for (int round = -3; round < 15; round++)
+{
+    random.Shuffle(names);
+    var times = new Dictionary<string,double>();
+    foreach (string name in names)
+    {
+        var process = methods[name];
+        int sum = 0;
+        long begin = Stopwatch.GetTimestamp();
+        foreach (string line in lines) sum += process(line).Length;
+        long elapsed = Stopwatch.GetTimestamp() - begin;
+        GC.KeepAlive(sum);
+        times.Add(name, Math.Round(elapsed * 1e9 / Stopwatch.Frequency / lines.Length, 3));
+    }
+    if (round >= 0) rounds.Add(times);
+}
+Console.WriteLine(JsonSerializer.Serialize(new {
+    runtime = RuntimeInformation.FrameworkDescription, os = RuntimeInformation.OSDescription,
+    architecture = RuntimeInformation.ProcessArchitecture.ToString(), rounds
+}));

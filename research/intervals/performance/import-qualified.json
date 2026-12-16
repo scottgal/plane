@@ -1,0 +1,11 @@
+{
+  "surface": "importLine",
+  "childQualification": "2b6535875009b1de1654c0dc39db900116a4cb97d4a29e2bd67f46b29c637274",
+  "examplesHash": "18c8a068238425116ef407667cd6f85f735f7a2a8b8909a54eaef012e80e008e",
+  "comparisons": 4144,
+  "clients": {
+    "prefix9": "cace15a189cadd91ef21cfa4fc49f7e0c72c405917c492d935a778b59246334a",
+    "dictionary": "74373ff44d7815af76dae8b6ea14018bcd2a7f576e70b1576cd174a764e63355"
+  },
+  "digest": "6b860e759787701f6fc6b162dd8e1617abd56b5cce2044be80eec54eb84d9160"
+}

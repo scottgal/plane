@@ -1,0 +1,10 @@
+internal static class CLASS
+{
+    internal static string Process(string line)
+    {
+        var values = line.Length == 0 ? Array.Empty<string>() : line.Split('\t');
+        if (values.Any(value => value.Length == 0)) return "invalid";
+        var found = SEARCH(values);
+        return found is { } pair ? $"{pair.Item1},{pair.Item2}" : "unique";
+    }
+}

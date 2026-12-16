@@ -37,19 +37,21 @@ def compare(runs,left,right):
     return dict(winner=winner,counts=counts)
 
 
-def assess(runs):
+def assess(runs, *, control_pair=CONTROL, pairs=PAIRS):
+    labels = set(control_pair).union(*pairs)
+    original,replica = control_pair
     if len(runs)!=RULE['runs'] or any(len(run)!=RULE['rounds'] for run in runs):
         raise ValueError('Incomplete paired experiment')
     for run in runs:
         for row in run:
-            if set(row)!=LABELS or any(type(x) not in (float,int) or not math.isfinite(x) or x<=0
+            if set(row)!=labels or any(type(x) not in (float,int) or not math.isfinite(x) or x<=0
                                       for x in row.values()):
                 raise ValueError('Invalid paired measurements')
-    gaps = [median(abs(savings(row['pooled'],row['replica'])) for row in run) for run in runs]
-    control = compare(runs,*CONTROL)
+    gaps = [median(abs(savings(row[original],row[replica])) for row in run) for run in runs]
+    control = compare(runs,*control_pair)
     noisy = max(gaps)>=RULE['minimumPercent']
     results = {}
-    for left,right in PAIRS:
+    for left,right in pairs:
         result = compare(runs,left,right)
         if noisy:
             result['winner'] = 'inconclusive'

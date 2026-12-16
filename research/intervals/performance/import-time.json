@@ -1,0 +1,590 @@
+{
+  "surface": "importLine",
+  "qualification": "6b860e759787701f6fc6b162dd8e1617abd56b5cce2044be80eec54eb84d9160",
+  "programHash": "f2a20b256c38ae8f10b18ad611ff992ba488a05aebf7b79001408d9c81776224",
+  "rule": {
+    "runs": 3,
+    "rounds": 15,
+    "required": 11,
+    "minimumPercent": 3
+  },
+  "tieredCompilation": false,
+  "workloads": {
+    "early": {
+      "name": "early",
+      "size": 128,
+      "imports": 1920,
+      "seed": 977,
+      "positionsHash": "5192bb6f5c297fb3f5e39bd3ced62c8b5264fbace704cfd8616559215f3afaf8"
+    },
+    "frequent-high": {
+      "name": "frequent-high",
+      "size": 128,
+      "imports": 1920,
+      "seed": 911,
+      "positionsHash": "a907b62491f80135bbb73bf5794532bb24e4eb4b340f6161c2e3500ca34fb23f"
+    }
+  },
+  "streams": {
+    "early": {
+      "runs": [
+        [
+          {
+            "prefix9": 1296.029,
+            "dictionary": 1434.332,
+            "replica": 1342.296
+          },
+          {
+            "replica": 1511.914,
+            "prefix9": 1323.134,
+            "dictionary": 1543.359
+          },
+          {
+            "replica": 1320.334,
+            "prefix9": 1276.779,
+            "dictionary": 1503.797
+          },
+          {
+            "replica": 1314.54,
+            "dictionary": 1822.005,
+            "prefix9": 1376.736
+          },
+          {
+            "prefix9": 1366.146,
+            "dictionary": 1543.272,
+            "replica": 1436.87
+          },
+          {
+            "dictionary": 1568.186,
+            "replica": 1877.279,
+            "prefix9": 1373.416
+          },
+          {
+            "dictionary": 1474.457,
+            "prefix9": 1279.08,
+            "replica": 1272.353
+          },
+          {
+            "prefix9": 1312.326,
+            "replica": 1323.438,
+            "dictionary": 1488.151
+          },
+          {
+            "prefix9": 1330.469,
+            "replica": 1331.554,
+            "dictionary": 1464.41
+          },
+          {
+            "replica": 1356.098,
+            "dictionary": 1483.833,
+            "prefix9": 1246.723
+          },
+          {
+            "prefix9": 1263.108,
+            "dictionary": 1470.031,
+            "replica": 1276.345
+          },
+          {
+            "dictionary": 1474.479,
+            "replica": 1390.256,
+            "prefix9": 1345.486
+          },
+          {
+            "prefix9": 1336.74,
+            "dictionary": 1503.603,
+            "replica": 1317.144
+          },
+          {
+            "prefix9": 1313.216,
+            "dictionary": 1476.802,
+            "replica": 1266.384
+          },
+          {
+            "replica": 1307.335,
+            "dictionary": 1460.199,
+            "prefix9": 1271.224
+          }
+        ],
+        [
+          {
+            "dictionary": 1431.315,
+            "prefix9": 1284.115,
+            "replica": 1276.866
+          },
+          {
+            "replica": 1278.169,
+            "dictionary": 1407.248,
+            "prefix9": 1336.741
+          },
+          {
+            "prefix9": 1302.235,
+            "dictionary": 1400.13,
+            "replica": 1306.576
+          },
+          {
+            "replica": 1269.141,
+            "dictionary": 1449.914,
+            "prefix9": 1297.852
+          },
+          {
+            "dictionary": 1442.795,
+            "prefix9": 1295.659,
+            "replica": 1304.753
+          },
+          {
+            "replica": 1279.362,
+            "prefix9": 1312.717,
+            "dictionary": 1447.114
+          },
+          {
+            "replica": 1276.237,
+            "prefix9": 1308.398,
+            "dictionary": 1433.225
+          },
+          {
+            "dictionary": 1400.152,
+            "replica": 1290.56,
+            "prefix9": 1284.223
+          },
+          {
+            "dictionary": 1469.054,
+            "prefix9": 1333.052,
+            "replica": 1256.879
+          },
+          {
+            "prefix9": 1302.973,
+            "replica": 1293.663,
+            "dictionary": 1411.263
+          },
+          {
+            "dictionary": 1421.853,
+            "prefix9": 1354.796,
+            "replica": 1295.334
+          },
+          {
+            "replica": 1269.9,
+            "dictionary": 1564.844,
+            "prefix9": 1261.697
+          },
+          {
+            "replica": 1293.099,
+            "dictionary": 1535.764,
+            "prefix9": 1235.33
+          },
+          {
+            "dictionary": 1438.021,
+            "prefix9": 1285.786,
+            "replica": 1274.805
+          },
+          {
+            "dictionary": 1446.875,
+            "prefix9": 1294.531,
+            "replica": 1338.802
+          }
+        ],
+        [
+          {
+            "replica": 1328.407,
+            "prefix9": 1347.005,
+            "dictionary": 1500.195
+          },
+          {
+            "replica": 1319.727,
+            "prefix9": 1291.797,
+            "dictionary": 1444.054
+          },
+          {
+            "prefix9": 1248.503,
+            "dictionary": 1476.042,
+            "replica": 1300.304
+          },
+          {
+            "dictionary": 1374.132,
+            "replica": 1248.806,
+            "prefix9": 1267.491
+          },
+          {
+            "dictionary": 1396.072,
+            "replica": 1355.382,
+            "prefix9": 1319.379
+          },
+          {
+            "replica": 1239.952,
+            "prefix9": 1250.781,
+            "dictionary": 1427.734
+          },
+          {
+            "replica": 1277.821,
+            "prefix9": 1221.875,
+            "dictionary": 1434.961
+          },
+          {
+            "dictionary": 1409.722,
+            "prefix9": 1257.357,
+            "replica": 1256.293
+          },
+          {
+            "prefix9": 1220.508,
+            "dictionary": 1414.562,
+            "replica": 1248.025
+          },
+          {
+            "dictionary": 1443.099,
+            "prefix9": 1294.705,
+            "replica": 1270.095
+          },
+          {
+            "prefix9": 1297.44,
+            "dictionary": 1469.77,
+            "replica": 1282.53
+          },
+          {
+            "replica": 1296.463,
+            "prefix9": 1288.346,
+            "dictionary": 1366.211
+          },
+          {
+            "prefix9": 1246.007,
+            "replica": 1256.532,
+            "dictionary": 1390.386
+          },
+          {
+            "dictionary": 1403.516,
+            "prefix9": 1324.305,
+            "replica": 1278.277
+          },
+          {
+            "prefix9": 1275.065,
+            "dictionary": 1431.228,
+            "replica": 1248.784
+          }
+        ]
+      ],
+      "control": {
+        "winner": "inconclusive",
+        "counts": [
+          [
+            7,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "medianAbsoluteGapPercent": [
+        3.2987865191686394,
+        2.212193686183017,
+        1.9008191055105141
+      ],
+      "veto": true,
+      "comparisons": {
+        "prefix9 vs dictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              15,
+              0
+            ],
+            [
+              15,
+              0
+            ],
+            [
+              15,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    "frequent-high": {
+      "runs": [
+        [
+          {
+            "prefix9": 1964.887,
+            "replica": 2113.997,
+            "dictionary": 2004.036
+          },
+          {
+            "dictionary": 2235.981,
+            "replica": 1979.145,
+            "prefix9": 1971.832
+          },
+          {
+            "replica": 1995.052,
+            "prefix9": 2044.032,
+            "dictionary": 2123.741
+          },
+          {
+            "dictionary": 2068.446,
+            "prefix9": 1988.498,
+            "replica": 2056.337
+          },
+          {
+            "prefix9": 2002.93,
+            "replica": 2112.739,
+            "dictionary": 2148.741
+          },
+          {
+            "dictionary": 2098.438,
+            "prefix9": 1997.808,
+            "replica": 1970.204
+          },
+          {
+            "prefix9": 1955.924,
+            "dictionary": 2014.995,
+            "replica": 2405.295
+          },
+          {
+            "replica": 1995.53,
+            "dictionary": 2108.355,
+            "prefix9": 1956.445
+          },
+          {
+            "prefix9": 2044.857,
+            "dictionary": 2034.983,
+            "replica": 2085.308
+          },
+          {
+            "replica": 1986.567,
+            "dictionary": 2146.983,
+            "prefix9": 2118.468
+          },
+          {
+            "replica": 1984.983,
+            "dictionary": 2040.126,
+            "prefix9": 2002.821
+          },
+          {
+            "replica": 1971.615,
+            "prefix9": 1940.994,
+            "dictionary": 2007.726
+          },
+          {
+            "prefix9": 1948.069,
+            "replica": 2075.977,
+            "dictionary": 2083.29
+          },
+          {
+            "replica": 2013.064,
+            "dictionary": 1986.914,
+            "prefix9": 2004.535
+          },
+          {
+            "prefix9": 1985.504,
+            "dictionary": 2076.91,
+            "replica": 1982.27
+          }
+        ],
+        [
+          {
+            "dictionary": 1965.733,
+            "prefix9": 2008.551,
+            "replica": 1948.481
+          },
+          {
+            "replica": 1944.119,
+            "dictionary": 2040.018,
+            "prefix9": 1984.418
+          },
+          {
+            "replica": 1930.057,
+            "dictionary": 2059.223,
+            "prefix9": 1960.373
+          },
+          {
+            "dictionary": 2028.407,
+            "prefix9": 2081.922,
+            "replica": 2031.51
+          },
+          {
+            "prefix9": 2015.213,
+            "replica": 1937.109,
+            "dictionary": 2108.702
+          },
+          {
+            "prefix9": 1959.158,
+            "replica": 2359.158,
+            "dictionary": 2001.996
+          },
+          {
+            "replica": 2001.541,
+            "prefix9": 1955.729,
+            "dictionary": 1989.497
+          },
+          {
+            "dictionary": 1970.833,
+            "replica": 2004.861,
+            "prefix9": 1953.211
+          },
+          {
+            "dictionary": 1985.981,
+            "prefix9": 1945.074,
+            "replica": 1917.752
+          },
+          {
+            "dictionary": 2086.176,
+            "prefix9": 2022.895,
+            "replica": 1985.417
+          },
+          {
+            "dictionary": 2063.064,
+            "replica": 2001.085,
+            "prefix9": 1996.984
+          },
+          {
+            "replica": 1974.696,
+            "prefix9": 2189.062,
+            "dictionary": 2002.799
+          },
+          {
+            "dictionary": 2131.815,
+            "replica": 1952.778,
+            "prefix9": 1923.698
+          },
+          {
+            "dictionary": 1994.705,
+            "prefix9": 2030.512,
+            "replica": 1972.114
+          },
+          {
+            "dictionary": 2013.759,
+            "prefix9": 1898.503,
+            "replica": 1962.76
+          }
+        ],
+        [
+          {
+            "replica": 2047.982,
+            "prefix9": 2049.176,
+            "dictionary": 2032.248
+          },
+          {
+            "dictionary": 2062.413,
+            "replica": 2005.578,
+            "prefix9": 2008.224
+          },
+          {
+            "prefix9": 1970.79,
+            "replica": 1961.133,
+            "dictionary": 2076.628
+          },
+          {
+            "prefix9": 2153.559,
+            "replica": 1985.33,
+            "dictionary": 2041.862
+          },
+          {
+            "prefix9": 1966.515,
+            "replica": 2071.723,
+            "dictionary": 2066.232
+          },
+          {
+            "replica": 1986.697,
+            "prefix9": 1973.871,
+            "dictionary": 2048.633
+          },
+          {
+            "prefix9": 2007.443,
+            "dictionary": 2038.91,
+            "replica": 1970.052
+          },
+          {
+            "prefix9": 1974.154,
+            "replica": 2095.92,
+            "dictionary": 2104.275
+          },
+          {
+            "prefix9": 2006.293,
+            "dictionary": 2060.504,
+            "replica": 1999.219
+          },
+          {
+            "prefix9": 1987.044,
+            "replica": 1988.781,
+            "dictionary": 2013.086
+          },
+          {
+            "dictionary": 2108.008,
+            "replica": 1985.373,
+            "prefix9": 1976.172
+          },
+          {
+            "prefix9": 1991.471,
+            "replica": 1994.444,
+            "dictionary": 2163.585
+          },
+          {
+            "prefix9": 1948.806,
+            "dictionary": 2045.356,
+            "replica": 1979.058
+          },
+          {
+            "dictionary": 2055.273,
+            "replica": 2007.639,
+            "prefix9": 2052.322
+          },
+          {
+            "replica": 1992.166,
+            "dictionary": 2128.342,
+            "prefix9": 1987.739
+          }
+        ]
+      ],
+      "control": {
+        "winner": "inconclusive",
+        "counts": [
+          [
+            5,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "medianAbsoluteGapPercent": [
+        1.958627532535218,
+        2.4214163643018343,
+        0.4900065455984618
+      ],
+      "veto": false,
+      "comparisons": {
+        "prefix9 vs dictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              9,
+              0
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              8,
+              1
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "environment": {
+    "runtime": ".NET 10.0.5",
+    "os": "macOS 27.2.0",
+    "architecture": "Arm64"
+  },
+  "digest": "605bef40aeaf6540e17ea9b63ccacc0c7411dbf6acaf80f5e8fdc5c6d49061f5"
+}
