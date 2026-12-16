@@ -373,3 +373,9 @@ Next, can equivalent relations with different predicate orderings share a canoni
 [Predicate normalisation](fetch/composition/README.md#can-equivalent-predicate-layouts-share-evidence) restored 22 lost cache hits when equality operands and predicate order changed. Across four readers the search returned from 83 to 61 solver calls. Z3 checked 384 layout and assignment combinations. Early and late completion remained distinct.
 
 Next, can Plane recognise equivalent relations when one vocabulary adds a redundant equality? Compare two and three predicates, keeping the counterexamples separate.
+
+## When does an extra equality add information?
+
+[Equality-pattern normalisation](fetch/composition/README.md#when-does-an-extra-equality-add-information) gave the two- and three-predicate completion relations the same representation. The five-reader comparison dropped from 74 to 69 solver calls, preserving exact history and the early and late counterexamples. Z3 checked all 316 truth tables in this grammar.
+
+Next, can a consumer query the corpus by the weakest guarantee it needs and retrieve stronger compatible relations? Test inclusion over these 32 classes against the existing contract checks.

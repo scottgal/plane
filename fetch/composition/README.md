@@ -702,3 +702,24 @@ Plane orders the operands of each equality, sorts the comparisons and moves the 
 | Reordered with normalisation | 61 | 25 |
 
 The early and late controls still fail in their respective directions. The tests compare each of eight truth assignments across all 48 layouts of the three equalities. Z3 found no case where a rewrite changed the result. This covers permutations and equality symmetry within the supplied vocabulary. It does not establish equivalence between arbitrary formulas.
+
+## When does an extra equality add information?
+
+Run `python3 fetch/composition/semantic.py` for the [five-reader comparison](stream/semantic-observed.json). The first reader tracks whether coverage and the reported count each equal the requested length. The second also tracks whether coverage equals the count.
+
+Suppose two bytes of an eight-byte slice have been copied. Reporting one and reporting two both mean incomplete. For a completion decision, the extra equality can disappear if the relation accepts both possibilities. For an exact history, accepting one would be wrong. Dropping the equality there changes the answer.
+
+Three integers have five possible equality patterns. They may all agree, all differ, or agree in exactly one of three pairs. Plane evaluates the relation over those patterns and looks for the smallest set of comparisons that keeps every accepted pattern separate from every rejected pattern. A fixed ordering breaks ties. The resulting formula goes through the existing query cache with the same model and bounds.
+
+| Reader | Structural normalisation | Equality-pattern normalisation |
+| --- | ---: | ---: |
+| remaining | 9 | 9 |
+| pendingOne | 17 | 12 |
+| finalise | 17 | 17 |
+| catchUp | 19 | 19 |
+| direct | 12 | 12 |
+| Total solver calls | 74 | 69 |
+
+The two completion relations became identical. The exact reader retained its count comparison. All five readers preserved their discovered states and guarantees. This experiment runs invariant discovery with fixed vocabularies, so its totals are separate from the four-reader refinement experiment above.
+
+The tests ask Z3 to compare all 316 truth tables over the seven nonempty subsets of these comparisons, with three unconstrained integers. They reduce to 32 distinct relations. The reduction is specific to equality over three terms. It runs in the experiment and leaves the default selector unchanged. Counts exclude the Python reduction work and the separate equivalence tests.

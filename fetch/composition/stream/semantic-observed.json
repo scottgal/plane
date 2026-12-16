@@ -1,0 +1,136 @@
+{
+  "structural": {
+    "totalQueries": 74,
+    "readers": {
+      "remaining": {
+        "states": [
+          "00",
+          "11"
+        ],
+        "guarantees": [
+          "finalOutput",
+          "firstComplete"
+        ],
+        "queries": 9,
+        "hits": 0
+      },
+      "pendingOne": {
+        "states": [
+          "000",
+          "100",
+          "111"
+        ],
+        "guarantees": [
+          "finalOutput",
+          "firstComplete"
+        ],
+        "queries": 17,
+        "hits": 1
+      },
+      "finalise": {
+        "states": [
+          "001",
+          "100",
+          "111"
+        ],
+        "guarantees": [
+          "finalOutput"
+        ],
+        "queries": 17,
+        "hits": 1
+      },
+      "catchUp": {
+        "states": [
+          "000",
+          "001",
+          "010",
+          "100",
+          "111"
+        ],
+        "guarantees": [],
+        "queries": 19,
+        "hits": 1
+      },
+      "direct": {
+        "states": [
+          "100",
+          "111"
+        ],
+        "guarantees": [
+          "finalOutput",
+          "firstComplete",
+          "perCopy"
+        ],
+        "queries": 12,
+        "hits": 1
+      }
+    }
+  },
+  "semantic": {
+    "totalQueries": 69,
+    "readers": {
+      "remaining": {
+        "states": [
+          "00",
+          "11"
+        ],
+        "guarantees": [
+          "finalOutput",
+          "firstComplete"
+        ],
+        "queries": 9,
+        "hits": 0
+      },
+      "pendingOne": {
+        "states": [
+          "000",
+          "100",
+          "111"
+        ],
+        "guarantees": [
+          "finalOutput",
+          "firstComplete"
+        ],
+        "queries": 12,
+        "hits": 6
+      },
+      "finalise": {
+        "states": [
+          "001",
+          "100",
+          "111"
+        ],
+        "guarantees": [
+          "finalOutput"
+        ],
+        "queries": 17,
+        "hits": 1
+      },
+      "catchUp": {
+        "states": [
+          "000",
+          "001",
+          "010",
+          "100",
+          "111"
+        ],
+        "guarantees": [],
+        "queries": 19,
+        "hits": 1
+      },
+      "direct": {
+        "states": [
+          "100",
+          "111"
+        ],
+        "guarantees": [
+          "finalOutput",
+          "firstComplete",
+          "perCopy"
+        ],
+        "queries": 12,
+        "hits": 1
+      }
+    }
+  }
+}
