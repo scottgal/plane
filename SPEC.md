@@ -163,3 +163,9 @@ The next question is evidence reuse. Can a change confined to the move invalidat
 [Incremental replay](fetch/composition/README.md#how-much-evidence-survives-a-change) matched all 192 obligation statuses and all parent results across twelve variants. It reused 169 positive results. A staging overwrite changed one obligation, leaving the reader branch intact. This measures proof reuse within one session.
 
 Next, test a change to an assumption with the implementation held fixed. Version the assumption, identify which parent guarantees depend on it and require an unknown result when the application can no longer establish it. Compare against a fresh run as before.
+
+## Can a guarantee change while the code stays fixed?
+
+[The file handoff spike](fetch/composition/README.md#what-if-the-file-changes-after-the-client-exits) held one assembly fixed. Requiring a later consumer read made immediate evidence insufficient. A second writer produced a counterexample. A new publication needed its own observations. Only the handoff and two dependent input requirements were reassessed, and each transition matched full verification.
+
+Next, test whether a recipe can satisfy a stronger handoff requirement by selecting an implementation that verifies the bytes at consumption. Include a control that checks the path and then reopens it. Require the consumer to use the same bytes it checked.

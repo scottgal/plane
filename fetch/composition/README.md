@@ -106,3 +106,24 @@ Across all variants the incremental pass reused 169 of 192 results. All 23 fresh
 These are counts of proof obligations. The experiment also pays for extraction, compilation, verifier startup, clean comparisons and runtime probes. It establishes no wall-clock saving.
 
 Reuse lasts for one run with a fixed compiler, verifier, CoreLib, harness and group graph. The reader supports this fixture's scalar methods and direct in-module calls. Unsupported operands, recursion and changed proof sets stop the comparison. Raw IL tokens can cause extra invalidation. The source projections are rebuilt each time and remain trusted assumptions. The experiment does not authorise reusing proofs across arbitrary assemblies, tool upgrades or changes in the meaning of a contract.
+
+## What if the file changes after the client exits?
+
+The import and archive jobs both depend on a file being handed over intact. Can they use evidence collected when the download finished?
+
+The [handoff experiment](assumptions.py) builds the original client once. A loopback server supplies a pinned payload. The first requirement checks the target immediately after the client exits. The second also checks the bytes a consumer reads later. The test harness schedules a second write between those reads in the shared trial. It replaces the contents with the same number of zero bytes. In the isolated trial, it publishes afresh and allows the consumer to read without interference.
+
+| Change | Handoff and both input requirements |
+|---|---|
+| Immediate read agrees with the expected SHA-256 | Supported |
+| Require a delayed read, offer only the original evidence | Unknown |
+| Consumer observes the changed file | Refuted |
+| Offer the shared trial's failure for a new isolated publication | Unknown |
+| Both reads in the isolated trial agree | Supported |
+| Withdraw the observation | Unknown |
+
+The evidence key includes the assembly hash, version and hash of the requirement text, trial and expected payload digest. Trial names are local to this experiment. A positive observation supports those particular reads. It cannot prove continuous file stability. Import and archive are illustrative downstream requirements, not implemented jobs.
+
+Only the handoff and its two consumers need reassessment after each change. The publication-only branch retains its scoped IL proof. The incremental path reuses all 16 IL checks through five transitions. For comparison the runner independently invokes DotNetProve on the same assembly at each step and recomputes the whole graph against the same recorded observation. All six comparisons matched. The two paths share the observation evaluator. Separate tests cover missing, stale and contradictory evidence.
+
+From Plane's root, run `sh fetch/composition/run.sh --assumptions` for a fresh experiment or `python3 fetch/composition/test_assumptions.py` to replay the [recorded transitions](assumptions.json).

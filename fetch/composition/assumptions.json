@@ -1,0 +1,309 @@
+{
+  "contracts": {
+    "1": "Target equals the payload at the first read after fetch exits",
+    "2": "Target equals the payload at both the first read and the delayed consumer read"
+  },
+  "dependents": {
+    "handoff": [
+      "fetchDecision",
+      "fileObservation"
+    ],
+    "importInput": [
+      "handoff"
+    ],
+    "archiveInput": [
+      "handoff"
+    ],
+    "publicationOnly": [
+      "fetchDecision"
+    ]
+  },
+  "checks": {
+    "WritePrefix": "proved",
+    "HashPrefix": "proved",
+    "PreservedUntilMove": "proved",
+    "DeniedPreserves": "proved",
+    "AllowedReplaces": "proved",
+    "StageExit": "proved",
+    "CompleteRelease": "proved",
+    "ReaderDomain": "proved",
+    "ReaderStep": "proved",
+    "Publication": "proved",
+    "FromContracts": "proved",
+    "Oversize": "proved",
+    "Step": "proved",
+    "IncompleteNeverPublishes": "proved",
+    "CorruptionNeverPublishes": "proved",
+    "LengthAndLimit": "proved"
+  },
+  "steps": {
+    "immediate": {
+      "required": {
+        "version": 1,
+        "contract": "eb5b2e3a6d33fa802cde954aa6492fb9ac9c08226ae2a836acea1d2f10670a21",
+        "assembly": "fd3f58c5d614f39ff3695ed7fda4df214eb30b2eb1e11e4b7c8481a2cec499af",
+        "trial": "shared",
+        "expected": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40"
+      },
+      "evidence": {
+        "scope": {
+          "version": 1,
+          "contract": "eb5b2e3a6d33fa802cde954aa6492fb9ac9c08226ae2a836acea1d2f10670a21",
+          "assembly": "fd3f58c5d614f39ff3695ed7fda4df214eb30b2eb1e11e4b7c8481a2cec499af",
+          "trial": "shared",
+          "expected": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40"
+        },
+        "first": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40"
+      },
+      "states": {
+        "reader": "proved",
+        "release": "proved",
+        "decision": "proved",
+        "control": "proved",
+        "content": "proved",
+        "fetchDecision": "proved",
+        "fileObservation": "supported",
+        "handoff": "supported",
+        "importInput": "supported",
+        "archiveInput": "supported",
+        "publicationOnly": "proved"
+      },
+      "recomputed": {
+        "handoff": [
+          "fetchDecision",
+          "fileObservation"
+        ],
+        "importInput": [
+          "handoff"
+        ],
+        "archiveInput": [
+          "handoff"
+        ],
+        "publicationOnly": [
+          "fetchDecision"
+        ]
+      },
+      "reusedIL": 0,
+      "matchesClean": true
+    },
+    "strongerRequirement": {
+      "required": {
+        "version": 2,
+        "contract": "e6861acc6e8a5b9c0383d85aac5c0fb5f6adec7ff1b9f797d8f5d8af1199c39b",
+        "assembly": "fd3f58c5d614f39ff3695ed7fda4df214eb30b2eb1e11e4b7c8481a2cec499af",
+        "trial": "shared",
+        "expected": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40"
+      },
+      "evidence": {
+        "scope": {
+          "version": 1,
+          "contract": "eb5b2e3a6d33fa802cde954aa6492fb9ac9c08226ae2a836acea1d2f10670a21",
+          "assembly": "fd3f58c5d614f39ff3695ed7fda4df214eb30b2eb1e11e4b7c8481a2cec499af",
+          "trial": "shared",
+          "expected": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40"
+        },
+        "first": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40"
+      },
+      "states": {
+        "reader": "proved",
+        "release": "proved",
+        "decision": "proved",
+        "control": "proved",
+        "content": "proved",
+        "fetchDecision": "proved",
+        "fileObservation": "unknown",
+        "handoff": "unknown",
+        "importInput": "unknown",
+        "archiveInput": "unknown",
+        "publicationOnly": "proved"
+      },
+      "recomputed": {
+        "handoff": [
+          "fileObservation"
+        ],
+        "importInput": [
+          "handoff"
+        ],
+        "archiveInput": [
+          "handoff"
+        ]
+      },
+      "reusedIL": 16,
+      "matchesClean": true
+    },
+    "changedBeforeRead": {
+      "required": {
+        "version": 2,
+        "contract": "e6861acc6e8a5b9c0383d85aac5c0fb5f6adec7ff1b9f797d8f5d8af1199c39b",
+        "assembly": "fd3f58c5d614f39ff3695ed7fda4df214eb30b2eb1e11e4b7c8481a2cec499af",
+        "trial": "shared",
+        "expected": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40"
+      },
+      "evidence": {
+        "scope": {
+          "version": 2,
+          "contract": "e6861acc6e8a5b9c0383d85aac5c0fb5f6adec7ff1b9f797d8f5d8af1199c39b",
+          "assembly": "fd3f58c5d614f39ff3695ed7fda4df214eb30b2eb1e11e4b7c8481a2cec499af",
+          "trial": "shared",
+          "expected": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40"
+        },
+        "first": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40",
+        "consumer": "b201ff943038b6885228e90107aa0dbfb3fef294fcd24353098c24bfbf690aa0"
+      },
+      "states": {
+        "reader": "proved",
+        "release": "proved",
+        "decision": "proved",
+        "control": "proved",
+        "content": "proved",
+        "fetchDecision": "proved",
+        "fileObservation": "refuted",
+        "handoff": "refuted",
+        "importInput": "refuted",
+        "archiveInput": "refuted",
+        "publicationOnly": "proved"
+      },
+      "recomputed": {
+        "handoff": [
+          "fileObservation"
+        ],
+        "importInput": [
+          "handoff"
+        ],
+        "archiveInput": [
+          "handoff"
+        ]
+      },
+      "reusedIL": 16,
+      "matchesClean": true
+    },
+    "differentTrial": {
+      "required": {
+        "version": 2,
+        "contract": "e6861acc6e8a5b9c0383d85aac5c0fb5f6adec7ff1b9f797d8f5d8af1199c39b",
+        "assembly": "fd3f58c5d614f39ff3695ed7fda4df214eb30b2eb1e11e4b7c8481a2cec499af",
+        "trial": "isolated",
+        "expected": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40"
+      },
+      "evidence": {
+        "scope": {
+          "version": 2,
+          "contract": "e6861acc6e8a5b9c0383d85aac5c0fb5f6adec7ff1b9f797d8f5d8af1199c39b",
+          "assembly": "fd3f58c5d614f39ff3695ed7fda4df214eb30b2eb1e11e4b7c8481a2cec499af",
+          "trial": "shared",
+          "expected": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40"
+        },
+        "first": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40",
+        "consumer": "b201ff943038b6885228e90107aa0dbfb3fef294fcd24353098c24bfbf690aa0"
+      },
+      "states": {
+        "reader": "proved",
+        "release": "proved",
+        "decision": "proved",
+        "control": "proved",
+        "content": "proved",
+        "fetchDecision": "proved",
+        "fileObservation": "unknown",
+        "handoff": "unknown",
+        "importInput": "unknown",
+        "archiveInput": "unknown",
+        "publicationOnly": "proved"
+      },
+      "recomputed": {
+        "handoff": [
+          "fileObservation"
+        ],
+        "importInput": [
+          "handoff"
+        ],
+        "archiveInput": [
+          "handoff"
+        ]
+      },
+      "reusedIL": 16,
+      "matchesClean": true
+    },
+    "freshObservation": {
+      "required": {
+        "version": 2,
+        "contract": "e6861acc6e8a5b9c0383d85aac5c0fb5f6adec7ff1b9f797d8f5d8af1199c39b",
+        "assembly": "fd3f58c5d614f39ff3695ed7fda4df214eb30b2eb1e11e4b7c8481a2cec499af",
+        "trial": "isolated",
+        "expected": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40"
+      },
+      "evidence": {
+        "scope": {
+          "version": 2,
+          "contract": "e6861acc6e8a5b9c0383d85aac5c0fb5f6adec7ff1b9f797d8f5d8af1199c39b",
+          "assembly": "fd3f58c5d614f39ff3695ed7fda4df214eb30b2eb1e11e4b7c8481a2cec499af",
+          "trial": "isolated",
+          "expected": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40"
+        },
+        "first": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40",
+        "consumer": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40"
+      },
+      "states": {
+        "reader": "proved",
+        "release": "proved",
+        "decision": "proved",
+        "control": "proved",
+        "content": "proved",
+        "fetchDecision": "proved",
+        "fileObservation": "supported",
+        "handoff": "supported",
+        "importInput": "supported",
+        "archiveInput": "supported",
+        "publicationOnly": "proved"
+      },
+      "recomputed": {
+        "handoff": [
+          "fileObservation"
+        ],
+        "importInput": [
+          "handoff"
+        ],
+        "archiveInput": [
+          "handoff"
+        ]
+      },
+      "reusedIL": 16,
+      "matchesClean": true
+    },
+    "withdrawn": {
+      "required": {
+        "version": 2,
+        "contract": "e6861acc6e8a5b9c0383d85aac5c0fb5f6adec7ff1b9f797d8f5d8af1199c39b",
+        "assembly": "fd3f58c5d614f39ff3695ed7fda4df214eb30b2eb1e11e4b7c8481a2cec499af",
+        "trial": "isolated",
+        "expected": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40"
+      },
+      "evidence": null,
+      "states": {
+        "reader": "proved",
+        "release": "proved",
+        "decision": "proved",
+        "control": "proved",
+        "content": "proved",
+        "fetchDecision": "proved",
+        "fileObservation": "unknown",
+        "handoff": "unknown",
+        "importInput": "unknown",
+        "archiveInput": "unknown",
+        "publicationOnly": "proved"
+      },
+      "recomputed": {
+        "handoff": [
+          "fileObservation"
+        ],
+        "importInput": [
+          "handoff"
+        ],
+        "archiveInput": [
+          "handoff"
+        ]
+      },
+      "reusedIL": 16,
+      "matchesClean": true
+    }
+  }
+}

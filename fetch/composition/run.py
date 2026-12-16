@@ -203,31 +203,41 @@ class OriginWithPattern(Origin):
         self.wfile.write(self.payload)
 
 
+def build(work, sdk):
+    subprocess.run([sdk,'build',work/'Fetch.csproj','-c','Release','-p:NativeClient=true',
+                    '-p:PublishAot=false','-warnaserror','-v','quiet'],check=True,stdout=sys.stderr)
+    dll = work/'bin/Release/net11.0/plane-fetch.dll'
+    return dll
+
+
+def verify(root, dll, core, expected):
+    proc = subprocess.run([root/'tools/dotnet-prove',dll,'--corelib',core,'--report','json'],
+                          capture_output=True,text=True,timeout=60)
+    report = json.loads(proc.stdout)
+    rows = [r for r in report['checks'] if r['signature'].startswith(('Proof::','Composition::'))]
+    states = {r['method']:r['status'] for r in rows}
+    methods = set(LEAVES) | {'ReaderDomain','ReaderStep','Publication','Oversize','FromContracts','StageExit','CompleteRelease',
+                             'DeniedPreserves','AllowedReplaces',*GROUPS['content']}
+    wanted = {k:'refuted' if k in expected else 'proved' for k in methods}
+    if report['error'] or proc.returncode != int(bool(expected)) or len(rows)!=len(methods) or states != wanted:
+        raise ValueError((dll, [(r['method'],r['message']) for r in rows]))
+    return states, [r['message'] for r in rows if r['method'] in expected]
+
+
 def run(root, sdk, core, base, replay=None):
     results = {}
     for name, (change, expected, outcomes) in {**CASES, **DATA_CASES, **FLOW_CASES, **READER_CASES}.items():
         work = root/name
         stage, flow = prepare(work, change)
-        subprocess.run([sdk,'build',work/'Fetch.csproj','-c','Release','-p:NativeClient=true',
-                        '-p:PublishAot=false','-warnaserror','-v','quiet'],check=True,stdout=sys.stderr)
-        dll = work/'bin/Release/net11.0/plane-fetch.dll'
+        dll = build(work, sdk)
         if replay:
             prediction = replay.predict(dll, root/'tools/dotnet-prove')
-        proc = subprocess.run([root/'tools/dotnet-prove',dll,'--corelib',core,'--report','json'],
-                              capture_output=True,text=True,timeout=60)
-        report = json.loads(proc.stdout)
-        rows = [r for r in report['checks'] if r['signature'].startswith(('Proof::','Composition::'))]
-        states = {r['method']:r['status'] for r in rows}
-        methods = set(LEAVES) | {'ReaderDomain','ReaderStep','Publication','Oversize','FromContracts','StageExit','CompleteRelease',
-                                 'DeniedPreserves','AllowedReplaces',*GROUPS['content']}
-        wanted = {k:'refuted' if k in expected else 'proved' for k in methods}
-        if report['error'] or proc.returncode != int(bool(expected)) or len(rows)!=len(methods) or states != wanted:
-            raise ValueError((name, [(r['method'],r['message']) for r in rows]))
+        states, witnesses = verify(root, dll, core, expected)
         if replay:
             replay.compare(name, prediction, states, aggregate)
         results[name] = dict(assembly=hashlib.sha256(dll.read_bytes()).hexdigest(),
                              stage=stage, flow=flow, checks=states, groups=aggregate(states),
-                             witnesses=[r['message'] for r in rows if r['method'] in expected],
+                             witnesses=witnesses,
                              loopback=probe(work,sdk,dll,base,outcomes))
         if name == 'original' or name in DATA_CASES:
             results[name]['pinned'] = pinned(work,sdk,dll,base)
