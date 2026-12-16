@@ -1,0 +1,31 @@
+// Each bit is the answer for one pair, independent of the booking application.
+int checks = 0;
+for (int n = 0; n <= 5; n++)
+{
+    var pairs = (from i in Enumerable.Range(0, n)
+                 from j in Enumerable.Range(0, n)
+                 where i < j select (i, j)).ToArray();
+    for (int mask = 0; mask < (1 << pairs.Length); mask++)
+    {
+        int calls = 0;
+        var result = PairCursor.Find(n, (i, j) =>
+        {
+            if (calls >= pairs.Length || pairs[calls] != (i, j))
+                throw new Exception("Unexpected pair");
+            return (mask & (1 << calls++)) != 0;
+        });
+        if (mask == 0)
+        {
+            if (result.HasValue || calls != pairs.Length)
+                throw new Exception("Incomplete search");
+        }
+        else
+        {
+            int first = System.Numerics.BitOperations.TrailingZeroCount((uint)mask);
+            if (result != pairs[first] || calls != first + 1)
+                throw new Exception("Wrong first match");
+        }
+        checks++;
+    }
+}
+Console.WriteLine(checks);

@@ -32,7 +32,4 @@ static string FirstConflict(DateTimeOffset origin, Reservation[] bookings)
         _ = Rooms.Clash(origin, item, item);
 
     TRAVERSAL
-        if (Rooms.Clash(origin, bookings[i], bookings[j]))
-            return $"{i},{j}";
-    return "free";
 }

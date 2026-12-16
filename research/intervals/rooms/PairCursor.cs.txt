@@ -1,0 +1,22 @@
+internal static class PairCursor
+{
+    internal static bool Active(int n, int j) => j < n;
+
+    internal static int NextI(int n, int i, int j, bool match) =>
+        match ? -1 : j + 1 < n ? i : i + 1;
+
+    internal static int NextJ(int n, int i, int j) => j + 1 < n ? j + 1 : i + 2;
+
+    internal static (int, int)? Find(int count, Func<int, int, bool> matches)
+    {
+        int i = 0, j = 1;
+        while (Active(count, j))
+        {
+            int next = NextI(count, i, j, matches(i, j));
+            if (next == -1) return (i, j);
+            j = NextJ(count, i, j);
+            i = next;
+        }
+        return null;
+    }
+}

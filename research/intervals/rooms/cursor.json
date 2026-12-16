@@ -1,0 +1,11 @@
+{
+  "sourceHash": "dc1036f081a2d40357dc386d9dc7f6bc1f8a0b67711770761f4c37948f2574e3",
+  "checks": {
+    "Start": "proved",
+    "FirstIsLeast": "proved",
+    "StopExactlyOnMatch": "proved",
+    "ProgressOrEnd": "proved",
+    "NoSkippedPair": "proved"
+  },
+  "callbackCases": 1100
+}

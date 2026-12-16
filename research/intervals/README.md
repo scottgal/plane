@@ -517,7 +517,7 @@ Without `--build` the resolver only reads saved evidence. An incomplete recipe p
 
 Here "first" means the lowest zero-based first index, then the lowest second index. There is no timestamp sort. One invalid booking invalidates the whole line, even if two earlier bookings clash. An empty list or a valid singleton returns `free`.
 
-The [list resolver](booking_list.py) asks for the existing pair recipe. It keeps that recipe's C# sources and replaces only the console entry point. Three possible loops call the same pair decision. The letters below stand for identical five-minute bookings in rooms A and B respectively.
+The [list resolver](booking_list.py) asks for the existing pair recipe. It reuses the pair decision, adds a pair cursor and replaces the console entry point. Three possible loops call the same pair decision. The letters below stand for identical five-minute bookings in rooms A and B respectively.
 
 | Input | Required answer | What went wrong |
 | --- | --- | --- |
@@ -526,7 +526,7 @@ The [list resolver](booking_list.py) asks for the existing pair recipe. It keeps
 
 The loop that visits pairs by first index passed 4,692 comparisons for a fifteen-minute gap. These include all 4,681 lists of length zero through four drawn from eight sample bookings, plus eleven targeted cases. The reference enumerates all conflicts and takes their minimum. The client stops at its first match after validating the input.
 
-The catalogue records **tested** for the parent. The child's integer proof cannot establish traversal order, input parsing or rejection of invalid lists. A parent hit checks the original child proof and source hashes, the assembled client and the test examples before returning source offline.
+The catalogue records **tested** for the parent. The child's integer proof cannot establish traversal order, input parsing or rejection of invalid lists. A parent hit checks the original child proof, cursor evidence, source hashes, assembled client and test examples before returning source offline.
 
 Run from this directory with the pair experiment's prerequisites. The first command after setup builds the pair. The next reuses it as a child. The final lookup retrieves the completed parent.
 
@@ -542,3 +542,36 @@ a='7,2026-12-14T00:00:00+00:00,2026-12-14T00:05:00+00:00'
 b='8,2026-12-14T00:00:00+00:00,2026-12-14T00:05:00+00:00'
 printf '%s\n' "$a;$b;$a" "$a;$b;$b;$a" | dotnet run -c Release --project "$folder/app" -- 2026-12-14T00:00:00+00:00
 ```
+
+## Can we check the traversal independently of the booking rule?
+
+For four items, the cursor should ask about these pairs in order, stopping at the first true answer.
+
+```text
+(0,1) → (0,2) → (0,3) → (1,2) → (1,3) → (2,3) → done
+```
+
+[PairCursor](rooms/PairCursor.cs.txt) takes a count and a callback. Its compiled [transition checks](rooms/CursorProof.cs.txt) use an arbitrary non-negative Int32 count. They establish five properties.
+
+| Check | Obligation |
+| --- | --- |
+| Start | The initial position is active exactly when there are at least two items. |
+| FirstIsLeast | No valid pair precedes (0,1). |
+| StopExactlyOnMatch | The stop signal agrees with either possible answer from the callback. |
+| ProgressOrEnd | After a miss the next position is a strictly later valid pair, or we just visited the last pair. |
+| NoSkippedPair | Pick any valid later pair. After a miss the cursor must still be active and cannot have passed that pair. |
+
+The last property catches a subtle error. Change the cursor to advance two places in a row whenever the list has at least six items and both places exist. It still makes progress. It also jumps from (0,1) to (0,3), skipping (0,2). DotNetProve refuted the last check and replayed a failing input.
+
+The induction argument is short. Begin at the least pair. After each miss, strict progress prevents repeats and the last property prevents skipping any remaining pair. The set is finite. With a returning callback, applying those transitions must reach the first match or exhaust the pairs.
+
+The proof covers the compiled transition functions. The [driver test](rooms/CursorCases.cs.txt) separately exercises the actual loop with all 1,100 Boolean answer patterns across counts zero through five, checking every callback index, the return value and the exact number of calls. The parent still carries **tested** evidence. The loop wiring and console have no end-to-end proof.
+
+With dotnet-prove on PATH, regenerate the [saved evidence](rooms/cursor.json) and run the mutation and integration checks.
+
+```sh
+python3 cursor.py
+python3 -m unittest verify_cursor verify_list
+```
+
+Previously built parent records lack cursor evidence. Use a fresh copy of the original pair catalogue when repeating the list experiment.

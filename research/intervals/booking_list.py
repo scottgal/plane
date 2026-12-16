@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 
 import catalogue
+import cursor
 import rooms
 import turnaround
 
@@ -13,13 +14,24 @@ ORIGIN = datetime(2026,12,14,tzinfo=timezone.utc)
 LOOPS = {
     'adjacent': 'for (int i = 0; i + 1 < bookings.Length; i++)\n        for (int j = i + 1; j == i + 1; j++)',
     'secondIndexFirst': 'for (int j = 1; j < bookings.Length; j++)\n        for (int i = 0; i < j; i++)',
-    'firstIndexFirst': 'for (int i = 0; i < bookings.Length; i++)\n        for (int j = i + 1; j < bookings.Length; j++)',
+    'firstIndexFirst': 'var found = PairCursor.Find(bookings.Length, (i, j) => Rooms.Clash(origin, bookings[i], bookings[j]));',
 }
 
 
 def assemble(files, traversal):
-    program = (rooms.ROOMS/'List.cs.txt').read_text().replace('TRAVERSAL',LOOPS[traversal])
-    return {**files,'Program.cs':program}
+    evidence = None
+    body = LOOPS[traversal]
+    if traversal == 'firstIndexFirst':
+        source, evidence = cursor.load(files['Rooms.csproj'])
+        files = {**files,'PairCursor.cs':source}
+        body += '\n    return found is { } pair ? $"{pair.Item1},{pair.Item2}" : "free";'
+    else:
+        body += """
+        if (Rooms.Clash(origin, bookings[i], bookings[j]))
+            return $"{i},{j}";
+    return "free";"""
+    program = (rooms.ROOMS/'List.cs.txt').read_text().replace('TRAVERSAL',body)
+    return {**files,'Program.cs':program}, evidence
 
 
 def cases(pair):
@@ -94,8 +106,9 @@ def resolve(goal,path,build,visit):
             child['proofHash'] = entry['proofHash']
         if child['clientHash'] != record['childHash']:
             raise ValueError('Changed pair dependency')
-        client = assemble(files,record['traversal'])
-        if (record['childProof'] != child.get('proofHash',child['adapterProof'])
+        client, evidence = assemble(files,record['traversal'])
+        if (not evidence or record.get('cursorEvidence') != evidence
+                or record['childProof'] != child.get('proofHash',child['adapterProof'])
                 or rooms.stamp(client) != record['clientHash']
                 or rooms.stamp(list(cases(pair))) != record['examplesHash']):
             raise ValueError('Stale list evidence')
@@ -108,12 +121,15 @@ def resolve(goal,path,build,visit):
     examples = list(cases(pair))
     rejected = {}
     for name in LOOPS:
-        client = assemble(files,name)
+        client, evidence = assemble(files,name)
         failure = compare(client,examples)
         if failure:
             rejected[name] = failure
             continue
+        if not evidence:
+            raise ValueError('Passing examples require cursor evidence too')
         record = dict(traversal=name,childHash=child['clientHash'],
+                      cursorEvidence=evidence,
                       childKind='pair' if 'proofHash' in child else 'rankRecipe',
                       childProof=child.get('proofHash',child['adapterProof']),
                       clientHash=rooms.stamp(client),examplesHash=rooms.stamp(examples),

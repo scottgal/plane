@@ -1,0 +1,53 @@
+[AttributeUsage(AttributeTargets.Method)]
+sealed class ProveAttribute : Attribute;
+static class Prove
+{
+    public static void Assume(bool condition) { }
+}
+
+static class CursorSpecs
+{
+    static bool Valid(int n, int i, int j) => 0 <= i && i < j && j < n;
+    static bool Before(int i, int j, int x, int y) => i < x || (i == x && j < y);
+
+    [Prove]
+    public static bool Start(int n)
+    {
+        Prove.Assume(n >= 0);
+        return PairCursor.Active(n, 1) == (n >= 2);
+    }
+
+    [Prove]
+    public static bool FirstIsLeast(int n, int x, int y)
+    {
+        Prove.Assume(Valid(n, x, y));
+        return !Before(x, y, 0, 1);
+    }
+
+    [Prove]
+    public static bool StopExactlyOnMatch(int n, int i, int j, bool match)
+    {
+        Prove.Assume(Valid(n, i, j));
+        return (PairCursor.NextI(n, i, j, match) == -1) == match;
+    }
+
+    [Prove]
+    public static bool ProgressOrEnd(int n, int i, int j)
+    {
+        Prove.Assume(Valid(n, i, j));
+        int a = PairCursor.NextI(n, i, j, false);
+        int b = PairCursor.NextJ(n, i, j);
+        if (!PairCursor.Active(n, b))
+            return i == n - 2 && j == n - 1;
+        return Valid(n, a, b) && Before(i, j, a, b);
+    }
+
+    [Prove]
+    public static bool NoSkippedPair(int n, int i, int j, int x, int y)
+    {
+        Prove.Assume(Valid(n, i, j) && Valid(n, x, y) && Before(i, j, x, y));
+        int a = PairCursor.NextI(n, i, j, false);
+        int b = PairCursor.NextJ(n, i, j);
+        return PairCursor.Active(n, b) && !Before(x, y, a, b);
+    }
+}
