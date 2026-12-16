@@ -409,3 +409,9 @@ Next, can we characterise a computation before we know which decision a caller w
 [Interval search](intervals/index.py) asks Z3 whether each of four one-dimensional models can return true and whether it can return false for a gap, contact and positive overlap. [Saved answers](intervals/rows.json) distinguish a directional mistake that passes the original three cube examples. The models are hand translations. No code extraction is implied.
 
 Next, can we keep that distinction when extracting the comparisons from source automatically?
+
+## Does extraction preserve the search result?
+
+[The three-axis spike](intervals/README.md) recovered all four earlier rows from the packing predicate and controlled C# variants. An unsupported narrowing edit stayed unknown. A compiled replay exposed a disagreement on identical unit cubes at the largest signed 32-bit X coordinate.
+
+Next, can a solver supply a concrete distinguishing placement for a mixed row and replay it against the compiled predicate without a preselected grid?

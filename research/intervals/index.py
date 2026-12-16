@@ -21,15 +21,15 @@ MODELS = {
 }
 
 
-def solve(condition):
-    query = DOMAIN + f'(assert {condition})\n(check-sat)\n'
+def solve(condition, domain=DOMAIN):
+    query = domain + f'(assert {condition})\n(check-sat)\n'
     return subprocess.run(['z3', '-in'], input=query, text=True,
                           capture_output=True, check=True).stdout.strip()
 
 
-def characterise(model, case):
-    yes = solve(f'(and {case} {model})')
-    no = solve(f'(and {case} (not {model}))')
+def characterise(model, case, domain=DOMAIN):
+    yes = solve(f'(and {case} {model})', domain)
+    no = solve(f'(and {case} (not {model}))', domain)
     if yes == no == 'unsat':
         raise ValueError('Empty case')
     return {('sat', 'unsat'): True, ('unsat', 'sat'): False,

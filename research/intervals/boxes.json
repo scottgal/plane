@@ -1,0 +1,44 @@
+{
+  "sourceHash": "E19218EBBC54F74AF6455C1DDF51440C60B3426C4DBA6074C639706EEF0D9201",
+  "models": {
+    "strict": "(and (and (and (and (and (< ax (+ bx bw)) (< bx (+ ax aw))) (< ay (+ by bd))) (< by (+ ay ad))) (< az (+ bz bh))) (< bz (+ az ah)))",
+    "noSeparation": "(not (or (or (or (or (or (<= (+ bx bw) ax) (<= (+ ax aw) bx)) (<= (+ by bd) ay)) (<= (+ ay ad) by)) (<= (+ bz bh) az)) (<= (+ az ah) bz)))",
+    "inclusive": "(and (and (and (and (and (<= ax (+ bx bw)) (<= bx (+ ax aw))) (<= ay (+ by bd))) (<= by (+ ay ad))) (<= az (+ bz bh))) (<= bz (+ az ah)))",
+    "oneSided": "(and (and (and (and (and (<= ax (+ bx bw)) (< bx (+ ax aw))) (< ay (+ by bd))) (< by (+ ay ad))) (< az (+ bz bh))) (< bz (+ az ah)))",
+    "narrowAddition": null
+  },
+  "rows": {
+    "strict": {
+      "gap": false,
+      "touch": false,
+      "overlap": true
+    },
+    "noSeparation": {
+      "gap": false,
+      "touch": false,
+      "overlap": true
+    },
+    "inclusive": {
+      "gap": false,
+      "touch": true,
+      "overlap": true
+    },
+    "oneSided": {
+      "gap": false,
+      "touch": "both",
+      "overlap": true
+    },
+    "narrowAddition": {
+      "gap": "unknown",
+      "touch": "unknown",
+      "overlap": "unknown"
+    }
+  },
+  "allow": [
+    "strict",
+    "noSeparation"
+  ],
+  "reject": [
+    "inclusive"
+  ]
+}

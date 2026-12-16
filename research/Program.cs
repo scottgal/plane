@@ -8,7 +8,11 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Security.Cryptography;
 
-if (args is ["handoff", var consumerFile])
+if (args is [("box" or "box-variant"), var boxFile])
+{
+    Console.WriteLine(JsonSerializer.Serialize(BoxPredicate.Read(boxFile, args[0] == "box-variant")));
+}
+else if (args is ["handoff", var consumerFile])
 {
     Console.WriteLine(JsonSerializer.Serialize(Handoff.Read(consumerFile)));
 }
@@ -65,7 +69,7 @@ else if (args is [("find" or "rank"), var file, var query])
 }
 else
 {
-    Console.Error.WriteLine("index TEST.csproj INDEX.json | find INDEX.json 'query' | guard FILE METHOD LOCAL | stream FILE METHOD | publication FILE METHOD | stage FILE | flow FILE | proof-closure DLL | handoff FILE");
+    Console.Error.WriteLine("index TEST.csproj INDEX.json | find INDEX.json 'query' | guard FILE METHOD LOCAL | stream FILE METHOD | publication FILE METHOD | stage FILE | flow FILE | proof-closure DLL | handoff FILE | box FILE");
     Environment.ExitCode = 2;
 }
 

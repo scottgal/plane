@@ -19,6 +19,8 @@ cd ..
 
 Allowing contact selects strict and noSeparation. Rejecting contact selects inclusive. The oneSided comparison changes its answer when you swap the cupboards, so neither query accepts it. These are hand-written mathematical models. The [three-axis experiment](overlap.smt2) separately checks the packing rule with bounded origins and dimensions.
 
+[Repeat the search from C#](intervals/README.md) using the actual three-axis packing predicate and controlled edits.
+
 ## Try a capability search
 
 The [download experiment](fetch/composition/README.md#does-it-matter-when-the-consumer-looks) asks which implementations can satisfy a given caller. One caller cares whether the first read got everything. Another also needs accurate progress throughout the download. Run both offline searches with Python 3 and Z3 on your path.
