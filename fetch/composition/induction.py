@@ -57,7 +57,25 @@ def domain_for(bounds):
     return f'(and representable (= start {bounds[0]}) (= end {bounds[1]}))'
 
 
-def prove_counter(site,bounds=None,*,query=ask):
+class CommonObligations:
+    """Answers shared only during one comparison of candidate readers."""
+
+    def __init__(self):
+        self._answers = {}
+        self.hits = []
+
+    def check(self,label,expected,*conditions):
+        key = (label,expected,query_text(*conditions))
+        if key in self._answers:
+            self.hits.append(label)
+            return self._answers[key]
+        result = ask(*conditions)
+        if result == expected and result in ('sat','unsat'):
+            self._answers[key] = result
+        return result
+
+
+def prove_counter(site,bounds=None,*,query=ask,common=None):
     try:
         update = transition(site)
         domain = domain_for(bounds)
@@ -65,9 +83,17 @@ def prove_counter(site,bounds=None,*,query=ask):
         return dict(status='unknown')
     checks = {}
     for name,(given,goal) in obligations(update).items():
-        if query(domain,given) != 'sat':
+        premise = (query(domain,given) if common is None else
+                   common.check(name+'.premise','sat',domain,given))
+        if premise != 'sat':
             return dict(status='unknown')
-        result = query(domain,given,f'(not {goal})')
+        conditions = (domain,given,f'(not {goal})')
+        # Only the preservation goal contains the compiled update. Its
+        # prediction remains local even if two implementations look alike.
+        if common is None or name == 'step':
+            result = query(*conditions)
+        else:
+            result = common.check(name+'.goal','unsat',*conditions)
         if result not in ('sat','unsat'):
             return dict(status='unknown')
         checks[name] = 'proved' if result == 'unsat' else 'failed'

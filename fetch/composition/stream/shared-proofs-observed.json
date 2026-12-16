@@ -1,0 +1,99 @@
+{
+  "local": {
+    "totalQueries": 44,
+    "readers": {
+      "accumulate": {
+        "result": {
+          "path": "induction",
+          "status": "proved",
+          "checks": {
+            "base": "proved",
+            "step": "proved",
+            "exit": "proved"
+          },
+          "consumer": "unsat",
+          "hits": 1
+        },
+        "queries": 7,
+        "shared": []
+      },
+      "position": {
+        "result": {
+          "path": "induction",
+          "status": "proved",
+          "checks": {
+            "base": "proved",
+            "step": "proved",
+            "exit": "proved"
+          },
+          "consumer": "unsat",
+          "hits": 1
+        },
+        "queries": 7,
+        "shared": []
+      },
+      "remaining": {
+        "result": {
+          "path": "refine",
+          "status": "proved",
+          "failure": null,
+          "hits": 0
+        },
+        "queries": 30,
+        "shared": []
+      }
+    }
+  },
+  "shared": {
+    "totalQueries": 38,
+    "readers": {
+      "accumulate": {
+        "result": {
+          "path": "induction",
+          "status": "proved",
+          "checks": {
+            "base": "proved",
+            "step": "proved",
+            "exit": "proved"
+          },
+          "consumer": "unsat",
+          "hits": 1
+        },
+        "queries": 7,
+        "shared": []
+      },
+      "position": {
+        "result": {
+          "path": "induction",
+          "status": "proved",
+          "checks": {
+            "base": "proved",
+            "step": "proved",
+            "exit": "proved"
+          },
+          "consumer": "unsat",
+          "hits": 1
+        },
+        "queries": 1,
+        "shared": [
+          "base.premise",
+          "base.goal",
+          "step.premise",
+          "exit.premise",
+          "exit.goal",
+          "firstComplete.goal"
+        ]
+      },
+      "remaining": {
+        "result": {
+          "path": "refine",
+          "status": "proved",
+          "failure": null,
+          "hits": 0
+        },
+        "queries": 30,
+        "shared": []
+      }
+    }
+  }
+}

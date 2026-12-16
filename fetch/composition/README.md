@@ -652,3 +652,20 @@ A successful prediction means Z3 found no permitted step that breaks exact progr
 Six calls were saved by taking a direct induction path. Two were saved by reuse itself. The remaining-bytes reader cannot establish exact progress and still needs refinement. A failed preservation check alone does not establish an observable failure.
 
 These counts cover the first-copy accounting experiment on the saved eight-byte fixture. They exclude compilation, helper proofs and execution. No solver answer is persisted or transferred between readers.
+
+## Which obligations can two readers share?
+
+Run `python3 fetch/composition/shared_proofs.py` to reproduce the [local and shared runs](stream/shared-proofs-observed.json). Both runs ask whether three saved reader candidates meet SingleCopy's first-completion requirement. Each reader still has to establish that its own compiled update preserves the invariant.
+
+Consider the initial state. If the offset and counter are both zero, does the counter equal the number of requested bytes covered? Nothing in that question mentions how a reader will update its counter. The same applies to the exit condition and the consequence of exact progress for SingleCopy. The premise of the induction step also stays the same across readers, even though its conclusion depends on the actual update.
+
+| Reader | Local solver calls | Shared solver calls |
+| --- | ---: | ---: |
+| accumulate | 7 | 7 |
+| position | 7 | 1 |
+| remaining | 30 | 30 |
+| Total | 44 | 38 |
+
+The second exact reader reuses six answers. Three establish that the base, step and exit premises are satisfiable. Three rule out a violation of initialisation, final count and the consumer comparison. The one fresh query checks preservation with the second reader's own IL. Reversing the order moves the saving to the other exact reader. The remaining-bytes reader needs a different invariant and goes through refinement as before.
+
+Answers live only for this comparison. The obligation label, expected answer and full SMT query must match, including model, bounds and assumptions. Inconclusive and unexpected results stay out of the cache. A faulty reader still fails its own preservation check after a good reader has populated the shared entries. These counts cover solver calls on saved evidence, with no timing claim.

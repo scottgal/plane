@@ -33,7 +33,7 @@ class StepQuery:
         return ask(*conditions)
 
 
-def verify(row,methods,entry,bounds,records,*,reuse):
+def verify(row,methods,entry,bounds,records,*,reuse,common=None):
     if bounds != [4092,4100] or infer(methods,entry)['required'] != 'firstComplete':
         return dict(status='unknown')
     route = StepQuery()
@@ -48,13 +48,15 @@ def verify(row,methods,entry,bounds,records,*,reuse):
         result = attempt(catalog,row,methods,entry,bounds)
         return dict(path='refine',status=result['status'],failure=result.get('failure'),hits=0)
 
-    proof = prove_counter(row['copySite'],bounds,query=route.verify if reuse else ask)
+    proof = prove_counter(row['copySite'],bounds,query=route.verify if reuse else ask,common=common)
     if proof['status'] != 'proved':
         return dict(status='unknown')
     # Exact progress entails this comparison at every overlap, including
     # the first. The exit obligation separately establishes the final count.
-    consumer = ask(domain_for(bounds),'invariant','(> offset start)',
-                   '(xor (= copied (- end start)) (>= offset end))')
+    conditions = (domain_for(bounds),'invariant','(> offset start)',
+                  '(xor (= copied (- end start)) (>= offset end))')
+    consumer = (ask(*conditions) if common is None else
+                common.check('firstComplete.goal','unsat',*conditions))
     return dict(path='induction',status='proved' if consumer == 'unsat' else 'unknown',
                 checks=proof['checks'],consumer=consumer,hits=route.hits)
 

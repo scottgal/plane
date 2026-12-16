@@ -355,3 +355,9 @@ Next, can a successful step query serve as a checked proof obligation, avoiding 
 [Step-query reuse](fetch/composition/README.md#can-the-prediction-discharge-a-proof-obligation) reduced 52 solver calls to 46 by using direct induction where possible, then to 44 by reusing two identical preservation checks. The consumer and exit checks remain independent. The remaining-bytes implementation still required refinement.
 
 Next, which obligations actually depend on the reader's implementation? Compare sharing identical base and exit questions within one composition against keeping all answers local to each reader.
+
+## Which obligations depend on the reader?
+
+[Composition-scoped sharing](fetch/composition/README.md#which-obligations-can-two-readers-share) reduced the three-reader comparison from 44 solver calls to 38. The second exact reader required one fresh preservation query. Reversing the reader order preserved the total. The remaining-bytes reader still needed 30 calls for routing and refinement.
+
+Next, can the refinement path separate common predicate questions from implementation-specific transitions? Compare two readers that both need the weaker completion invariant, with a faulty reader as a control.
