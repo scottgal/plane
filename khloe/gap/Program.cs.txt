@@ -1,0 +1,42 @@
+if (args is [var candidate, var c, var n, var max])
+{
+    var count = int.Parse(c);
+    var length = int.Parse(n);
+    var limit = int.Parse(max);
+    var actual = candidate switch
+    {
+        "SmallPlain" => SmallPlain.Reject(count, length, limit),
+        "SmallEvidence" => SmallEvidence.Reject(count, length, limit),
+        _ => throw new ArgumentException()
+    };
+    Console.WriteLine(actual != Oracle.Reject(count, length, limit) ? "confirmed" : "disagrees");
+    return;
+}
+
+int[] points = [int.MinValue, -1, 0, 1, 8192, 10485759, 10485760, 10485761, int.MaxValue - 1, int.MaxValue];
+Check("CoderPlain", CoderPlain.Reject);
+Check("CoderEvidence", CoderEvidence.Reject);
+Check("SmallPlain", SmallPlain.Reject);
+Check("SmallEvidence", SmallEvidence.Reject);
+
+void Check(string name, Func<int, int, int, bool> reject)
+{
+    var errors = 0;
+    foreach (var count in points)
+    foreach (var length in points)
+    foreach (var limit in points)
+    {
+        var expected = count < 0 || length < 0 || limit < 0 || (decimal)count + length > limit;
+        if (reject(count, length, limit) != expected) errors++;
+    }
+    Console.WriteLine($"{name} {errors}");
+}
+
+[AttributeUsage(AttributeTargets.Method)]
+sealed class ProveAttribute : Attribute;
+
+static class Oracle
+{
+    public static bool Reject(int count, int length, int limit) =>
+        count < 0 || length < 0 || limit < 0 || length > limit - count;
+}

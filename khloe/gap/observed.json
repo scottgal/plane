@@ -1,0 +1,59 @@
+{
+  "inputs": {
+    "recipe.json": "045ab5ecedd4f69ba95c6b730b0ef2743db4780c7162b1cc30531b7d59adf2bf",
+    "answers.json": "1d04af2e9a654d63cdfa1b9e59400f79b145a6eceb1b3f1b5d34699e225f8e60",
+    "small.json": "61993ab9fcbba623e46d706271790e46d8b6789163d63f977710e4e96a44c07c",
+    "Program.cs.txt": "7f877192a50e9f1e9d10106b77024ec4e1b0cb6c3693d9b22c708a68c23fe198",
+    "generate.py": "b917524f13368319ecea4c83d616bf987cbc0c7608723ce5096ed8673d2c9d7e",
+    "lookup.py": "912e6c0e18dd0b9d001e38e4ce961b6f84c40c9d756e30a7b66a1dc3124a8749",
+    "run.sh": "188e3edd8ab67278fad609a362072c110912b26237463dd5908ef028c56fb64e",
+    "record.py": "64896d0ae166850bf0b085380753fd3f038c292972c4d5d60fcae8ab64adb0e4",
+    "../il/Probe.csproj": "fc69a85e822036510872165ab8b5d4fd1fedd234f35d34cae73074ecb7f88bc9",
+    "../il/observed.json": "7652eea1119ac7e179e1306bc35b714a4e8b7410ad6611288f4a98844259c3ff"
+  },
+  "assemblySha256": "9ac8b2b484ec43e0cf131174d2b0fe34b168656ca5b148767a7c254d519c5cd3",
+  "corelib": "11.0.0",
+  "tool": "DotNetProve 0.1.6",
+  "checks": [
+    {
+      "method": "CoderPlain",
+      "model": "qwen2.5-coder:3b",
+      "expression": "(count < 0 || length < 0 || (long)count + (long)length > limit)",
+      "status": "proved",
+      "message": "proved",
+      "replays": [],
+      "mismatches": 0
+    },
+    {
+      "method": "CoderEvidence",
+      "model": "qwen2.5-coder:3b",
+      "expression": "count < 0 || length < 0 || (long)count + (long)length > limit",
+      "status": "proved",
+      "message": "proved",
+      "replays": [],
+      "mismatches": 0
+    },
+    {
+      "method": "SmallPlain",
+      "model": "qwen3.5:0.8b",
+      "expression": "count < 0 || length > limit || count + length > limit",
+      "status": "refuted",
+      "message": "returns false at CheckSmallPlain::SmallPlain when count = 2102788096 (0x7D560000), length = 52004184 (0x3198558), limit = 73908340 (0x467C074)",
+      "replays": [
+        "confirmed by compiled .NET 11 fixture"
+      ],
+      "mismatches": 176
+    },
+    {
+      "method": "SmallEvidence",
+      "model": "qwen3.5:0.8b",
+      "expression": "true && (count < 0 || count + length > limit)",
+      "status": "refuted",
+      "message": "returns false at CheckSmallEvidence::SmallEvidence when count = 1994449846 (0x76E0E3B6), length = 2147418112 (0x7FFF0000), limit = -7243 (0xFFFFE3B5)",
+      "replays": [
+        "confirmed by compiled .NET 11 fixture"
+      ],
+      "mismatches": 314
+    }
+  ]
+}

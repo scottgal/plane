@@ -1,0 +1,6 @@
+{
+  "capability": "Reject cumulative byte limit violations",
+  "contract": "Return true if any input is negative or if the mathematical sum of count and length exceeds limit. Otherwise return false. Equality is valid, including zero. All three inputs can independently be any Int32.",
+  "signature": "public static bool Reject(int count, int length, int limit)",
+  "query": "cumulative limit overflow equality"
+}

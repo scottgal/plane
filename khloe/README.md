@@ -1,5 +1,7 @@
 # Khloe · Can we get the same contract back?
 
+[Generating a missing guard from a contract](gap/README.md) compares two local models with and without retrieved IL evidence.
+
 [Checking the compiled guard with DotNetProve](il/README.md) adds IL verification and counterexample replay.
 
 [Specialising a real LucidView reader](STREAM.md) tests which guarantees survive a different read size.

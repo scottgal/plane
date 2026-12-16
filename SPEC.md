@@ -125,3 +125,9 @@ This establishes one working use of a recognised capability with a hand-written 
 ## Can the budget change the solution?
 
 [The native staging trial](fetch/trial/README.md) selects a measured executable from two generated widths. The allocation delta repeated. The speed ranking reversed. Next, interleave candidates on the same workloads and try short, asynchronous reads before using timing to rank them. Keep a failed contract disqualifying regardless of cost.
+
+## Can we fill a missing guard?
+
+[The variable-limit experiment](khloe/gap/README.md) recovered a reusable C# predicate from a hand-written requirement. Both 3B answers passed. Both smaller answers failed. Historical evidence did not improve either outcome. The accepted predicate also passed a NativeAOT client replay.
+
+Next, hold the model and contract fixed. Compare a second attempt with no guidance against one given a single failing input from its own first attempt. Keep the independent oracle hidden. Check whether the repair generalises beyond that input and preserve any new counterexample.

@@ -1,0 +1,20 @@
+{
+  "model": "qwen2.5-coder:3b",
+  "digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+  "runs": [
+    {
+      "evidence": [],
+      "promptSha256": "fa4b5df4daab7d4cd5b02e6d3e314d5bf12eba909f69e6e8f9f274764ca77ac4",
+      "answer": "(count < 0 || length < 0 || (long)count + (long)length > limit)"
+    },
+    {
+      "evidence": [
+        "StrictMutant",
+        "MissingInvariant",
+        "WithinDomain"
+      ],
+      "promptSha256": "d09e614ac21fffd83a425732eb47093671dad51512bf6632ddb6fd668571121e",
+      "answer": "count < 0 || length < 0 || (long)count + (long)length > limit"
+    }
+  ]
+}
