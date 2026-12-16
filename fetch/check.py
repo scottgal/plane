@@ -2,6 +2,7 @@
 import hashlib
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 import json
+import sys
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -43,7 +44,7 @@ class Origin(BaseHTTPRequestHandler):
 def run(*jobs, code=0):
     manifest.write_text(json.dumps([dict(name=name,url=base+url,sha256=digest)
                                     for name,url,digest in jobs]))
-    result = subprocess.run(['dotnet',dll,manifest,out],capture_output=True,text=True,timeout=45)
+    result = subprocess.run([*command,manifest,out],capture_output=True,text=True,timeout=45)
     assert result.returncode == code, (result.stdout,result.stderr)
     assert not list(out.glob('*.part'))
     return [json.loads(line)['status'] for line in result.stdout.splitlines()]
@@ -53,6 +54,7 @@ if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('run without -O')
     dll = Path(__file__).parent/'bin/Release/net10.0/plane-fetch.dll'
+    command = sys.argv[1:] or ['dotnet',dll]
     with TemporaryDirectory() as tmp, ThreadingHTTPServer(('127.0.0.1',0),Origin) as http:
         Thread(target=http.serve_forever,daemon=True).start()
         base = f'http://127.0.0.1:{http.server_port}'
@@ -73,7 +75,12 @@ if __name__ == '__main__':
             'http-503','published','published']
         assert (out/'b').stat().st_size == LIMIT and (out/'c').read_bytes() == b''
         count = len(SEEN)
-        run(job,job,code=2)
+        run(job, job, code=2)
+        run(('bad name','/ok',None),code=2)
+        run(('not-hex','/ok','z'*64),code=2)
+        run(('','/ok',None),code=2)
+        manifest.write_text('[{"name":"a","url":"http://localhost/","typo":true}]')
+        assert subprocess.run([*command,manifest,out],capture_output=True,timeout=10).returncode == 2
         run(('../escape','/ok',None),code=2)
         assert len(SEEN)==count
         http.shutdown()

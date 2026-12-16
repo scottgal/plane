@@ -117,3 +117,7 @@ Can we verify the publication decision on a smaller state representation and sep
 [The batch fetch application](fetch/README.md) consumes generated code for bounded streaming, private staging and publication decisions. The loopback tests cover failure preservation and conditional refresh. A separate proof build checks four scalar obligations. The model comparison remains offline. [D3 4B](decision/README.md) was the strongest of three sizes on paired publication questions, including a consistent wrong answer. Keep execution and proof responsible for acceptance.
 
 This establishes one working use of a recognised capability with a hand-written template and application glue. It does not establish automatic synthesis of a complete app from arbitrary indexed tests.
+
+## Native client review
+
+[Plane Fetch on .NET 11 NativeAOT](fetch/README.md#net-11-nativeaot) ran the same publication cases as both managed builds. The compiled artefact matters. Record its hash, target, runtime and observed behaviour separately from the IL proof. A small one-request client showed a lower process-to-result time on osx-arm64. The next portability check is the same fixture and generated source on a second native target.

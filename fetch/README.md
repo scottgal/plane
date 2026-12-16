@@ -19,3 +19,28 @@ Only HTTP 200 publishes a new file. Redirects are disabled. A conditional 304 pr
 ## Reproduce
 
 `sh fetch/check.sh` regenerates the checked-in reader and checks for drift, runs a local HTTP fixture, then adds four DotNetProve specs to a temporary build of the same sources. This requires Python 3, Z3 and the packages used by Khloe and DotNetProve. The proofs cover arithmetic and the publication predicate. HTTP behaviour, hashing, disposal and replacement are covered by examples, outside those proofs.
+
+## .NET 11 NativeAOT
+
+The same manifest and output format work with the native executable. The client uses generated System.Text.Json metadata with reflection disabled. Khloe, Roslyn, Python, DotNetProve and the model service are development tools. None ships with the executable.
+
+From the repository root on Apple Silicon with Xcode tools and the .NET 11 SDK installed, run:
+
+```sh
+sh fetch/native.sh
+fetch/bin/Release/net11.0/osx-arm64/publish/plane-fetch fetch/example.json ./downloads
+```
+
+The script picks an SDK 11 host from ~/.dotnet or PATH. Set DOTNET11 to the path of the desired dotnet executable to override it. The script builds for the current host, tests both managed and native .NET 11 clients with Python 3 and compares fresh processes. To publish alone, use the .NET 11 host:
+
+```sh
+dotnet publish fetch/Fetch.csproj -c Release -r osx-arm64 -p:NativeClient=true -warnaserror
+```
+
+Run `sh fetch/check.sh --native` for the full comparison. This also needs a default .NET 10 SDK for Khloe and the pinned verification tool. DotNetProve checks separate proof builds using the corresponding CoreLib. These IL results do not prove the final machine code. Test the native binary independently on each target.
+
+### First host result
+
+[Ten measured launches per build](osx-arm64.json) on an Apple M5 gave a median 11.0 ms native and 53.6 ms managed. Each process fetched a tiny loopback response into a fresh directory. The measurement includes launch, HTTP, hashing, file writes and exit. The script alternates order and excludes one warmup per build. This is a local CLI comparison with warm filesystem caches. It cannot predict internet download speeds.
+
+The 5,809,368-byte Arm64 executable ran alone in a temporary directory and refreshed the two live HTTPS examples. The macOS linker reported missing Swift module debug metadata and a duplicate debug map entry. Native debugging may have incomplete symbols. The local build is not notarised for distribution. Other platforms remain untested.
