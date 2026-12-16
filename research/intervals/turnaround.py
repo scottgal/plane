@@ -1,0 +1,53 @@
+"""Test information loss separately from the suitability of a specific decision."""
+import argparse
+import json
+from pathlib import Path
+import rooms as r
+
+
+def analyse(gap, prover='dotnet-prove'):
+    if type(gap) is not int or not 0 <= gap <= 2016:
+        raise ValueError('Expected 0 to 2016 five-minute slots')
+    decision, files = r.lookup(5, adapt=True)
+    proof = r.proof_files(r.load()['entry'])
+    adapter = (r.ROOMS/'Turnaround.cs.txt').read_text().replace('GAP',str(gap))
+    proof['Turnaround.cs'] = adapter
+    proof['TurnaroundProof.cs'] = (r.ROOMS/'TurnaroundProof.cs.txt').read_text().replace('REQUIRED',str(gap))
+    report = r.compiled_report(proof,prover)
+    checks = {row['method']:row for row in report['checks']}
+    required = {'WithinBounds','SameDecision','ExtendBeforeRanking'}
+    if (set(checks) != required | {'RanksSuffice','OriginalDecision'}
+            or any(checks[name]['status'] != 'proved' for name in required)):
+        raise ValueError(report)
+    witnesses = {}
+    for name in ('RanksSuffice','OriginalDecision'):
+        row = checks[name]
+        if row['status'] == 'proved':
+            continue
+        if row['status'] != 'refuted' or 'replay #1 confirmed (returned false)' not in row['replays']:
+            raise ValueError(row)
+        args = row['problems'][0]['counterexample']
+        values = {item.split()[0]:int(item.split()[2]) for item in args}
+        witnesses[name] = [[values[k] for k in keys] for keys in
+                           (['setu','wxyz'] if name == 'RanksSuffice' else ['setu'])]
+    if 'OriginalDecision' in witnesses:
+        files['Turnaround.cs'] = adapter
+        files['Rooms.cs'] = files['Rooms.cs'].replace('return Rank.Clash(', 'return Turnaround.Clash(')
+        if 'return Turnaround.Clash(' not in files['Rooms.cs']:
+            raise ValueError('Unknown caller shape')
+        decision['adapter'] = 'extendThenRank'
+    decision.update(gapSlots=gap,clientHash=r.stamp(files),proofHash=r.stamp(proof),
+                    checks={key:row['status'] for key,row in checks.items()},replayed=witnesses)
+    return decision, files
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--slots',type=int,default=2,help='required gap in five-minute slots')
+    parser.add_argument('--emit',type=Path)
+    args = parser.parse_args()
+    decision, files = analyse(args.slots)
+    if args.emit:
+        args.emit.mkdir(parents=True,exist_ok=False)
+        r.write_client(files,args.emit)
+    print(json.dumps(decision,indent=2))

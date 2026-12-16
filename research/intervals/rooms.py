@@ -53,7 +53,7 @@ def proof_files(entry):
             'Program.cs':'// Proof harness\n'+'return;\n'}
 
 
-def prove_rank(files, prover='dotnet-prove'):
+def compiled_report(files, prover):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp).resolve()
         write_client(files,root)
@@ -63,10 +63,17 @@ def prove_rank(files, prover='dotnet-prove'):
         result = subprocess.run([prover,dll,'--replay','--timeout','15','--report','json'],
                                 capture_output=True,text=True,timeout=60)
         report = json.loads(result.stdout)
-        checks = {r['method']:r['status'] for r in report['checks']}
-        if result.returncode or report['error'] or checks != {'WithinBounds':'proved','SameDecision':'proved'}:
+        if report['error'] or result.returncode not in (0, 1):
             raise ValueError(report)
-        return dict(sourceHash=stamp(files), checks=checks)
+        return report
+
+
+def prove_rank(files, prover='dotnet-prove'):
+    report = compiled_report(files, prover)
+    checks = {r['method']:r['status'] for r in report['checks']}
+    if not report['expectationsMet'] or checks != {'WithinBounds':'proved','SameDecision':'proved'}:
+        raise ValueError(report)
+    return dict(sourceHash=stamp(files), checks=checks)
 
 
 def lookup(minutes,days=7,adapt=False):

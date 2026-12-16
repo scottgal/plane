@@ -344,3 +344,32 @@ The first lookup still reports `outsideEvidence`. The second checks the saved [p
 DotNetProve checked the [handwritten adapter](rooms/Rank.cs.txt) and scalar together for positive-length intervals with signed 32-bit endpoints and non-negative room IDs. Changing one comparison to count ties still passes the bounds check. The decision check finds a counterexample and replays it.
 
 Timestamp conversion remains outside the proof. The [compiled comparison](rooms/ranked.json) matched Period.Overlaps on 213,444 pairs. Ranks belong to one pair and discard elapsed time. Never use them to calculate a bill or enforce a minimum gap.
+
+## Does ranking keep enough information for room turnaround?
+
+Suppose the room needs ten minutes of cleaning between bookings. On the five-minute grid, the [compiled counterexample](rooms/turnaround.json) gives two schedules for the same room.
+
+| First booking | Second booking | Ranks | Time to clean | Decision |
+| --- | --- | --- | --- | --- |
+| 09:00 to 09:05 | 09:20 to 09:30 | 0, 1, 2, 3 | 15 minutes | Free |
+| 09:00 to 09:05 | 09:10 to 09:15 | 0, 1, 2, 3 | 5 minutes | Clash |
+
+No function of those four ranks alone can return both answers. To find this example, [RanksSuffice](rooms/TurnaroundProof.cs.txt) runs the mapping on two independent pairs, assumes the outputs coincide and asks whether the requested decisions must agree. DotNetProve finds inputs that violate the claim and replays them against the compiled code.
+
+| Minimum gap | Do ranks retain enough information? | Does the original overlap decision work? |
+| --- | --- | --- |
+| None | Yes | Yes |
+| Five minutes | Yes, a tie identifies an immediate handover | No |
+| Ten minutes | No | No |
+
+For a positive gap, the supplied repair extends both end times by the required slots **before** ranking. The extension only affects the comparison. Cleaning can finish after the scheduling window. The compiled proof compares the repaired decision with the gap measured directly on the original slots, including reversed booking order and different rooms.
+
+Run the experiment from this directory with dotnet-prove on PATH.
+
+```sh
+folder=$(mktemp -d)
+python3 turnaround.py --slots 2 --emit "$folder/app"
+python3 -m unittest verify_turnaround
+```
+
+Each invocation checks its chosen gap for one seven-day window of 2,016 slots. The emitted client uses the same input format as rooms.py. The timestamp layer has 4,050 test comparisons at ten minutes. The proof starts at validated integer endpoints.

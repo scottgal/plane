@@ -487,3 +487,9 @@ Next, can a pair-relative origin recover finer-grained schedules without discard
 [Endpoint ranking](intervals/README.md#can-five-minute-bookings-reuse-the-same-source) maps four endpoints into 0 through 3. That lets the same source decide overlaps across a 2,016-slot week. DotNetProve verified the integer composition and refuted a tie-handling edit that satisfied the original bounds. The timestamp caller matched the reference on 213,444 pairs.
 
 Next, can Plane identify when this handwritten mapping loses information? Ask for a minimum turnaround time and find two pairs with identical ranks that require different decisions.
+
+## Did we lose information or choose the wrong decision?
+
+[Room turnaround](intervals/README.md#does-ranking-keep-enough-information-for-room-turnaround) separates two reasons to reject a candidate. For a one-slot gap, endpoint ranks suffice but the overlap predicate gives the wrong answer on ties. For two slots, DotNetProve replayed two schedules with identical ranks and opposite decisions. A supplied adapter extends the ends before ranking and reuses the original scalar.
+
+Next, can the search derive which endpoints to shift and by how much from the requested contract and counterexamples?

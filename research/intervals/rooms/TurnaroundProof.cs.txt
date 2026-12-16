@@ -1,0 +1,32 @@
+static class TurnaroundSpecs
+{
+    static bool Valid(int s, int e) => 0 <= s && s < e && e <= 2016;
+
+    static bool Conflict(int s, int e, int t, int u) =>
+        t - e < REQUIRED && s - u < REQUIRED;
+
+    [Prove]
+    public static bool RanksSuffice(int s, int e, int t, int u, int w, int x, int y, int z)
+    {
+        Prove.Assume(Valid(s,e) && Valid(t,u) && Valid(w,x) && Valid(y,z));
+        Prove.Assume(Rank.Start(s,t,u) == Rank.Start(w,y,z));
+        Prove.Assume(Rank.End(e,t,u) == Rank.End(x,y,z));
+        Prove.Assume(Rank.Start(t,s,e) == Rank.Start(y,w,x));
+        Prove.Assume(Rank.End(u,s,e) == Rank.End(z,w,x));
+        return Conflict(s,e,t,u) == Conflict(w,x,y,z);
+    }
+
+    [Prove]
+    public static bool OriginalDecision(int s, int e, int t, int u)
+    {
+        Prove.Assume(Valid(s,e) && Valid(t,u));
+        return Rank.Clash(0,s,e,0,t,u) == Conflict(s,e,t,u);
+    }
+
+    [Prove]
+    public static bool ExtendBeforeRanking(int a, int s, int e, int b, int t, int u)
+    {
+        Prove.Assume(a >= 0 && b >= 0 && Valid(s,e) && Valid(t,u));
+        return Turnaround.Clash(a,s,e,b,t,u) == (a == b && Conflict(s,e,t,u));
+    }
+}

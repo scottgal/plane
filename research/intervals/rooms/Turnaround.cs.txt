@@ -1,0 +1,7 @@
+internal static class Turnaround
+{
+    private const int Gap = GAP;
+
+    public static bool Clash(int a, int s, int e, int b, int t, int u) =>
+        Rank.Clash(a, s, e + Gap, b, t, u + Gap);
+}

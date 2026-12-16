@@ -1,0 +1,45 @@
+{
+  "minutes": 5,
+  "days": 7,
+  "slots": 2016,
+  "maxEnd": 1440,
+  "parent": "fb12aa45ce3f2e6abafc8a7162b7156c6109f66cc09ab49e5cf92d2cf68584b9",
+  "adapter": "extendThenRank",
+  "mappedMaxEnd": 3,
+  "adapterProof": "81a242a79ae71c84b5c5d6a61a3fba9675833521e63322bcb51465f4e0151972",
+  "status": "covered",
+  "clientHash": "5c6ffb3b008a141079f4977bbbfc3d529591cc791398177887bf6b0f932c7249",
+  "gapSlots": 2,
+  "proofHash": "dbd3f8859167547fa5c596992a968c36860f254d3c52396fff044a6e6e414ce5",
+  "checks": {
+    "WithinBounds": "proved",
+    "SameDecision": "proved",
+    "RanksSuffice": "refuted",
+    "OriginalDecision": "refuted",
+    "ExtendBeforeRanking": "proved"
+  },
+  "replayed": {
+    "RanksSuffice": [
+      [
+        0,
+        1,
+        4,
+        6
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ]
+    ],
+    "OriginalDecision": [
+      [
+        657,
+        1407,
+        1408,
+        1535
+      ]
+    ]
+  }
+}
