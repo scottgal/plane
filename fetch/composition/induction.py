@@ -37,30 +37,37 @@ def obligations(update):
     }
 
 
+def query_text(*conditions):
+    return MODEL + ''.join(f'(assert {c})\n' for c in conditions) + '(check-sat)\n'
+
+
 def ask(*conditions):
-    script = MODEL + ''.join(f'(assert {c})\n' for c in conditions)
     try:
-        return solve(script+'(check-sat)\n')
+        return solve(query_text(*conditions))
     except (OSError,subprocess.SubprocessError):
         return 'unknown'
 
 
-def prove_counter(site,bounds=None):
+def domain_for(bounds):
+    if bounds is None:
+        return 'representable'
+    if (not isinstance(bounds,list) or len(bounds) != 2
+            or any(type(n) != int for n in bounds) or not 0 <= bounds[0] < bounds[1] <= INT_MAX):
+        raise ValueError('Invalid counter interval')
+    return f'(and representable (= start {bounds[0]}) (= end {bounds[1]}))'
+
+
+def prove_counter(site,bounds=None,*,query=ask):
     try:
         update = transition(site)
+        domain = domain_for(bounds)
     except (ValueError,KeyError,TypeError,AttributeError,IndexError):
         return dict(status='unknown')
-    domain = 'representable'
-    if bounds is not None:
-        if (not isinstance(bounds,list) or len(bounds) != 2 or
-                any(type(n) != int for n in bounds) or not 0 <= bounds[0] < bounds[1] <= INT_MAX):
-            return dict(status='unknown')
-        domain = f'(and representable (= start {bounds[0]}) (= end {bounds[1]}))'
     checks = {}
     for name,(given,goal) in obligations(update).items():
-        if ask(domain,given) != 'sat':
+        if query(domain,given) != 'sat':
             return dict(status='unknown')
-        result = ask(domain,given,f'(not {goal})')
+        result = query(domain,given,f'(not {goal})')
         if result not in ('sat','unsat'):
             return dict(status='unknown')
         checks[name] = 'proved' if result == 'unsat' else 'failed'

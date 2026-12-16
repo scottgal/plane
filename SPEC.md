@@ -349,3 +349,9 @@ Next, can the updater's dependence on the previous count predict when to skip re
 [Three additional compiled readers](fetch/composition/README.md#can-the-counter-update-predict-which-proof-to-try) exposed a limitation. Both exact position reconstruction and reporting remaining bytes ignore the old count. Testing one symbolic step instead chose the cheaper starting point on all three, consuming 52 solver calls including routing against 106 cold. This measures query count only.
 
 Next, can a successful step query serve as a checked proof obligation, avoiding duplicate solver work while preserving the base, exit and consumer checks?
+
+## Can a prediction become evidence?
+
+[Step-query reuse](fetch/composition/README.md#can-the-prediction-discharge-a-proof-obligation) reduced 52 solver calls to 46 by using direct induction where possible, then to 44 by reusing two identical preservation checks. The consumer and exit checks remain independent. The remaining-bytes implementation still required refinement.
+
+Next, which obligations actually depend on the reader's implementation? Compare sharing identical base and exit questions within one composition against keeping all answers local to each reader.

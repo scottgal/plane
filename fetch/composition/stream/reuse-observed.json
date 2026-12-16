@@ -1,0 +1,70 @@
+{
+  "accumulate": {
+    "repeat": {
+      "path": "induction",
+      "status": "proved",
+      "checks": {
+        "base": "proved",
+        "step": "proved",
+        "exit": "proved"
+      },
+      "consumer": "unsat",
+      "hits": 0,
+      "totalQueries": 8
+    },
+    "reuse": {
+      "path": "induction",
+      "status": "proved",
+      "checks": {
+        "base": "proved",
+        "step": "proved",
+        "exit": "proved"
+      },
+      "consumer": "unsat",
+      "hits": 1,
+      "totalQueries": 7
+    }
+  },
+  "position": {
+    "repeat": {
+      "path": "induction",
+      "status": "proved",
+      "checks": {
+        "base": "proved",
+        "step": "proved",
+        "exit": "proved"
+      },
+      "consumer": "unsat",
+      "hits": 0,
+      "totalQueries": 8
+    },
+    "reuse": {
+      "path": "induction",
+      "status": "proved",
+      "checks": {
+        "base": "proved",
+        "step": "proved",
+        "exit": "proved"
+      },
+      "consumer": "unsat",
+      "hits": 1,
+      "totalQueries": 7
+    }
+  },
+  "remaining": {
+    "repeat": {
+      "path": "refine",
+      "status": "proved",
+      "failure": null,
+      "hits": 0,
+      "totalQueries": 30
+    },
+    "reuse": {
+      "path": "refine",
+      "status": "proved",
+      "failure": null,
+      "hits": 0,
+      "totalQueries": 30
+    }
+  }
+}

@@ -635,3 +635,20 @@ We tested four starting rules for the same first-copy decision. Cold starts with
 Position and remaining both cancel the previous count. Only position maintains exact progress. That distinction explains why dependency alone misroutes position. The step check chose the cheaper starting point in all three cases, at one extra call each. The numbers include routing and predicate deletion checks. They exclude building, fixture generation, independent bounded checks and catalogue preparation. Queries differ in cost, so these counts establish no timing advantage.
 
 This is a small comparison on deliberately constructed variants of the same eight-byte fixture. The step query uses the existing invariant and overlaps work done by the verifier. No hints bypass verification or change the production of evidence.
+
+## Can the prediction discharge a proof obligation?
+
+Run `python3 fetch/composition/reuse.py` to reproduce the [comparison](stream/reuse-observed.json) on the three saved readers. The previous predictor and the refinement search phrased preservation differently. To isolate reuse, this experiment asks the induction verifier's own step question during routing, then runs the same verification path twice, once repeating the query and once consuming its answer.
+
+A successful prediction means Z3 found no permitted step that breaks exact progress. The verifier checks the initial state, verifies that each premise is satisfiable, checks the exit condition and looks for a disagreement with SingleCopy's completion test. Only the preservation query can use the prediction. The full SMT text, including the arithmetic model, interval and extracted update, must match. The answer lives for one use within one verification run.
+
+| Target | Earlier step routing | Repeat induction step | Reuse induction step |
+| --- | ---: | ---: | ---: |
+| accumulate | 11 | 8 | 7 |
+| position | 11 | 8 | 7 |
+| remaining | 30 | 30 | 30 |
+| Total solver calls | 52 | 46 | 44 |
+
+Six calls were saved by taking a direct induction path. Two were saved by reuse itself. The remaining-bytes reader cannot establish exact progress and still needs refinement. A failed preservation check alone does not establish an observable failure.
+
+These counts cover the first-copy accounting experiment on the saved eight-byte fixture. They exclude compilation, helper proofs and execution. No solver answer is persisted or transferred between readers.
