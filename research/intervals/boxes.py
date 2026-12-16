@@ -29,12 +29,15 @@ def extract(expression=None):
     return json.loads(output.stdout)
 
 
-def variants(original, extended=False):
+def variants(original, extended=False, revised=False):
     comparisons = original.split('&&')
     reversed_tests = []
     for comparison in comparisons:
         start, end = comparison.strip().split(' < ')
         reversed_tests.append(f'{end} <= {start}')
+    if revised:
+        # One change on Z. The existing X and Y witnesses cannot see it.
+        reversed_tests[4] = reversed_tests[4].replace(' <= ', ' < ')
     edits = {
         'strict': original,
         'noSeparation': '!(' + ' || '.join(reversed_tests) + ')',
@@ -47,10 +50,10 @@ def variants(original, extended=False):
     return edits
 
 
-def extract_models(extended=False):
+def extract_models(extended=False, revised=False):
     source = extract()
     models = {}
-    for name, code in variants(source['original'], extended).items():
+    for name, code in variants(source['original'], extended, revised).items():
         model = source['model'] if name == 'strict' else extract(code)['model']
         models[name] = model
     return source['sourceHash'], models

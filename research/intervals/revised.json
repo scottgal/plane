@@ -1,0 +1,125 @@
+{
+  "sourceHash": "E19218EBBC54F74AF6455C1DDF51440C60B3426C4DBA6074C639706EEF0D9201",
+  "fingerprints": {
+    "strict": "68437bda6c31c6b035817f4d58105774b97959c5861be678b29fc80404c6c0ba",
+    "noSeparation": "becd7d987aba7cbe2cdafcd5eeb89fa4fc3446d173d9bffdbe25829c0befb1da",
+    "inclusive": "4074a165b06a2dee1605e66aee038f3bebecc39ddc9622f28b415ae026c8afa0",
+    "oneSided": "e7a9340b2d31f2ff0e75d4352be5672792fbccc6edb1e7aecf3ec3718790043b",
+    "otherAxis": "45457791b560d0d76ad158bcc80a649a71d8e2cf0ecd6ed0367de24466ab0824"
+  },
+  "unsupported": [
+    "narrowAddition"
+  ],
+  "equivalent": [],
+  "unresolved": [],
+  "questions": [
+    {
+      "pair": [
+        "strict",
+        "inclusive"
+      ],
+      "inputs": {
+        "ax": -1,
+        "ay": 0,
+        "az": 0,
+        "aw": 1,
+        "ad": 1,
+        "ah": 1,
+        "bx": 0,
+        "by": 0,
+        "bz": 0,
+        "bw": 1,
+        "bd": 1,
+        "bh": 1
+      },
+      "answers": {
+        "strict": false,
+        "noSeparation": false,
+        "inclusive": true,
+        "oneSided": false,
+        "otherAxis": false
+      }
+    },
+    {
+      "pair": [
+        "strict",
+        "oneSided"
+      ],
+      "inputs": {
+        "ax": 0,
+        "ay": 0,
+        "az": 0,
+        "aw": 1,
+        "ad": 1,
+        "ah": 1,
+        "bx": -1,
+        "by": 0,
+        "bz": 0,
+        "bw": 1,
+        "bd": 1,
+        "bh": 1
+      },
+      "answers": {
+        "strict": false,
+        "noSeparation": false,
+        "inclusive": true,
+        "oneSided": true,
+        "otherAxis": false
+      }
+    },
+    {
+      "pair": [
+        "strict",
+        "otherAxis"
+      ],
+      "inputs": {
+        "ax": 0,
+        "ay": 0,
+        "az": 0,
+        "aw": 1,
+        "ad": 1,
+        "ah": 1,
+        "bx": 0,
+        "by": -1,
+        "bz": 0,
+        "bw": 1,
+        "bd": 1,
+        "bh": 1
+      },
+      "answers": {
+        "strict": false,
+        "noSeparation": false,
+        "inclusive": true,
+        "oneSided": false,
+        "otherAxis": true
+      }
+    },
+    {
+      "pair": [
+        "strict",
+        "noSeparation"
+      ],
+      "inputs": {
+        "ax": 0,
+        "ay": 0,
+        "az": 0,
+        "aw": 1,
+        "ad": 1,
+        "ah": 1,
+        "bx": 0,
+        "by": 0,
+        "bz": -1,
+        "bw": 1,
+        "bd": 1,
+        "bh": 1
+      },
+      "answers": {
+        "strict": false,
+        "noSeparation": true,
+        "inclusive": true,
+        "oneSided": false,
+        "otherAxis": false
+      }
+    }
+  ]
+}

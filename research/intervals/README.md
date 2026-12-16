@@ -85,4 +85,29 @@ For each saved question we evaluate only the added predicate. We group candidate
 
 Repeating the update with the same candidates used zero solver calls. Source extraction and compiled replay still run for the whole fixture. These are work counts for one tiny example, with no claim about elapsed time or larger corpora.
 
-This assumes a trusted local report. We check the original file digest and fingerprints of the extracted predicates and input bounds. A changed or removed indexed model requires rebuilding. Replaying all answers catches a stale Boolean. This does not independently re-prove the saved equivalence records.
+This assumes a trusted local report. We check the original file digest and fingerprints of the extracted predicates and input bounds. A changed base file still requires rebuilding. Controlled edits to the extracted models can be refreshed individually. Replaying all answers catches a stale Boolean. This does not independently re-prove the saved equivalence records.
+
+## What survives a change to an existing predicate?
+
+From research/intervals, run the update, choose an answer for the new question, then compare with clean builds.
+
+```sh
+python3 discover.py --revise 000
+python3 discover.py --revised 0000
+python3 verify_revision.py
+```
+
+The controlled revision changes one Z comparison in noSeparation. All three existing answers survive, even though the equivalence with strict has ceased to hold. Each predicate fingerprint includes its input bounds. We invalidate the changed predicate's answers and every equivalence involving it. The four untouched predicates keep twelve answers. We recompute three for the edit. It still looks just like strict, so we ask the solver again.
+
+Z3 puts one unit cube at the origin and another at Z = -1. The [compiled results](revised.json) differ. The original caller's 000 becomes 000? and still admits both candidates. Answering 0000 leaves strict alone. Reverting the edit requires a fresh proof.
+
+| Work | Clean build | Selective update |
+|---|---:|---:|
+| Pair comparisons | 3 | 1 |
+| Candidate answers computed | 15 | 8 |
+| Z3 check-sat commands | 24 | 14 |
+| Questions retained | 3 | 4 |
+
+A fresh build distinguished the candidates without the first X example. That example still matters to the caller. Transferring answers to a report missing a requested input fails explicitly. Passing the earlier inputs to discover via the required argument retains them even with no saved proofs. The clean build with those inputs agrees with the update on all 81 combinations of 0, 1 and ?.
+
+The pair attached to a question records how it was discovered. It may stop distinguishing that pair after an edit. Compiled replay still covers all retained examples. This experiment changes a known variant while keeping the reviewed source file and its type definitions pinned.

@@ -8,11 +8,11 @@ from unittest.mock import patch
 import discover as d
 
 
-def measure(previous=None):
+def measure(previous=None, revised=False):
     with patch('discover.solve', wraps=d.solve) as solver, \
          patch('discover.distinguish', wraps=d.distinguish) as pairs, \
          patch('discover.predict', wraps=d.predict) as predictions:
-        report = d.discover(True, previous)
+        report = d.discover(True, previous, revised=revised)
         return report, dict(pairs=pairs.call_count,
                             cells=sum(len(c.args[0]) for c in predictions.call_args_list),
                             processes=solver.call_count,

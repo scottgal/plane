@@ -427,3 +427,9 @@ Next, can we reuse the existing questions when adding a candidate, checking only
 [Incremental discovery](intervals/README.md#can-we-extend-the-index-without-asking-everything-again) reproduced the full report for five supported models with one new pair comparison instead of four. Eight existing cells carried forward. A caller's answers follow the input values, leaving the new question open. Full compiled replay remains in place.
 
 Next, can we invalidate only the affected evidence when an existing predicate changes, including a previous equivalence that no longer holds?
+
+## Can a change invalidate a proof while passing every saved example?
+
+[Selective refresh](intervals/README.md#what-survives-a-change-to-an-existing-predicate) changed a Z comparison. All three old examples agreed, but the predicate fingerprint changed. Rechecking its prior equivalence produced a new distinguishing input. Twelve saved answers survived. A fresh build omitted one existing caller question, so the experiment also supports retaining required inputs independently of proof reuse.
+
+Next, can an application recipe supply those required inputs and expected answers directly from an executable test?

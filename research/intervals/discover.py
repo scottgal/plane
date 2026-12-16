@@ -47,6 +47,8 @@ def predict(models, case):
 
 
 def identity(inputs):
+    if set(inputs) != set(FIELDS) or any(type(v) is not int for v in inputs.values()):
+        raise ValueError('Expected twelve integer coordinates and dimensions')
     return tuple(inputs[k] for k in FIELDS)
 
 
@@ -70,17 +72,21 @@ def fingerprint(model):
 def extend(previous, digest, models):
     if previous['sourceHash'] != digest:
         raise ValueError('Source changed, rebuild')
+    models = {name: model for name, model in models.items() if model}
     old = previous['fingerprints']
-    if any(name not in models or fingerprint(models[name]) != stamp for name, stamp in old.items()):
-        raise ValueError('Model or bounds changed, rebuild')
-    added = {name: m for name, m in models.items() if name not in old}
+    if any(not re.fullmatch('[0-9a-f]{64}', stamp) for stamp in old.values()):
+        raise ValueError('Invalid cached fingerprint')
+    stable = {name for name, model in models.items() if old.get(name) == fingerprint(model)}
+    refresh = {name: model for name, model in models.items() if name not in stable}
+    equal = [pair for pair in previous['equivalent'] if set(pair) <= stable]
     questions = []
     for q in previous['questions']:
         if q['answers'].keys() != old.keys():
             raise ValueError('Incomplete cached column')
-        extra = predict(added, identity(q['inputs'])) if added else {}
-        questions.append(dict(q, answers={**q['answers'], **extra}))
-    return questions, list(previous['equivalent'])
+        fresh = predict(refresh, identity(q['inputs'])) if refresh else {}
+        answers = {n: q['answers'][n] if n in stable else fresh[n] for n in models}
+        questions.append(dict(q, answers=answers))
+    return questions, equal
 
 
 def neighbours(models, questions):
@@ -92,10 +98,18 @@ def neighbours(models, questions):
         yield from combinations(group, 2)
 
 
-def discover(extended=False, previous=None):
-    digest, extracted = extract_models(extended)
+def discover(extended=False, previous=None, revised=False, required=()):
+    digest, extracted = extract_models(extended, revised)
     models = {name: model for name, model in extracted.items() if model}
     questions, equal = extend(previous, digest, models) if previous is not None else ([], [])
+    # A caller can retain a concrete requirement independently of any cached
+    # answer or proof. Evaluate it even when no candidate pair needs it.
+    known = {identity(q['inputs']) for q in questions}
+    for inputs in required:
+        case = identity(inputs)
+        if case not in known:
+            questions.append(dict(inputs=dict(zip(FIELDS,case)), answers=predict(models, case)))
+            known.add(case)
     unresolved = []
     proved = {frozenset(pair) for pair in equal}
     for a, b in neighbours(models, questions):
@@ -111,7 +125,7 @@ def discover(extended=False, previous=None):
         if answers[a] == answers[b]:
             raise ValueError('Witness failed to distinguish the requested pair')
         questions.append(dict(pair=[a,b], inputs=dict(zip(FIELDS,case)), answers=answers))
-    outputs = replay([identity(q['inputs']) for q in questions], extended)
+    outputs = replay([identity(q['inputs']) for q in questions], extended, revised)
     for q, actual in zip(questions, outputs):
         if any(actual[name] != answer for name, answer in q['answers'].items()):
             raise ValueError(f"Compiled disagreement for {q}: {actual}")
@@ -132,22 +146,29 @@ def search(report, answers):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--extend', action='store_true', help='include the Y-axis edit')
-    parser.add_argument('--incremental', action='store_true', help='add the Y edit to questions.json')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--revised', action='store_true', help='search the saved four-question Z edit')
+    mode.add_argument('--revise', action='store_true', help='apply a Z edit to extended.json')
+    mode.add_argument('--extend', action='store_true', help='include the Y-axis edit')
+    mode.add_argument('--incremental', action='store_true', help='add the Y edit to questions.json')
     parser.add_argument('answers', nargs='?', help='search saved results using 0, 1 or ?')
     args = parser.parse_args()
-    if args.incremental:
-        previous = json.loads(Path(__file__).with_name('questions.json').read_text())
-        updated = discover(True, previous)
+    if args.incremental or args.revise:
+        path = Path(__file__).with_name('extended.json' if args.revise else 'questions.json')
+        previous = json.loads(path.read_text())
+        updated = discover(True, previous, revised=args.revise)
         if args.answers is None:
             print(json.dumps(updated, indent=2))
         else:
             carried = transfer(previous, args.answers, updated)
             print(carried, *search(updated, carried))
     elif args.answers is None:
+        if args.revised:
+            parser.error('Supply four answers to search revised.json or use --revise to rebuild it')
         print(json.dumps(discover(args.extend), indent=2))
     else:
-        path = Path(__file__).with_name('extended.json' if args.extend else 'questions.json')
+        fixture = 'extended.json' if args.extend else 'questions.json'
+        path = Path(__file__).with_name('revised.json' if args.revised else fixture)
         try:
             print(*search(json.loads(path.read_text()), args.answers))
         except ValueError as exc:

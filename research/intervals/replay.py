@@ -6,12 +6,12 @@ import tempfile
 from boxes import SOURCE, extract, variants
 
 
-def replay(cases, extended=False):
+def replay(cases, extended=False, revised=False):
     original = extract()['original']
     code = SOURCE.read_text()
     if code.count(original) != 1:
         raise ValueError("Ambiguous target")
-    edits = variants(original, extended)
+    edits = variants(original, extended, revised)
     methods = [f'public static bool {name}(PlacedBox a, PlacedBox b) => {expr};'
                for name, expr in edits.items() if name != 'strict']
     code = code.replace('public static bool Overlaps', '\n'.join(methods)+'\npublic static bool Overlaps')
