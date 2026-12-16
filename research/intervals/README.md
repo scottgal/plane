@@ -867,3 +867,36 @@ The decision loops across all three policies had medians of 1.61 to 1.93 ns. Add
 python3 replay_cost.py > "$(mktemp)"
 python3 -m unittest verify_replay_cost
 ```
+
+## When should Plane decline to choose?
+
+A small timing lead can disappear when we run exactly the same search again. [Paired replay](paired.py) keeps all six measurements from each shuffled round together. Four plans come from the previous experiment, including the identical pooled and replica plans. Two more always run the prefix or always run the dictionary. Every plan must produce the expected duplicate indices before timing begins.
+
+We fixed the rule before timing. A plan must save at least 3% of the slower plan's time in at least 11 of 15 rounds **in each of three runs**. We also take the median absolute percentage gap between the identical plans in each run. If any median reaches 3%, we withhold all preferences for that workload. These thresholds describe a practical experiment. They carry no statistical confidence guarantee.
+
+The table shows rounds where always using the prefix saved at least 3% against always using the dictionary. The gap column is the largest of the three control medians.
+
+| Workload | Qualifying rounds per run | Control gap | Outcome |
+| --- | --- | ---: | --- |
+| Rare, low | 3 / 3 / 2 | 2.78% | Inconclusive |
+| Rare, high | 8 / 6 / 5 | 2.04% | Inconclusive |
+| Frequent, low | 7 / 10 / 10 | 4.00% | Noise veto |
+| Frequent, high | 14 / 15 / 14 | 4.47% | Noise veto |
+| Changing, low | 3 / 2 / 5 | 2.52% | Inconclusive |
+| Changing, high | 9 / 6 / 9 | 4.49% | Noise veto |
+| Separate early duplicate control | 15 / 15 / 15 | 2.86% | Prefer prefix |
+
+Frequent-high shows why the control matters. The prefix cleared the speed threshold in 43 rounds, but even identical work varied too much. All comparisons between fallback policies were inconclusive across the [six original streams](performance/paired.json). That leaves their relative performance unresolved.
+
+After observing those results we added a [separate positive control](performance/positive.json) with 30 early duplicates in every 32 imports. The rule stayed fixed. Always checking the prefix beat always using the dictionary in all 45 rounds. The three guarded plans made identical choices throughout and the rule declined to rank them. This demonstrates sensitivity to a large difference on this synthetic workload. The default selector remains unchanged.
+
+Run the saved decisions offline or repeat the measurements in a temporary directory.
+
+```sh
+python3 paired.py --check
+python3 paired.py --positive --check
+python3 -m unittest verify_paired
+folder=$(mktemp -d)
+python3 paired.py > "$folder/paired.json"
+python3 paired.py --positive > "$folder/positive.json"
+```

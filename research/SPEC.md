@@ -587,3 +587,9 @@ Next, can we isolate the cost of the choices? Replay recorded decisions through 
 [Replaying saved choices](intervals/README.md#how-expensive-is-choosing-a-search) through one search loop put the cost of executing those plans between 839 and 1,319 ns per import across the workload medians. Scoring known results separately took 1.61 to 1.93 ns. On frequent-low, identical traces differed by 0.477 ns in the aggregate and 210.655 ns in one run. Keep individual runs alongside medians. The experiment leaves the recipe selector unchanged.
 
 Next, can Plane recognise an inconclusive comparison? Record paired timings per round and test whether a decision rule can abstain on identical plans while still distinguishing materially different workloads.
+
+## Can Plane decline to rank implementations?
+
+[Paired replay](intervals/README.md#when-should-plane-decline-to-choose) required a repeatable 3% saving and checked identical plans for noise. It declined to rank the fallback policies on all six workloads. On frequent-high the fixed prefix cleared the speed rule against the dictionary, but identical plans had a 4.47% median gap in one run. A subsequent positive control with 30 early duplicates per block of 32 favoured the fixed prefix in 45 of 45 rounds under the same rule.
+
+Next, can a recipe carry a performance preference scoped to its workload and environment? Test that a changed workload, missing evidence or inconclusive timing leaves all behaviourally qualified candidates available.

@@ -1,0 +1,2798 @@
+{
+  "parent": "daccf471b0401900608ceedbcb6168d012c40da2cba3612b244e6d93e1301cb2",
+  "filesHash": "421f234c97467393532dd91115f483e016f13e0a5f431f8421996510dec48812",
+  "programHash": "d1258c09319ac2a85106d0b7cdcee4822411eb3a3234cf6f85b3028d87528834",
+  "rule": {
+    "runs": 3,
+    "rounds": 15,
+    "required": 11,
+    "minimumPercent": 3
+  },
+  "tieredCompilation": false,
+  "streams": {
+    "rare-low": {
+      "runs": [
+        [
+          {
+            "replica": 1356.597,
+            "prefix": 1565.799,
+            "alwaysPrefix": 1508.333,
+            "dictionary": 1622.266,
+            "alwaysDictionary": 1433.42,
+            "pooled": 1408.073
+          },
+          {
+            "dictionary": 1830.881,
+            "pooled": 1681.749,
+            "replica": 1454.709,
+            "prefix": 1427.517,
+            "alwaysDictionary": 1352.127,
+            "alwaysPrefix": 1494.401
+          },
+          {
+            "dictionary": 1337.804,
+            "prefix": 2176.736,
+            "alwaysPrefix": 1653.538,
+            "alwaysDictionary": 1411.697,
+            "replica": 2736.306,
+            "pooled": 4660.135
+          },
+          {
+            "replica": 1341.341,
+            "dictionary": 1332.531,
+            "prefix": 1335.286,
+            "alwaysPrefix": 1521.138,
+            "alwaysDictionary": 1400.629,
+            "pooled": 1344.727
+          },
+          {
+            "alwaysDictionary": 1310.221,
+            "prefix": 1276.432,
+            "alwaysPrefix": 1377.843,
+            "replica": 1387.717,
+            "pooled": 1398.936,
+            "dictionary": 1490.582
+          },
+          {
+            "prefix": 1435.829,
+            "alwaysDictionary": 1409.939,
+            "pooled": 1365.56,
+            "replica": 1369.943,
+            "dictionary": 1418.056,
+            "alwaysPrefix": 1332.964
+          },
+          {
+            "alwaysDictionary": 1324.588,
+            "alwaysPrefix": 1288.086,
+            "dictionary": 1345.573,
+            "replica": 1337.999,
+            "pooled": 1368.099,
+            "prefix": 1339.106
+          },
+          {
+            "alwaysDictionary": 1337.586,
+            "pooled": 1318.185,
+            "replica": 1269.596,
+            "dictionary": 1385.872,
+            "prefix": 1544.509,
+            "alwaysPrefix": 1446.137
+          },
+          {
+            "dictionary": 1354.448,
+            "alwaysPrefix": 1314.974,
+            "pooled": 1303.147,
+            "replica": 1326.802,
+            "alwaysDictionary": 1318.511,
+            "prefix": 1352.756
+          },
+          {
+            "pooled": 1322.96,
+            "alwaysDictionary": 1334.093,
+            "dictionary": 1291.558,
+            "prefix": 1315.864,
+            "replica": 1315.582,
+            "alwaysPrefix": 1308.551
+          },
+          {
+            "alwaysDictionary": 1376.28,
+            "dictionary": 1344.444,
+            "prefix": 1332.726,
+            "alwaysPrefix": 1308.008,
+            "pooled": 1295.877,
+            "replica": 1315.321
+          },
+          {
+            "prefix": 1347.222,
+            "dictionary": 1683.311,
+            "replica": 1444.271,
+            "pooled": 1307.552,
+            "alwaysDictionary": 1411.263,
+            "alwaysPrefix": 1379.731
+          },
+          {
+            "replica": 1399.826,
+            "prefix": 1391.645,
+            "dictionary": 1368.577,
+            "alwaysPrefix": 1300.043,
+            "pooled": 1319.9,
+            "alwaysDictionary": 1310.742
+          },
+          {
+            "replica": 1351.758,
+            "prefix": 1370.638,
+            "alwaysDictionary": 1323.698,
+            "alwaysPrefix": 1324.219,
+            "dictionary": 1327.105,
+            "pooled": 1332.552
+          },
+          {
+            "replica": 1339.344,
+            "alwaysDictionary": 1364.779,
+            "dictionary": 1440.039,
+            "pooled": 1320.399,
+            "alwaysPrefix": 1288.477,
+            "prefix": 1304.362
+          }
+        ],
+        [
+          {
+            "replica": 1298.285,
+            "alwaysPrefix": 1359.983,
+            "dictionary": 1307.834,
+            "pooled": 1308.789,
+            "alwaysDictionary": 1303.06,
+            "prefix": 1295.964
+          },
+          {
+            "pooled": 1314.801,
+            "alwaysPrefix": 1460.286,
+            "replica": 1341.71,
+            "dictionary": 1323.372,
+            "alwaysDictionary": 1315.343,
+            "prefix": 1280.708
+          },
+          {
+            "alwaysDictionary": 1269.357,
+            "dictionary": 1279.123,
+            "pooled": 1345.594,
+            "prefix": 1319.922,
+            "alwaysPrefix": 1311.914,
+            "replica": 1293.186
+          },
+          {
+            "dictionary": 1290.147,
+            "alwaysDictionary": 1299.002,
+            "pooled": 1376.844,
+            "alwaysPrefix": 1435.503,
+            "replica": 1400.933,
+            "prefix": 1366.927
+          },
+          {
+            "prefix": 1443.294,
+            "pooled": 1314.888,
+            "alwaysDictionary": 1285.048,
+            "dictionary": 1369.553,
+            "replica": 1361.22,
+            "alwaysPrefix": 1337.587
+          },
+          {
+            "alwaysPrefix": 1285.526,
+            "alwaysDictionary": 1328.147,
+            "pooled": 1288.52,
+            "replica": 1348.285,
+            "dictionary": 1330.512,
+            "prefix": 1314.236
+          },
+          {
+            "alwaysPrefix": 1297.244,
+            "pooled": 1298.307,
+            "dictionary": 1297.352,
+            "replica": 1309.353,
+            "alwaysDictionary": 1357.357,
+            "prefix": 1351.715
+          },
+          {
+            "pooled": 1317.752,
+            "dictionary": 1310.938,
+            "alwaysPrefix": 1358.68,
+            "replica": 1295.551,
+            "prefix": 1347.83,
+            "alwaysDictionary": 1328.039
+          },
+          {
+            "prefix": 1386.436,
+            "dictionary": 1329.514,
+            "alwaysPrefix": 1453.538,
+            "alwaysDictionary": 1329.34,
+            "replica": 1284.332,
+            "pooled": 1364.714
+          },
+          {
+            "alwaysPrefix": 1332.856,
+            "alwaysDictionary": 1291.016,
+            "dictionary": 1288.52,
+            "prefix": 1301.541,
+            "pooled": 1297.048,
+            "replica": 1340.234
+          },
+          {
+            "pooled": 1320.399,
+            "alwaysPrefix": 1318.837,
+            "dictionary": 1281.142,
+            "prefix": 1326.02,
+            "replica": 1335.916,
+            "alwaysDictionary": 1312.022
+          },
+          {
+            "pooled": 1372.569,
+            "alwaysDictionary": 1338.042,
+            "prefix": 1333.898,
+            "alwaysPrefix": 1287.695,
+            "dictionary": 1319.879,
+            "replica": 1296.094
+          },
+          {
+            "prefix": 1327.279,
+            "replica": 1367.752,
+            "pooled": 1322.548,
+            "alwaysDictionary": 1268.642,
+            "alwaysPrefix": 1318.294,
+            "dictionary": 1336.003
+          },
+          {
+            "pooled": 1341.038,
+            "dictionary": 1346.832,
+            "alwaysDictionary": 1321.398,
+            "prefix": 1287.934,
+            "alwaysPrefix": 1313.824,
+            "replica": 1303.776
+          },
+          {
+            "replica": 1303.711,
+            "pooled": 1301.389,
+            "dictionary": 1396.116,
+            "alwaysDictionary": 1324.371,
+            "prefix": 1258.116,
+            "alwaysPrefix": 1299.87
+          }
+        ],
+        [
+          {
+            "alwaysDictionary": 1293.12,
+            "alwaysPrefix": 1315.929,
+            "dictionary": 1470.378,
+            "prefix": 1703.667,
+            "replica": 1345.03,
+            "pooled": 1281.489
+          },
+          {
+            "replica": 1299.262,
+            "dictionary": 1320.942,
+            "alwaysDictionary": 1310.482,
+            "alwaysPrefix": 1316.146,
+            "prefix": 1421.897,
+            "pooled": 1305.946
+          },
+          {
+            "dictionary": 1271.68,
+            "alwaysDictionary": 1312.847,
+            "replica": 1309.744,
+            "pooled": 1301.323,
+            "prefix": 1370.898,
+            "alwaysPrefix": 1325.803
+          },
+          {
+            "pooled": 1275.152,
+            "replica": 1289.692,
+            "dictionary": 1294.64,
+            "prefix": 1298.568,
+            "alwaysPrefix": 1313.107,
+            "alwaysDictionary": 1360.981
+          },
+          {
+            "alwaysDictionary": 1302.17,
+            "replica": 1298.09,
+            "pooled": 1305.686,
+            "dictionary": 1319.9,
+            "prefix": 1300.391,
+            "alwaysPrefix": 1313.759
+          },
+          {
+            "prefix": 1314.931,
+            "dictionary": 1302.279,
+            "alwaysPrefix": 1317.426,
+            "alwaysDictionary": 1315.06,
+            "replica": 1313.758,
+            "pooled": 1317.361
+          },
+          {
+            "prefix": 1361.436,
+            "alwaysDictionary": 1494.119,
+            "replica": 1402.908,
+            "alwaysPrefix": 1313.976,
+            "pooled": 1322.939,
+            "dictionary": 1297.699
+          },
+          {
+            "alwaysDictionary": 1299.414,
+            "pooled": 1402.257,
+            "dictionary": 1347.57,
+            "prefix": 1359.614,
+            "alwaysPrefix": 1357.335,
+            "replica": 1368.099
+          },
+          {
+            "alwaysDictionary": 1314.974,
+            "pooled": 1327.388,
+            "prefix": 1317.752,
+            "dictionary": 1317.079,
+            "replica": 1326.367,
+            "alwaysPrefix": 1330.729
+          },
+          {
+            "prefix": 1318.663,
+            "alwaysDictionary": 1306.271,
+            "dictionary": 1335.33,
+            "replica": 1292.448,
+            "alwaysPrefix": 1304.341,
+            "pooled": 1315.929
+          },
+          {
+            "alwaysDictionary": 1290.885,
+            "prefix": 1299.414,
+            "pooled": 1349.913,
+            "replica": 1303.168,
+            "alwaysPrefix": 1319.727,
+            "dictionary": 1308.616
+          },
+          {
+            "dictionary": 1300.998,
+            "alwaysPrefix": 1283.984,
+            "alwaysDictionary": 1274.761,
+            "prefix": 1308.811,
+            "replica": 1301.497,
+            "pooled": 1309.419
+          },
+          {
+            "alwaysPrefix": 1305.924,
+            "replica": 1309.722,
+            "alwaysDictionary": 1305.165,
+            "dictionary": 1280.924,
+            "prefix": 1413.477,
+            "pooled": 1358.68
+          },
+          {
+            "prefix": 1317.665,
+            "alwaysPrefix": 1311.263,
+            "pooled": 1311.458,
+            "replica": 1276.389,
+            "dictionary": 1359.028,
+            "alwaysDictionary": 1322.439
+          },
+          {
+            "alwaysDictionary": 1315.212,
+            "replica": 1314.323,
+            "prefix": 1308.616,
+            "dictionary": 1303.168,
+            "pooled": 1275.369,
+            "alwaysPrefix": 1365.604
+          }
+        ]
+      ],
+      "control": {
+        "winner": "inconclusive",
+        "counts": [
+          [
+            2,
+            4
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "medianAbsoluteGapPercent": [
+        1.7828583315370323,
+        2.778593895176717,
+        1.784366785746039
+      ],
+      "veto": false,
+      "comparisons": {
+        "prefix vs dictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              5,
+              3
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        "pooled vs prefix": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              5,
+              3
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        "pooled vs dictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              10,
+              1
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        "alwaysPrefix vs alwaysDictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              3,
+              6
+            ],
+            [
+              3,
+              8
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        }
+      }
+    },
+    "rare-high": {
+      "runs": [
+        [
+          {
+            "replica": 1105.273,
+            "prefix": 1089.844,
+            "alwaysPrefix": 1107.791,
+            "dictionary": 1137.478,
+            "alwaysDictionary": 1162.652,
+            "pooled": 1153.603
+          },
+          {
+            "dictionary": 1082.487,
+            "pooled": 1120.768,
+            "replica": 1100.868,
+            "prefix": 1092.904,
+            "alwaysDictionary": 1132.53,
+            "alwaysPrefix": 1108.246
+          },
+          {
+            "dictionary": 1185.33,
+            "prefix": 1116.971,
+            "alwaysPrefix": 1117.708,
+            "alwaysDictionary": 1127.018,
+            "replica": 1105.946,
+            "pooled": 1108.225
+          },
+          {
+            "replica": 1093.815,
+            "dictionary": 1107.335,
+            "prefix": 1195.573,
+            "alwaysPrefix": 1106.901,
+            "alwaysDictionary": 1144.943,
+            "pooled": 1109.896
+          },
+          {
+            "alwaysDictionary": 1122.656,
+            "prefix": 1089.214,
+            "alwaysPrefix": 1119.727,
+            "replica": 1104.492,
+            "pooled": 1167.035,
+            "dictionary": 1100.044
+          },
+          {
+            "prefix": 1115.538,
+            "alwaysDictionary": 1126.02,
+            "pooled": 1091.471,
+            "replica": 1085.46,
+            "dictionary": 1123.98,
+            "alwaysPrefix": 1163.889
+          },
+          {
+            "alwaysDictionary": 1169.38,
+            "alwaysPrefix": 1101.15,
+            "dictionary": 1113.737,
+            "replica": 1617.991,
+            "pooled": 1298.286,
+            "prefix": 1057.747
+          },
+          {
+            "alwaysDictionary": 1164.301,
+            "pooled": 1111.437,
+            "replica": 1111.436,
+            "dictionary": 1093.034,
+            "prefix": 1105.252,
+            "alwaysPrefix": 1100.282
+          },
+          {
+            "dictionary": 1114.931,
+            "alwaysPrefix": 1062.457,
+            "pooled": 1111.719,
+            "replica": 1117.231,
+            "alwaysDictionary": 1190.994,
+            "prefix": 1107.726
+          },
+          {
+            "pooled": 1133.962,
+            "alwaysDictionary": 1206.423,
+            "dictionary": 1128.689,
+            "prefix": 1071.332,
+            "replica": 1138.911,
+            "alwaysPrefix": 1157.009
+          },
+          {
+            "alwaysDictionary": 1115.495,
+            "dictionary": 1099.696,
+            "prefix": 1107.552,
+            "alwaysPrefix": 1111.177,
+            "pooled": 1086.111,
+            "replica": 1111.675
+          },
+          {
+            "prefix": 1192.947,
+            "dictionary": 1133.637,
+            "replica": 1106.12,
+            "pooled": 1098.85,
+            "alwaysDictionary": 1100.89,
+            "alwaysPrefix": 1091.471
+          },
+          {
+            "replica": 1068.902,
+            "prefix": 1120.573,
+            "dictionary": 1113.824,
+            "alwaysPrefix": 1079.015,
+            "pooled": 1119.987,
+            "alwaysDictionary": 1119.792
+          },
+          {
+            "replica": 1124.783,
+            "prefix": 1051.931,
+            "alwaysDictionary": 1100.304,
+            "alwaysPrefix": 1146.506,
+            "dictionary": 1157.747,
+            "pooled": 1115.495
+          },
+          {
+            "replica": 1061.675,
+            "alwaysDictionary": 1118.663,
+            "dictionary": 1101.128,
+            "pooled": 1103.819,
+            "alwaysPrefix": 1067.904,
+            "prefix": 1172.222
+          }
+        ],
+        [
+          {
+            "replica": 1264.171,
+            "alwaysPrefix": 1276.085,
+            "dictionary": 1103.949,
+            "pooled": 1099.435,
+            "alwaysDictionary": 1125.759,
+            "prefix": 1087.934
+          },
+          {
+            "pooled": 1072.461,
+            "alwaysPrefix": 1128.082,
+            "replica": 1110.178,
+            "dictionary": 1089.084,
+            "alwaysDictionary": 1129.406,
+            "prefix": 1104.145
+          },
+          {
+            "alwaysDictionary": 1108.507,
+            "dictionary": 1098.112,
+            "pooled": 1088.563,
+            "prefix": 1138.368,
+            "alwaysPrefix": 1109.136,
+            "replica": 1087.869
+          },
+          {
+            "dictionary": 1119.944,
+            "alwaysDictionary": 1130.317,
+            "pooled": 1127.344,
+            "alwaysPrefix": 1095.942,
+            "replica": 1087.392,
+            "prefix": 1153.559
+          },
+          {
+            "prefix": 1128.429,
+            "pooled": 1072.114,
+            "alwaysDictionary": 1127.214,
+            "dictionary": 1094.618,
+            "replica": 1087.674,
+            "alwaysPrefix": 1092.687
+          },
+          {
+            "alwaysPrefix": 1101.541,
+            "alwaysDictionary": 1184.614,
+            "pooled": 1126.15,
+            "replica": 1084.093,
+            "dictionary": 1129.948,
+            "prefix": 1114.149
+          },
+          {
+            "alwaysPrefix": 1091.732,
+            "pooled": 1109.809,
+            "dictionary": 1128.559,
+            "replica": 1129.145,
+            "alwaysDictionary": 1138.303,
+            "prefix": 1077.756
+          },
+          {
+            "pooled": 1103.754,
+            "dictionary": 1116.905,
+            "alwaysPrefix": 1068.533,
+            "replica": 1098.264,
+            "prefix": 1174.935,
+            "alwaysDictionary": 1123.155
+          },
+          {
+            "prefix": 1090.777,
+            "dictionary": 1112.565,
+            "alwaysPrefix": 1112.956,
+            "alwaysDictionary": 1130.317,
+            "replica": 1079.123,
+            "pooled": 1110.872
+          },
+          {
+            "alwaysPrefix": 1102.647,
+            "alwaysDictionary": 1117.643,
+            "dictionary": 1126.194,
+            "prefix": 1094.097,
+            "pooled": 1074.566,
+            "replica": 1084.375
+          },
+          {
+            "pooled": 1059.766,
+            "alwaysPrefix": 1120.009,
+            "dictionary": 1095.486,
+            "prefix": 1107.118,
+            "replica": 1091.841,
+            "alwaysDictionary": 1105.208
+          },
+          {
+            "pooled": 1087.826,
+            "alwaysDictionary": 1121.767,
+            "prefix": 1059.462,
+            "alwaysPrefix": 1100.434,
+            "dictionary": 1097.505,
+            "replica": 1077.734
+          },
+          {
+            "prefix": 1077.539,
+            "replica": 1099.435,
+            "pooled": 1089.865,
+            "alwaysDictionary": 1120.573,
+            "alwaysPrefix": 1080.881,
+            "dictionary": 1132.292
+          },
+          {
+            "pooled": 1094.878,
+            "dictionary": 1114.822,
+            "alwaysDictionary": 1111.263,
+            "prefix": 1127.973,
+            "alwaysPrefix": 1087.392,
+            "replica": 1111.61
+          },
+          {
+            "replica": 1087.522,
+            "pooled": 1099.501,
+            "dictionary": 1159.093,
+            "alwaysDictionary": 1131.576,
+            "prefix": 1066.384,
+            "alwaysPrefix": 1124.067
+          }
+        ],
+        [
+          {
+            "alwaysDictionary": 1124.978,
+            "alwaysPrefix": 1085.807,
+            "dictionary": 1064.605,
+            "prefix": 1172.374,
+            "replica": 1193.164,
+            "pooled": 1118.164
+          },
+          {
+            "replica": 1086.176,
+            "dictionary": 1124.458,
+            "alwaysDictionary": 1117.535,
+            "alwaysPrefix": 1096.181,
+            "prefix": 1080.143,
+            "pooled": 1101.562
+          },
+          {
+            "dictionary": 1167.926,
+            "alwaysDictionary": 1138.651,
+            "replica": 1088.52,
+            "pooled": 1111.979,
+            "prefix": 1101.346,
+            "alwaysPrefix": 1083.963
+          },
+          {
+            "pooled": 1089.822,
+            "replica": 1112.479,
+            "dictionary": 1157.769,
+            "prefix": 1103.971,
+            "alwaysPrefix": 1111.371,
+            "alwaysDictionary": 1111.979
+          },
+          {
+            "alwaysDictionary": 1101.281,
+            "replica": 1094.032,
+            "pooled": 1087.977,
+            "dictionary": 1137.934,
+            "prefix": 1139.149,
+            "alwaysPrefix": 1090.451
+          },
+          {
+            "prefix": 1114.887,
+            "dictionary": 1138.91,
+            "alwaysPrefix": 1098.958,
+            "alwaysDictionary": 1119.857,
+            "replica": 1093.099,
+            "pooled": 1179.102
+          },
+          {
+            "prefix": 1111.415,
+            "alwaysDictionary": 1099.979,
+            "replica": 1108.398,
+            "alwaysPrefix": 1114.735,
+            "pooled": 1086.111,
+            "dictionary": 1075.044
+          },
+          {
+            "alwaysDictionary": 1122.612,
+            "pooled": 1286.371,
+            "dictionary": 1183.572,
+            "prefix": 1087.327,
+            "alwaysPrefix": 1121.593,
+            "replica": 1094.857
+          },
+          {
+            "alwaysDictionary": 1119.618,
+            "pooled": 1059.961,
+            "prefix": 1096.615,
+            "dictionary": 1168.034,
+            "replica": 1127.366,
+            "alwaysPrefix": 1084.332
+          },
+          {
+            "prefix": 1110.048,
+            "alwaysDictionary": 1121.94,
+            "dictionary": 1095.117,
+            "replica": 1071.441,
+            "alwaysPrefix": 1136.741,
+            "pooled": 1131.901
+          },
+          {
+            "alwaysDictionary": 1153.103,
+            "prefix": 1086.892,
+            "pooled": 1113.324,
+            "replica": 1105.62,
+            "alwaysPrefix": 1085.547,
+            "dictionary": 1108.398
+          },
+          {
+            "dictionary": 1134.527,
+            "alwaysPrefix": 1129.167,
+            "alwaysDictionary": 1091.298,
+            "prefix": 1095.964,
+            "replica": 1089.258,
+            "pooled": 1113.867
+          },
+          {
+            "alwaysPrefix": 1075.217,
+            "replica": 1102.604,
+            "alwaysDictionary": 1131.011,
+            "dictionary": 1123.134,
+            "prefix": 1096.571,
+            "pooled": 1118.012
+          },
+          {
+            "prefix": 1113.086,
+            "alwaysPrefix": 1253.451,
+            "pooled": 1087.066,
+            "replica": 1093.403,
+            "dictionary": 1154.666,
+            "alwaysDictionary": 1144.488
+          },
+          {
+            "alwaysDictionary": 1102.973,
+            "replica": 1131.294,
+            "prefix": 1130.643,
+            "dictionary": 1481.315,
+            "pooled": 1121.701,
+            "alwaysPrefix": 1217.817
+          }
+        ]
+      ],
+      "control": {
+        "winner": "inconclusive",
+        "counts": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "medianAbsoluteGapPercent": [
+        1.4488744891413163,
+        1.505204163330662,
+        2.0366227137770827
+      ],
+      "veto": false,
+      "comparisons": {
+        "prefix vs dictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              5,
+              3
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              8,
+              2
+            ]
+          ]
+        },
+        "pooled vs prefix": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              3,
+              5
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        },
+        "pooled vs dictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              6,
+              4
+            ]
+          ]
+        },
+        "alwaysPrefix vs alwaysDictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              8,
+              2
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              5,
+              3
+            ]
+          ]
+        }
+      }
+    },
+    "frequent-low": {
+      "runs": [
+        [
+          {
+            "pooled": 1043.424,
+            "prefix": 1018.446,
+            "replica": 1045.009,
+            "alwaysDictionary": 1125.021,
+            "dictionary": 1089.409,
+            "alwaysPrefix": 1031.423
+          },
+          {
+            "alwaysPrefix": 1048.09,
+            "replica": 1019.01,
+            "pooled": 1045.942,
+            "alwaysDictionary": 1047.005,
+            "prefix": 1024.349,
+            "dictionary": 1037.109
+          },
+          {
+            "pooled": 1041.016,
+            "replica": 1055.555,
+            "alwaysPrefix": 1030.056,
+            "alwaysDictionary": 1066.254,
+            "dictionary": 1049.892,
+            "prefix": 1038.238
+          },
+          {
+            "alwaysDictionary": 1058.008,
+            "pooled": 980.816,
+            "dictionary": 1149.457,
+            "prefix": 1041.059,
+            "replica": 999.935,
+            "alwaysPrefix": 1033.941
+          },
+          {
+            "pooled": 995.529,
+            "replica": 989.236,
+            "dictionary": 1050.803,
+            "alwaysDictionary": 1046.81,
+            "prefix": 1067.448,
+            "alwaysPrefix": 1076.497
+          },
+          {
+            "alwaysPrefix": 1052.214,
+            "pooled": 992.34,
+            "alwaysDictionary": 1062.109,
+            "prefix": 1039.432,
+            "dictionary": 1047.656,
+            "replica": 998.589
+          },
+          {
+            "alwaysPrefix": 1079.535,
+            "alwaysDictionary": 1055.946,
+            "dictionary": 1074.458,
+            "prefix": 1016.753,
+            "replica": 1038.781,
+            "pooled": 1058.897
+          },
+          {
+            "alwaysDictionary": 1031.793,
+            "dictionary": 1063.607,
+            "replica": 1011.567,
+            "prefix": 1052.453,
+            "pooled": 1054.579,
+            "alwaysPrefix": 1028.125
+          },
+          {
+            "dictionary": 1063.498,
+            "alwaysDictionary": 1030.426,
+            "prefix": 1018.902,
+            "replica": 1028.342,
+            "pooled": 1013.021,
+            "alwaysPrefix": 1087.044
+          },
+          {
+            "prefix": 1038.368,
+            "alwaysPrefix": 1014.583,
+            "replica": 1033.551,
+            "alwaysDictionary": 1053.233,
+            "dictionary": 1069.553,
+            "pooled": 984.982
+          },
+          {
+            "prefix": 1012.934,
+            "alwaysPrefix": 1008.832,
+            "replica": 1039.909,
+            "pooled": 1057.009,
+            "dictionary": 1036.307,
+            "alwaysDictionary": 1072.027
+          },
+          {
+            "alwaysPrefix": 1022.049,
+            "pooled": 1022.005,
+            "prefix": 991.19,
+            "replica": 1021.919,
+            "dictionary": 1227.799,
+            "alwaysDictionary": 1288.194
+          },
+          {
+            "alwaysPrefix": 997.504,
+            "pooled": 1019.01,
+            "dictionary": 1052.626,
+            "replica": 986.697,
+            "alwaysDictionary": 1057.812,
+            "prefix": 1025.977
+          },
+          {
+            "pooled": 1067.6,
+            "replica": 1070.53,
+            "dictionary": 1083.442,
+            "alwaysDictionary": 1079.601,
+            "prefix": 1001.432,
+            "alwaysPrefix": 1047.83
+          },
+          {
+            "replica": 1030.664,
+            "prefix": 1017.469,
+            "pooled": 1101.802,
+            "alwaysDictionary": 1092.795,
+            "dictionary": 1072.982,
+            "alwaysPrefix": 1008.181
+          }
+        ],
+        [
+          {
+            "alwaysDictionary": 1084.744,
+            "replica": 1047.483,
+            "dictionary": 1017.643,
+            "alwaysPrefix": 1035.699,
+            "pooled": 1030.859,
+            "prefix": 1008.203
+          },
+          {
+            "prefix": 1080.404,
+            "alwaysPrefix": 1015.126,
+            "dictionary": 1079.557,
+            "pooled": 1054.622,
+            "replica": 1031.51,
+            "alwaysDictionary": 1046.029
+          },
+          {
+            "prefix": 1044.358,
+            "alwaysPrefix": 1014.974,
+            "alwaysDictionary": 1068.902,
+            "replica": 1056.38,
+            "dictionary": 1091.297,
+            "pooled": 1044.509
+          },
+          {
+            "pooled": 1028.754,
+            "dictionary": 1071.528,
+            "alwaysDictionary": 1074.002,
+            "prefix": 1030.599,
+            "alwaysPrefix": 1010.091,
+            "replica": 1088.455
+          },
+          {
+            "dictionary": 1055.186,
+            "prefix": 996.68,
+            "replica": 1052.409,
+            "alwaysPrefix": 1017.491,
+            "alwaysDictionary": 1041.862,
+            "pooled": 1036.61
+          },
+          {
+            "alwaysPrefix": 1032.01,
+            "prefix": 1065.299,
+            "pooled": 1081.294,
+            "alwaysDictionary": 1166.124,
+            "replica": 1022.483,
+            "dictionary": 1050.369
+          },
+          {
+            "dictionary": 1055.447,
+            "replica": 1030.295,
+            "prefix": 1003.06,
+            "alwaysDictionary": 1085.048,
+            "alwaysPrefix": 1035.308,
+            "pooled": 1048.069
+          },
+          {
+            "prefix": 1018.034,
+            "alwaysPrefix": 1042.274,
+            "alwaysDictionary": 1067.144,
+            "dictionary": 1004.796,
+            "pooled": 1035.547,
+            "replica": 1037.283
+          },
+          {
+            "dictionary": 1114.474,
+            "alwaysDictionary": 1057.118,
+            "pooled": 1039.409,
+            "prefix": 1039.431,
+            "replica": 1016.319,
+            "alwaysPrefix": 1029.557
+          },
+          {
+            "prefix": 1022.96,
+            "replica": 996.506,
+            "alwaysDictionary": 1114.323,
+            "dictionary": 1083.464,
+            "alwaysPrefix": 1043.555,
+            "pooled": 1005.751
+          },
+          {
+            "dictionary": 1051.389,
+            "prefix": 1036.111,
+            "alwaysPrefix": 989.648,
+            "pooled": 1023.741,
+            "alwaysDictionary": 1057.096,
+            "replica": 1012.869
+          },
+          {
+            "dictionary": 1073.242,
+            "alwaysPrefix": 1042.47,
+            "replica": 1005.707,
+            "alwaysDictionary": 1446.072,
+            "prefix": 1089.474,
+            "pooled": 1034.071
+          },
+          {
+            "pooled": 1014.974,
+            "prefix": 1042.383,
+            "alwaysPrefix": 1023.003,
+            "dictionary": 1075.282,
+            "replica": 1036.762,
+            "alwaysDictionary": 1054.926
+          },
+          {
+            "alwaysPrefix": 1026.172,
+            "pooled": 1042.274,
+            "replica": 1028.407,
+            "alwaysDictionary": 1096.636,
+            "prefix": 1056.055,
+            "dictionary": 1077.388
+          },
+          {
+            "alwaysPrefix": 1040.885,
+            "replica": 1019.64,
+            "prefix": 1028.819,
+            "alwaysDictionary": 1052.105,
+            "dictionary": 1048.936,
+            "pooled": 1084.852
+          }
+        ],
+        [
+          {
+            "dictionary": 1065.408,
+            "pooled": 1046.962,
+            "prefix": 1029.579,
+            "replica": 1113.151,
+            "alwaysDictionary": 1091.341,
+            "alwaysPrefix": 1023.849
+          },
+          {
+            "dictionary": 1078.234,
+            "alwaysPrefix": 1054.818,
+            "replica": 1028.103,
+            "pooled": 1058.377,
+            "alwaysDictionary": 1534.31,
+            "prefix": 1033.377
+          },
+          {
+            "alwaysDictionary": 1088.259,
+            "prefix": 1055.295,
+            "pooled": 1061.935,
+            "alwaysPrefix": 1021.441,
+            "dictionary": 1092.904,
+            "replica": 1058.42
+          },
+          {
+            "prefix": 1050.152,
+            "replica": 1092.795,
+            "alwaysPrefix": 1054.97,
+            "alwaysDictionary": 1052.821,
+            "dictionary": 1078.212,
+            "pooled": 1042.665
+          },
+          {
+            "replica": 1041.016,
+            "alwaysPrefix": 1029.297,
+            "dictionary": 1077.279,
+            "pooled": 1100.13,
+            "prefix": 1013.628,
+            "alwaysDictionary": 1077.647
+          },
+          {
+            "dictionary": 1076.584,
+            "replica": 1054.145,
+            "pooled": 1038.086,
+            "prefix": 1063.629,
+            "alwaysPrefix": 1450.043,
+            "alwaysDictionary": 2261.957
+          },
+          {
+            "alwaysPrefix": 1217.556,
+            "alwaysDictionary": 1113.802,
+            "replica": 1048.828,
+            "dictionary": 1090.43,
+            "pooled": 1071.875,
+            "prefix": 1116.623
+          },
+          {
+            "replica": 1032.096,
+            "alwaysPrefix": 1063.021,
+            "alwaysDictionary": 1084.288,
+            "pooled": 1044.922,
+            "dictionary": 1092.578,
+            "prefix": 1060.46
+          },
+          {
+            "prefix": 1029.97,
+            "pooled": 1093.055,
+            "replica": 1080.99,
+            "alwaysPrefix": 1027.93,
+            "alwaysDictionary": 1071.441,
+            "dictionary": 1150.651
+          },
+          {
+            "alwaysPrefix": 1051.259,
+            "prefix": 1028.884,
+            "dictionary": 1083.377,
+            "alwaysDictionary": 1143.381,
+            "replica": 1107.574,
+            "pooled": 1063.325
+          },
+          {
+            "pooled": 1129.84,
+            "alwaysPrefix": 1086.957,
+            "alwaysDictionary": 1098.025,
+            "dictionary": 1089.128,
+            "prefix": 1066.168,
+            "replica": 1060.069
+          },
+          {
+            "replica": 1076.931,
+            "alwaysPrefix": 1065.56,
+            "dictionary": 1048.372,
+            "alwaysDictionary": 1138.129,
+            "prefix": 1276.628,
+            "pooled": 1270.052
+          },
+          {
+            "prefix": 1331.489,
+            "dictionary": 1238.932,
+            "replica": 1086.437,
+            "pooled": 1043.642,
+            "alwaysPrefix": 2031.641,
+            "alwaysDictionary": 3402.626
+          },
+          {
+            "alwaysPrefix": 3699.913,
+            "dictionary": 2609.223,
+            "replica": 3418.967,
+            "alwaysDictionary": 2214.171,
+            "pooled": 2321.376,
+            "prefix": 1993.056
+          },
+          {
+            "alwaysPrefix": 1248.503,
+            "pooled": 1083.551,
+            "prefix": 2046.441,
+            "replica": 1569.857,
+            "alwaysDictionary": 1929.123,
+            "dictionary": 2168.772
+          }
+        ]
+      ],
+      "control": {
+        "winner": "inconclusive",
+        "counts": [
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            6,
+            3
+          ]
+        ]
+      },
+      "medianAbsoluteGapPercent": [
+        1.6177724125338486,
+        1.6958807101440734,
+        3.9951280907641404
+      ],
+      "veto": true,
+      "comparisons": {
+        "prefix vs dictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              0
+            ],
+            [
+              8,
+              2
+            ]
+          ]
+        },
+        "pooled vs prefix": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              4,
+              5
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        },
+        "pooled vs dictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              8,
+              0
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              7,
+              2
+            ]
+          ]
+        },
+        "alwaysPrefix vs alwaysDictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              7,
+              1
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              10,
+              2
+            ]
+          ]
+        }
+      }
+    },
+    "frequent-high": {
+      "runs": [
+        [
+          {
+            "pooled": 799.87,
+            "prefix": 823.091,
+            "replica": 810.417,
+            "alwaysDictionary": 878.407,
+            "dictionary": 865.256,
+            "alwaysPrefix": 805.121
+          },
+          {
+            "alwaysPrefix": 845.768,
+            "replica": 820.247,
+            "pooled": 859.115,
+            "alwaysDictionary": 887.869,
+            "prefix": 803.147,
+            "dictionary": 863.086
+          },
+          {
+            "pooled": 815.582,
+            "replica": 829.297,
+            "alwaysPrefix": 827.495,
+            "alwaysDictionary": 882.769,
+            "dictionary": 866.016,
+            "prefix": 865.039
+          },
+          {
+            "alwaysDictionary": 906.749,
+            "pooled": 857.791,
+            "dictionary": 884.57,
+            "prefix": 806.38,
+            "replica": 850,
+            "alwaysPrefix": 804.276
+          },
+          {
+            "pooled": 806.727,
+            "replica": 827.366,
+            "dictionary": 875.672,
+            "alwaysDictionary": 945.378,
+            "prefix": 826.931,
+            "alwaysPrefix": 847.027
+          },
+          {
+            "alwaysPrefix": 962.956,
+            "pooled": 849.588,
+            "alwaysDictionary": 867.057,
+            "prefix": 830.469,
+            "dictionary": 861.632,
+            "replica": 790.864
+          },
+          {
+            "alwaysPrefix": 824.349,
+            "alwaysDictionary": 934.093,
+            "dictionary": 859.483,
+            "prefix": 849.653,
+            "replica": 811.632,
+            "pooled": 837.912
+          },
+          {
+            "alwaysDictionary": 881.011,
+            "dictionary": 845.877,
+            "replica": 831.554,
+            "prefix": 816.97,
+            "pooled": 832.53,
+            "alwaysPrefix": 837.261
+          },
+          {
+            "dictionary": 887.392,
+            "alwaysDictionary": 902.778,
+            "prefix": 838.042,
+            "replica": 817.101,
+            "pooled": 824.783,
+            "alwaysPrefix": 810.265
+          },
+          {
+            "prefix": 811.22,
+            "alwaysPrefix": 839.909,
+            "replica": 805.556,
+            "alwaysDictionary": 884.505,
+            "dictionary": 971.875,
+            "pooled": 870.833
+          },
+          {
+            "prefix": 828.211,
+            "alwaysPrefix": 842.86,
+            "replica": 817.253,
+            "pooled": 842.643,
+            "dictionary": 838.26,
+            "alwaysDictionary": 874.544
+          },
+          {
+            "alwaysPrefix": 829.145,
+            "pooled": 806.185,
+            "prefix": 893.056,
+            "replica": 810.655,
+            "dictionary": 885.026,
+            "alwaysDictionary": 881.228
+          },
+          {
+            "alwaysPrefix": 793.62,
+            "pooled": 825.412,
+            "dictionary": 874.826,
+            "replica": 799.002,
+            "alwaysDictionary": 882.053,
+            "prefix": 807.899
+          },
+          {
+            "pooled": 875.043,
+            "replica": 824.197,
+            "dictionary": 897.331,
+            "alwaysDictionary": 885.721,
+            "prefix": 807.205,
+            "alwaysPrefix": 829.123
+          },
+          {
+            "replica": 813.433,
+            "prefix": 843.555,
+            "pooled": 811.242,
+            "alwaysDictionary": 898.459,
+            "dictionary": 890.213,
+            "alwaysPrefix": 851.584
+          }
+        ],
+        [
+          {
+            "alwaysDictionary": 861.914,
+            "replica": 904.948,
+            "dictionary": 900,
+            "alwaysPrefix": 818.49,
+            "pooled": 853.884,
+            "prefix": 807.335
+          },
+          {
+            "prefix": 832.965,
+            "alwaysPrefix": 802.061,
+            "dictionary": 869.748,
+            "pooled": 803.581,
+            "replica": 851.584,
+            "alwaysDictionary": 924.176
+          },
+          {
+            "prefix": 823.785,
+            "alwaysPrefix": 866.58,
+            "alwaysDictionary": 897.201,
+            "replica": 821.397,
+            "dictionary": 897.83,
+            "pooled": 815.212
+          },
+          {
+            "pooled": 850.043,
+            "dictionary": 876.867,
+            "alwaysDictionary": 889.844,
+            "prefix": 856.142,
+            "alwaysPrefix": 842.578,
+            "replica": 830.165
+          },
+          {
+            "dictionary": 866.038,
+            "prefix": 804.319,
+            "replica": 830.751,
+            "alwaysPrefix": 806.966,
+            "alwaysDictionary": 877.192,
+            "pooled": 825.174
+          },
+          {
+            "alwaysPrefix": 799.11,
+            "prefix": 826.802,
+            "pooled": 859.809,
+            "alwaysDictionary": 901.085,
+            "replica": 818.272,
+            "dictionary": 865.408
+          },
+          {
+            "dictionary": 859.744,
+            "replica": 789.019,
+            "prefix": 866.081,
+            "alwaysDictionary": 884.093,
+            "alwaysPrefix": 795.464,
+            "pooled": 845.161
+          },
+          {
+            "prefix": 854.557,
+            "alwaysPrefix": 837.956,
+            "alwaysDictionary": 892.947,
+            "dictionary": 836.61,
+            "pooled": 837.543,
+            "replica": 812.63
+          },
+          {
+            "dictionary": 879.927,
+            "alwaysDictionary": 890.994,
+            "pooled": 837.022,
+            "prefix": 820.681,
+            "replica": 898.177,
+            "alwaysPrefix": 826.497
+          },
+          {
+            "prefix": 819.162,
+            "replica": 840.408,
+            "alwaysDictionary": 882.487,
+            "dictionary": 866.645,
+            "alwaysPrefix": 826.367,
+            "pooled": 827.756
+          },
+          {
+            "dictionary": 842.383,
+            "prefix": 839.344,
+            "alwaysPrefix": 873.481,
+            "pooled": 860.46,
+            "alwaysDictionary": 923.329,
+            "replica": 817.209
+          },
+          {
+            "dictionary": 880.339,
+            "alwaysPrefix": 828.993,
+            "replica": 858.203,
+            "alwaysDictionary": 906.033,
+            "prefix": 823.481,
+            "pooled": 847.656
+          },
+          {
+            "pooled": 838.433,
+            "prefix": 894.141,
+            "alwaysPrefix": 825.651,
+            "dictionary": 910.46,
+            "replica": 877.691,
+            "alwaysDictionary": 880.512
+          },
+          {
+            "alwaysPrefix": 1122.786,
+            "pooled": 881.662,
+            "replica": 986.892,
+            "alwaysDictionary": 1389.323,
+            "prefix": 872.439,
+            "dictionary": 909.483
+          },
+          {
+            "alwaysPrefix": 820.095,
+            "replica": 856.359,
+            "prefix": 813.845,
+            "alwaysDictionary": 897.179,
+            "dictionary": 873.155,
+            "pooled": 836.154
+          }
+        ],
+        [
+          {
+            "dictionary": 863.65,
+            "pooled": 836.719,
+            "prefix": 844.271,
+            "replica": 837.261,
+            "alwaysDictionary": 881.944,
+            "alwaysPrefix": 808.051
+          },
+          {
+            "dictionary": 1033.594,
+            "alwaysPrefix": 810.742,
+            "replica": 860.547,
+            "pooled": 818.272,
+            "alwaysDictionary": 899.349,
+            "prefix": 845.247
+          },
+          {
+            "alwaysDictionary": 925.977,
+            "prefix": 800.998,
+            "pooled": 822.982,
+            "alwaysPrefix": 878.95,
+            "dictionary": 977.539,
+            "replica": 823.677
+          },
+          {
+            "prefix": 844.901,
+            "replica": 810.786,
+            "alwaysPrefix": 849.241,
+            "alwaysDictionary": 897.331,
+            "dictionary": 855.252,
+            "pooled": 806.597
+          },
+          {
+            "replica": 814.345,
+            "alwaysPrefix": 846.116,
+            "dictionary": 920.161,
+            "pooled": 829.666,
+            "prefix": 839.844,
+            "alwaysDictionary": 876.845
+          },
+          {
+            "dictionary": 842.035,
+            "replica": 828.646,
+            "pooled": 806.141,
+            "prefix": 826.78,
+            "alwaysPrefix": 785.655,
+            "alwaysDictionary": 874.761
+          },
+          {
+            "alwaysPrefix": 866.536,
+            "alwaysDictionary": 900.629,
+            "replica": 962.544,
+            "dictionary": 1021.05,
+            "pooled": 788.715,
+            "prefix": 834.028
+          },
+          {
+            "replica": 804.058,
+            "alwaysPrefix": 813.846,
+            "alwaysDictionary": 960.286,
+            "pooled": 819.987,
+            "dictionary": 1144.444,
+            "prefix": 1002.322
+          },
+          {
+            "prefix": 883.051,
+            "pooled": 826.845,
+            "replica": 829.818,
+            "alwaysPrefix": 793.555,
+            "alwaysDictionary": 885.33,
+            "dictionary": 869.966
+          },
+          {
+            "alwaysPrefix": 821.723,
+            "prefix": 841.428,
+            "dictionary": 912.109,
+            "alwaysDictionary": 888.889,
+            "replica": 808.051,
+            "pooled": 818.989
+          },
+          {
+            "pooled": 803.32,
+            "alwaysPrefix": 816.449,
+            "alwaysDictionary": 862.066,
+            "dictionary": 850.369,
+            "prefix": 820.009,
+            "replica": 803.971
+          },
+          {
+            "replica": 932.161,
+            "alwaysPrefix": 828.211,
+            "dictionary": 910.612,
+            "alwaysDictionary": 901.693,
+            "prefix": 816.905,
+            "pooled": 830.1
+          },
+          {
+            "prefix": 812.001,
+            "dictionary": 855.859,
+            "replica": 808.03,
+            "pooled": 784.614,
+            "alwaysPrefix": 817.166,
+            "alwaysDictionary": 881.771
+          },
+          {
+            "alwaysPrefix": 854.145,
+            "dictionary": 876.584,
+            "replica": 792.079,
+            "alwaysDictionary": 866.71,
+            "pooled": 803.603,
+            "prefix": 810.72
+          },
+          {
+            "alwaysPrefix": 800.521,
+            "pooled": 831.25,
+            "prefix": 803.863,
+            "replica": 862.479,
+            "alwaysDictionary": 884.788,
+            "dictionary": 875.152
+          }
+        ]
+      ],
+      "control": {
+        "winner": "inconclusive",
+        "counts": [
+          [
+            0,
+            7
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      },
+      "medianAbsoluteGapPercent": [
+        2.494542922962753,
+        4.472872571326359,
+        1.8466467228981331
+      ],
+      "veto": true,
+      "comparisons": {
+        "prefix vs dictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              11,
+              0
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              11,
+              0
+            ]
+          ]
+        },
+        "pooled vs prefix": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              6,
+              1
+            ]
+          ]
+        },
+        "pooled vs dictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              9,
+              0
+            ],
+            [
+              11,
+              0
+            ],
+            [
+              15,
+              0
+            ]
+          ]
+        },
+        "alwaysPrefix vs alwaysDictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              14,
+              1
+            ],
+            [
+              15,
+              0
+            ],
+            [
+              14,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    "changing-low": {
+      "runs": [
+        [
+          {
+            "pooled": 1275.998,
+            "alwaysPrefix": 1235.395,
+            "dictionary": 1263.303,
+            "alwaysDictionary": 1331.272,
+            "replica": 1290.039,
+            "prefix": 1246.094
+          },
+          {
+            "alwaysPrefix": 1283.29,
+            "replica": 1405.751,
+            "prefix": 1290.907,
+            "pooled": 1243.099,
+            "dictionary": 1343.164,
+            "alwaysDictionary": 1309.158
+          },
+          {
+            "alwaysPrefix": 1279.536,
+            "dictionary": 1284.202,
+            "pooled": 1247.396,
+            "prefix": 1263.932,
+            "replica": 1288.607,
+            "alwaysDictionary": 1296.289
+          },
+          {
+            "alwaysPrefix": 1239.215,
+            "dictionary": 1284.202,
+            "alwaysDictionary": 1263.997,
+            "prefix": 1254.709,
+            "replica": 1259.788,
+            "pooled": 1294.965
+          },
+          {
+            "alwaysPrefix": 1287.652,
+            "prefix": 1289.041,
+            "dictionary": 1298.177,
+            "replica": 1250.456,
+            "alwaysDictionary": 1270.595,
+            "pooled": 1247.157
+          },
+          {
+            "alwaysDictionary": 1326.15,
+            "pooled": 1263.542,
+            "alwaysPrefix": 1235.46,
+            "dictionary": 1271.202,
+            "prefix": 1243.251,
+            "replica": 1256.554
+          },
+          {
+            "replica": 1222.743,
+            "dictionary": 1326.932,
+            "alwaysPrefix": 1295.378,
+            "alwaysDictionary": 1279.297,
+            "prefix": 1243.62,
+            "pooled": 1261.784
+          },
+          {
+            "alwaysPrefix": 1263.694,
+            "alwaysDictionary": 1289.214,
+            "pooled": 1294.814,
+            "replica": 1255.034,
+            "prefix": 1266.059,
+            "dictionary": 1269.9
+          },
+          {
+            "alwaysDictionary": 1268.88,
+            "replica": 1238.542,
+            "prefix": 1302.322,
+            "alwaysPrefix": 1317.752,
+            "dictionary": 1294.51,
+            "pooled": 1270.529
+          },
+          {
+            "dictionary": 1261.74,
+            "pooled": 1271.767,
+            "alwaysPrefix": 1262.804,
+            "alwaysDictionary": 1341.276,
+            "replica": 1240.56,
+            "prefix": 1265.929
+          },
+          {
+            "alwaysDictionary": 1279.21,
+            "prefix": 1247.83,
+            "pooled": 1230.794,
+            "alwaysPrefix": 1272.266,
+            "replica": 1331.792,
+            "dictionary": 1306.423
+          },
+          {
+            "alwaysPrefix": 1251.649,
+            "dictionary": 1275.933,
+            "replica": 1272.331,
+            "pooled": 1256.576,
+            "alwaysDictionary": 1273.611,
+            "prefix": 1279.514
+          },
+          {
+            "replica": 1286.024,
+            "dictionary": 1268.49,
+            "alwaysDictionary": 1267.47,
+            "prefix": 1263.433,
+            "pooled": 1242.882,
+            "alwaysPrefix": 1273.438
+          },
+          {
+            "prefix": 1351.671,
+            "pooled": 1272.135,
+            "replica": 1268.75,
+            "alwaysDictionary": 1285.091,
+            "alwaysPrefix": 1266.059,
+            "dictionary": 1292.556
+          },
+          {
+            "alwaysPrefix": 1269.184,
+            "replica": 1276.085,
+            "pooled": 1270.312,
+            "alwaysDictionary": 1261.892,
+            "dictionary": 1257.248,
+            "prefix": 1237.022
+          }
+        ],
+        [
+          {
+            "dictionary": 1398.633,
+            "alwaysPrefix": 1246.419,
+            "replica": 1259.788,
+            "alwaysDictionary": 1282.791,
+            "pooled": 1266.124,
+            "prefix": 1222.353
+          },
+          {
+            "replica": 1259.548,
+            "alwaysPrefix": 1327.083,
+            "dictionary": 1292.101,
+            "prefix": 1222.049,
+            "alwaysDictionary": 1262.109,
+            "pooled": 1270.074
+          },
+          {
+            "alwaysDictionary": 1283.811,
+            "prefix": 1319.466,
+            "pooled": 1238.129,
+            "replica": 1275.347,
+            "alwaysPrefix": 1268.923,
+            "dictionary": 1271.484
+          },
+          {
+            "replica": 1231.576,
+            "alwaysDictionary": 1285.46,
+            "prefix": 1332.595,
+            "pooled": 1300.499,
+            "alwaysPrefix": 1269.901,
+            "dictionary": 1274.696
+          },
+          {
+            "replica": 1271.766,
+            "prefix": 1250.998,
+            "alwaysDictionary": 1258.485,
+            "alwaysPrefix": 1273.677,
+            "pooled": 1291.905,
+            "dictionary": 1277.17
+          },
+          {
+            "alwaysDictionary": 1275.065,
+            "prefix": 1243.251,
+            "replica": 1232.335,
+            "pooled": 1307.314,
+            "alwaysPrefix": 1409.028,
+            "dictionary": 1293.902
+          },
+          {
+            "alwaysPrefix": 1245.356,
+            "alwaysDictionary": 1290.43,
+            "replica": 1256.857,
+            "pooled": 1255.121,
+            "prefix": 1235.221,
+            "dictionary": 1300.456
+          },
+          {
+            "replica": 1284.548,
+            "dictionary": 1277.365,
+            "prefix": 1264.497,
+            "alwaysDictionary": 1236.545,
+            "alwaysPrefix": 1261.632,
+            "pooled": 1286.719
+          },
+          {
+            "alwaysDictionary": 1640.169,
+            "replica": 1611.74,
+            "pooled": 1262.174,
+            "dictionary": 1280.664,
+            "alwaysPrefix": 1268.207,
+            "prefix": 1262.088
+          },
+          {
+            "alwaysPrefix": 1267.469,
+            "alwaysDictionary": 1294.336,
+            "replica": 1253.255,
+            "prefix": 1261.589,
+            "dictionary": 1233.203,
+            "pooled": 1263.172
+          },
+          {
+            "alwaysPrefix": 1261.827,
+            "replica": 1248.134,
+            "dictionary": 1227.582,
+            "pooled": 1241.319,
+            "prefix": 1260.004,
+            "alwaysDictionary": 1283.767
+          },
+          {
+            "dictionary": 1261.979,
+            "prefix": 1224.718,
+            "alwaysDictionary": 1270.291,
+            "alwaysPrefix": 1250.304,
+            "pooled": 1259.223,
+            "replica": 1229.254
+          },
+          {
+            "prefix": 1259.896,
+            "pooled": 1260.547,
+            "dictionary": 1269.922,
+            "replica": 1239.409,
+            "alwaysDictionary": 1288.368,
+            "alwaysPrefix": 1269.879
+          },
+          {
+            "alwaysPrefix": 1258.355,
+            "replica": 1232.422,
+            "prefix": 1261.458,
+            "pooled": 1250.152,
+            "dictionary": 1254.492,
+            "alwaysDictionary": 1274.609
+          },
+          {
+            "pooled": 1238.694,
+            "alwaysDictionary": 1262.261,
+            "alwaysPrefix": 1250.043,
+            "replica": 1243.208,
+            "prefix": 1220.877,
+            "dictionary": 1260.199
+          }
+        ],
+        [
+          {
+            "pooled": 1259.505,
+            "alwaysDictionary": 1257.161,
+            "dictionary": 1306.163,
+            "prefix": 1306.489,
+            "alwaysPrefix": 1280.794,
+            "replica": 1257.704
+          },
+          {
+            "prefix": 1272.786,
+            "dictionary": 1314.952,
+            "pooled": 1271.766,
+            "alwaysDictionary": 1346.897,
+            "replica": 1230.469,
+            "alwaysPrefix": 1261.219
+          },
+          {
+            "dictionary": 1272.353,
+            "pooled": 1237.739,
+            "replica": 1210.872,
+            "alwaysPrefix": 1265.951,
+            "alwaysDictionary": 1366.905,
+            "prefix": 1286.654
+          },
+          {
+            "prefix": 1243.859,
+            "alwaysDictionary": 1277.973,
+            "pooled": 1264.084,
+            "alwaysPrefix": 1247.569,
+            "dictionary": 1278.516,
+            "replica": 1273.307
+          },
+          {
+            "prefix": 1280.881,
+            "pooled": 1286.979,
+            "replica": 1274.457,
+            "alwaysDictionary": 1241.254,
+            "alwaysPrefix": 1274.718,
+            "dictionary": 1274.089
+          },
+          {
+            "pooled": 1315.126,
+            "replica": 1314.084,
+            "dictionary": 1308.355,
+            "alwaysPrefix": 1270.833,
+            "prefix": 1253.689,
+            "alwaysDictionary": 1256.142
+          },
+          {
+            "prefix": 1268.642,
+            "replica": 1297.092,
+            "dictionary": 1279.709,
+            "alwaysPrefix": 1265.234,
+            "pooled": 1254.557,
+            "alwaysDictionary": 1273.004
+          },
+          {
+            "alwaysPrefix": 1651.649,
+            "dictionary": 1424.522,
+            "replica": 1445.204,
+            "prefix": 1641.038,
+            "alwaysDictionary": 1738.281,
+            "pooled": 1653.82
+          },
+          {
+            "pooled": 1326.259,
+            "alwaysDictionary": 1261.589,
+            "prefix": 1290.039,
+            "replica": 1286.068,
+            "dictionary": 1266.211,
+            "alwaysPrefix": 1255.772
+          },
+          {
+            "dictionary": 1244.64,
+            "replica": 1279.818,
+            "alwaysPrefix": 1275.108,
+            "alwaysDictionary": 1277.235,
+            "prefix": 1212.586,
+            "pooled": 1254.036
+          },
+          {
+            "alwaysDictionary": 1258.355,
+            "prefix": 1243.989,
+            "dictionary": 1329.84,
+            "alwaysPrefix": 1254.015,
+            "pooled": 1251.476,
+            "replica": 1244.076
+          },
+          {
+            "prefix": 1234.57,
+            "dictionary": 1269.076,
+            "alwaysPrefix": 1268.902,
+            "alwaysDictionary": 1315.582,
+            "replica": 1295.312,
+            "pooled": 1230.469
+          },
+          {
+            "prefix": 1266.168,
+            "alwaysDictionary": 1273.004,
+            "replica": 1263.281,
+            "alwaysPrefix": 1226.323,
+            "dictionary": 1305.534,
+            "pooled": 1296.636
+          },
+          {
+            "alwaysDictionary": 1677.322,
+            "replica": 1657.552,
+            "alwaysPrefix": 1639.648,
+            "dictionary": 1730.36,
+            "prefix": 1732.074,
+            "pooled": 1679.362
+          },
+          {
+            "dictionary": 1681.901,
+            "alwaysDictionary": 1256.749,
+            "prefix": 1259.418,
+            "pooled": 1307.292,
+            "replica": 1306.12,
+            "alwaysPrefix": 1223.351
+          }
+        ]
+      ],
+      "control": {
+        "winner": "inconclusive",
+        "counts": [
+          [
+            4,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "medianAbsoluteGapPercent": [
+        2.517612742408877,
+        1.4182275435307081,
+        2.0145051874563356
+      ],
+      "veto": false,
+      "comparisons": {
+        "prefix vs dictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              3,
+              1
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        },
+        "pooled vs prefix": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        },
+        "pooled vs dictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              4,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        },
+        "alwaysPrefix vs alwaysDictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              3,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              5,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    "changing-high": {
+      "runs": [
+        [
+          {
+            "pooled": 1086.024,
+            "alwaysPrefix": 1059.614,
+            "dictionary": 1028.407,
+            "alwaysDictionary": 1073.524,
+            "replica": 1033.854,
+            "prefix": 1029.145
+          },
+          {
+            "alwaysPrefix": 1036.436,
+            "replica": 1056.38,
+            "prefix": 1026.194,
+            "pooled": 1047.092,
+            "dictionary": 1064.041,
+            "alwaysDictionary": 1028.451
+          },
+          {
+            "alwaysPrefix": 1019.748,
+            "dictionary": 1059.267,
+            "pooled": 995.746,
+            "prefix": 1024.566,
+            "replica": 1141.536,
+            "alwaysDictionary": 1055.208
+          },
+          {
+            "alwaysPrefix": 1046.983,
+            "dictionary": 1061.806,
+            "alwaysDictionary": 1072.048,
+            "prefix": 998.003,
+            "replica": 1035.308,
+            "pooled": 1017.665
+          },
+          {
+            "alwaysPrefix": 1092.014,
+            "prefix": 1039.865,
+            "dictionary": 1027.409,
+            "replica": 1039.974,
+            "alwaysDictionary": 1052.93,
+            "pooled": 1026.541
+          },
+          {
+            "alwaysDictionary": 1056.185,
+            "pooled": 1033.594,
+            "alwaysPrefix": 1086.111,
+            "dictionary": 1045.79,
+            "prefix": 1052.257,
+            "replica": 1002.474
+          },
+          {
+            "replica": 1024.696,
+            "dictionary": 1057.878,
+            "alwaysPrefix": 1002.214,
+            "alwaysDictionary": 1069.901,
+            "prefix": 1103.668,
+            "pooled": 1063.195
+          },
+          {
+            "alwaysPrefix": 1025.565,
+            "alwaysDictionary": 1071.289,
+            "pooled": 1054.601,
+            "replica": 995.616,
+            "prefix": 1036.22,
+            "dictionary": 1047.353
+          },
+          {
+            "alwaysDictionary": 1034.896,
+            "replica": 1098.394,
+            "prefix": 1052.235,
+            "alwaysPrefix": 999.783,
+            "dictionary": 1044.901,
+            "pooled": 1021.593
+          },
+          {
+            "dictionary": 1026.693,
+            "pooled": 1024.328,
+            "alwaysPrefix": 1027.257,
+            "alwaysDictionary": 1108.789,
+            "replica": 1433.008,
+            "prefix": 1054.948
+          },
+          {
+            "alwaysDictionary": 1064.301,
+            "prefix": 1052.452,
+            "pooled": 1047.027,
+            "alwaysPrefix": 1014.301,
+            "replica": 1054.861,
+            "dictionary": 1145.182
+          },
+          {
+            "alwaysPrefix": 1016.038,
+            "dictionary": 1085.395,
+            "replica": 1034.853,
+            "pooled": 1014.474,
+            "alwaysDictionary": 1078.451,
+            "prefix": 1031.011
+          },
+          {
+            "replica": 1011.306,
+            "dictionary": 1097.201,
+            "alwaysDictionary": 1091.667,
+            "prefix": 1010.243,
+            "pooled": 1024.349,
+            "alwaysPrefix": 1024.783
+          },
+          {
+            "prefix": 988.802,
+            "pooled": 1016.19,
+            "replica": 1003.581,
+            "alwaysDictionary": 1068.945,
+            "alwaysPrefix": 1088.259,
+            "dictionary": 1066.016
+          },
+          {
+            "alwaysPrefix": 1004.622,
+            "replica": 1032.292,
+            "pooled": 998.003,
+            "alwaysDictionary": 1075.998,
+            "dictionary": 1053.776,
+            "prefix": 1024.089
+          }
+        ],
+        [
+          {
+            "dictionary": 1050.824,
+            "alwaysPrefix": 1047.569,
+            "replica": 997.939,
+            "alwaysDictionary": 1066.428,
+            "pooled": 1062.847,
+            "prefix": 995.682
+          },
+          {
+            "replica": 1066.298,
+            "alwaysPrefix": 1046.702,
+            "dictionary": 1029.08,
+            "prefix": 1027.061,
+            "alwaysDictionary": 1090.907,
+            "pooled": 1018.424
+          },
+          {
+            "alwaysDictionary": 1065.082,
+            "prefix": 1166.233,
+            "pooled": 1015.06,
+            "replica": 1065.82,
+            "alwaysPrefix": 1043.555,
+            "dictionary": 1015.82
+          },
+          {
+            "replica": 1028.754,
+            "alwaysDictionary": 1057.14,
+            "prefix": 1004.579,
+            "pooled": 1079.405,
+            "alwaysPrefix": 1035.59,
+            "dictionary": 1027.648
+          },
+          {
+            "replica": 1026.823,
+            "prefix": 1023.329,
+            "alwaysDictionary": 1045.269,
+            "alwaysPrefix": 1032.812,
+            "pooled": 1028.776,
+            "dictionary": 1054.275
+          },
+          {
+            "alwaysDictionary": 1070.92,
+            "prefix": 1061.61,
+            "replica": 1044.249,
+            "pooled": 1009.527,
+            "alwaysPrefix": 1035.091,
+            "dictionary": 1016.645
+          },
+          {
+            "alwaysPrefix": 1033.398,
+            "alwaysDictionary": 1055.208,
+            "replica": 1060.677,
+            "pooled": 1016.71,
+            "prefix": 1043.577,
+            "dictionary": 1068.707
+          },
+          {
+            "replica": 1008.681,
+            "dictionary": 1064.974,
+            "prefix": 1029.796,
+            "alwaysDictionary": 1058.616,
+            "alwaysPrefix": 1088.346,
+            "pooled": 1053.06
+          },
+          {
+            "alwaysDictionary": 1039.996,
+            "replica": 1026.562,
+            "pooled": 1027.973,
+            "dictionary": 1032.66,
+            "alwaysPrefix": 1025.13,
+            "prefix": 1024.761
+          },
+          {
+            "alwaysPrefix": 1034.484,
+            "alwaysDictionary": 1085.872,
+            "replica": 1050.195,
+            "prefix": 1002.018,
+            "dictionary": 1056.966,
+            "pooled": 1219.531
+          },
+          {
+            "alwaysPrefix": 1051.996,
+            "replica": 1042.686,
+            "dictionary": 1079.97,
+            "pooled": 1056.792,
+            "prefix": 1067.318,
+            "alwaysDictionary": 1062.76
+          },
+          {
+            "dictionary": 1015.82,
+            "prefix": 1036.458,
+            "alwaysDictionary": 1084.744,
+            "alwaysPrefix": 1021.701,
+            "pooled": 1056.207,
+            "replica": 1133.681
+          },
+          {
+            "prefix": 1047.07,
+            "pooled": 1076.823,
+            "dictionary": 1118.533,
+            "replica": 1001.541,
+            "alwaysDictionary": 1073.611,
+            "alwaysPrefix": 1027.973
+          },
+          {
+            "alwaysPrefix": 1000.044,
+            "replica": 1077.452,
+            "prefix": 1014.67,
+            "pooled": 1042.036,
+            "dictionary": 1034.049,
+            "alwaysDictionary": 1056.489
+          },
+          {
+            "pooled": 993.316,
+            "alwaysDictionary": 1057.205,
+            "alwaysPrefix": 1066.103,
+            "replica": 1058.941,
+            "prefix": 1069.77,
+            "dictionary": 1073.611
+          }
+        ],
+        [
+          {
+            "pooled": 1057.747,
+            "alwaysDictionary": 1087.804,
+            "dictionary": 1078.971,
+            "prefix": 1032.682,
+            "alwaysPrefix": 1076.128,
+            "replica": 4464.844
+          },
+          {
+            "prefix": 2876.541,
+            "dictionary": 2396.419,
+            "pooled": 2098.871,
+            "alwaysDictionary": 1328.104,
+            "replica": 2587.348,
+            "alwaysPrefix": 2345.247
+          },
+          {
+            "dictionary": 1905.426,
+            "pooled": 1129.948,
+            "replica": 1059.548,
+            "alwaysPrefix": 1856.445,
+            "alwaysDictionary": 1738.867,
+            "prefix": 1055.512
+          },
+          {
+            "prefix": 1113.151,
+            "alwaysDictionary": 1291.385,
+            "pooled": 1748.004,
+            "alwaysPrefix": 2100.672,
+            "dictionary": 1537.435,
+            "replica": 1001.519
+          },
+          {
+            "prefix": 1035.005,
+            "pooled": 1171.571,
+            "replica": 1033.073,
+            "alwaysDictionary": 1102.647,
+            "alwaysPrefix": 1040.321,
+            "dictionary": 1023.438
+          },
+          {
+            "pooled": 1039.865,
+            "replica": 1033.68,
+            "dictionary": 1048.22,
+            "alwaysPrefix": 1093.273,
+            "prefix": 1138.564,
+            "alwaysDictionary": 1066.449
+          },
+          {
+            "prefix": 1028.212,
+            "replica": 1067.839,
+            "dictionary": 1043.294,
+            "alwaysPrefix": 1061.046,
+            "pooled": 1064.583,
+            "alwaysDictionary": 1135.373
+          },
+          {
+            "alwaysPrefix": 1024.956,
+            "dictionary": 1067.491,
+            "replica": 1000.716,
+            "prefix": 1026.476,
+            "alwaysDictionary": 1067.383,
+            "pooled": 1038.216
+          },
+          {
+            "pooled": 1008.529,
+            "alwaysDictionary": 1126.259,
+            "prefix": 1109.397,
+            "replica": 1027.647,
+            "dictionary": 1075.586,
+            "alwaysPrefix": 1042.166
+          },
+          {
+            "dictionary": 1020.898,
+            "replica": 1028.039,
+            "alwaysPrefix": 1042.448,
+            "alwaysDictionary": 1131.315,
+            "prefix": 1081.315,
+            "pooled": 1067.231
+          },
+          {
+            "alwaysDictionary": 1050.13,
+            "prefix": 1048.806,
+            "dictionary": 1055.447,
+            "alwaysPrefix": 1008.16,
+            "pooled": 1038.368,
+            "replica": 1039.909
+          },
+          {
+            "prefix": 1056.988,
+            "dictionary": 1080.23,
+            "alwaysPrefix": 1038.867,
+            "alwaysDictionary": 1041.059,
+            "replica": 1023.568,
+            "pooled": 1052.517
+          },
+          {
+            "prefix": 1010.721,
+            "alwaysDictionary": 1071.029,
+            "replica": 1086.957,
+            "alwaysPrefix": 1036.024,
+            "dictionary": 1069.748,
+            "pooled": 1041.623
+          },
+          {
+            "alwaysDictionary": 1067.318,
+            "replica": 1008.767,
+            "alwaysPrefix": 1029.796,
+            "dictionary": 1047.309,
+            "prefix": 1166.515,
+            "pooled": 1130.773
+          },
+          {
+            "dictionary": 1051.237,
+            "alwaysDictionary": 1076.107,
+            "prefix": 1043.989,
+            "pooled": 1051.562,
+            "replica": 1017.035,
+            "alwaysPrefix": 1034.093
+          }
+        ]
+      ],
+      "control": {
+        "winner": "inconclusive",
+        "counts": [
+          [
+            4,
+            4
+          ],
+          [
+            7,
+            5
+          ],
+          [
+            3,
+            7
+          ]
+        ]
+      },
+      "medianAbsoluteGapPercent": [
+        3.0108533911768065,
+        4.48973926613386,
+        3.672307120014318
+      ],
+      "veto": true,
+      "comparisons": {
+        "prefix vs dictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              7,
+              1
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              5,
+              5
+            ]
+          ]
+        },
+        "pooled vs prefix": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ]
+          ]
+        },
+        "pooled vs dictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              7,
+              1
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        "alwaysPrefix vs alwaysDictionary": {
+          "winner": "inconclusive",
+          "counts": [
+            [
+              9,
+              1
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              9,
+              3
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "environment": {
+    "runtime": ".NET 10.0.5",
+    "os": "macOS 27.2.0",
+    "architecture": "Arm64"
+  },
+  "digest": "c479833ac92835b21855d6f2422cf255299b0ed0e346dd5bee0e80ccd79ca6d6"
+}

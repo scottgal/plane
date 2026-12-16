@@ -1,0 +1,21 @@
+var random = new Random(SHUFFLE_SEED);
+var rounds = new List<Dictionary<string,double>>();
+for (int round = -3; round < 15; round++)
+{
+    random.Shuffle(names);
+    var times = new Dictionary<string,double>();
+    foreach (string name in names)
+    {
+        var plan = plans[name];
+        long begin = Stopwatch.GetTimestamp();
+        int checksum = Replay(rows, plan);
+        long elapsed = Stopwatch.GetTimestamp() - begin;
+        GC.KeepAlive(checksum);
+        times.Add(name, Math.Round(elapsed * 1e9 / Stopwatch.Frequency / rows.Length, 3));
+    }
+    if (round >= 0) rounds.Add(times);
+}
+Console.WriteLine(JsonSerializer.Serialize(new {
+    runtime = RuntimeInformation.FrameworkDescription, os = RuntimeInformation.OSDescription,
+    architecture = RuntimeInformation.ProcessArchitecture.ToString(), rounds
+}));
