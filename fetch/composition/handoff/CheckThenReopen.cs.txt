@@ -1,0 +1,4 @@
+if (!Matches(File.ReadAllBytes(path))) return null;
+delay();
+beforeUse();
+return File.ReadAllBytes(path);

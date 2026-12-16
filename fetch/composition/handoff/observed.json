@@ -1,0 +1,81 @@
+{
+  "recipe": {
+    "capability": "deliver pinned bytes to a delayed consumer",
+    "current": "CheckThenReopen",
+    "preference": [
+      "CheckThenReopen",
+      "RecheckThenReopen",
+      "VerifyAtUse",
+      "Capture"
+    ],
+    "contract": "deliver",
+    "maxRetainedBytes": 16643
+  },
+  "publisher": "8ac07d0cf4c2690208be00cf39084c1698fa816dc759901f6a7fbedf93c8f8da",
+  "previousHandoff": "refuted",
+  "payloadBytes": 16643,
+  "pin": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40",
+  "candidates": {
+    "CheckThenReopen": {
+      "source": "56a5519d50dc7be7ae532f5676551eaa5ebb2e949d022a372ea6fc34c239aeba",
+      "assembly": "1e5cbdcee5d2ba7843156d7e3f7cb1abbdb348788c9906e7232192b3d7e5ee22",
+      "retainedBytes": 0,
+      "outcomes": {
+        "stable": "correct",
+        "wrongPin": "rejected",
+        "delay": "wrong bytes",
+        "beforeUse": "wrong bytes"
+      }
+    },
+    "RecheckThenReopen": {
+      "source": "2f90b2c31206635ed461e724bbd775bbf38d11e1504ccfa6a8a50b41a5e514cf",
+      "assembly": "e820a84b3a606cb18f577104ec7d616e4bb1d037e3eda46d38c40524c4648748",
+      "retainedBytes": 0,
+      "outcomes": {
+        "stable": "correct",
+        "wrongPin": "rejected",
+        "delay": "rejected",
+        "beforeUse": "wrong bytes"
+      }
+    },
+    "VerifyAtUse": {
+      "source": "c379af72a8cb61fd0d88f0b33fa2c83eb7eaddeb8ae2979fa21c8df323012d7d",
+      "assembly": "a1a3088ab7393ad61bd961ead56c1c2bc00db04d8c9ef05e8816d105c844b510",
+      "retainedBytes": 0,
+      "outcomes": {
+        "stable": "correct",
+        "wrongPin": "rejected",
+        "delay": "rejected",
+        "beforeUse": "correct"
+      }
+    },
+    "Capture": {
+      "source": "c7561dde23505fc1aec1c2ad9e286750852ef2ad93837baa8d1e0a4736764b6f",
+      "assembly": "ef28264949e8f5dee9a3b019e4521ee667d49ebac9a156a94d9a096eabf40a96",
+      "retainedBytes": 16643,
+      "outcomes": {
+        "stable": "correct",
+        "wrongPin": "rejected",
+        "delay": "correct",
+        "beforeUse": "correct"
+      }
+    }
+  },
+  "selected": "Capture",
+  "safeOnly": "VerifyAtUse",
+  "noRetention": null,
+  "native": {
+    "sha256": "17b39fbaee7725c534e57c335bb404d10ba58f923fec1725bb7824d16cf228cd",
+    "outcomes": {
+      "stable": "correct",
+      "wrongPin": "rejected",
+      "delay": "correct",
+      "beforeUse": "correct"
+    }
+  },
+  "integration": {
+    "published": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40",
+    "pathAfter": "b201ff943038b6885228e90107aa0dbfb3fef294fcd24353098c24bfbf690aa0",
+    "consumed": "f8e030ed2ec9e44d2bd182a0dba29ecab5c05914cef63988df3679fd0a234a40"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "capability": "deliver pinned bytes to a delayed consumer",
+  "current": "CheckThenReopen",
+  "preference": ["CheckThenReopen", "RecheckThenReopen", "VerifyAtUse", "Capture"],
+  "contract": "deliver",
+  "maxRetainedBytes": 16643
+}

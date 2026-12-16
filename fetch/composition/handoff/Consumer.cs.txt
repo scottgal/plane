@@ -1,0 +1,18 @@
+using System.Security.Cryptography;
+
+// Probe in an isolated directory. The callbacks make the second writer deterministic.
+if (args is not [var input, var pin, var schedule, var output]) return 2;
+void ReplaceAt(string point)
+{
+    if (point == schedule) File.WriteAllBytes(input, new byte[new FileInfo(input).Length]);
+}
+var received = Deliver(input, pin, () => ReplaceAt("delay"), () => ReplaceAt("beforeUse"));
+if (received == null) return 1;
+File.WriteAllBytes(output, received);
+return 0;
+
+static byte[]? Deliver(string path, string expected, Action delay, Action beforeUse)
+{
+    bool Matches(byte[] data) => Convert.ToHexStringLower(SHA256.HashData(data)) == expected;
+    /*STRATEGY*/
+}

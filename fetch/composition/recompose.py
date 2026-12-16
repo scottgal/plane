@@ -1,0 +1,142 @@
+"""Replace the handoff in a fresh composition when the path assumption fails."""
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from threading import Thread
+
+from assumptions import digest, experiment
+from run import FETCH, HERE, OriginWithPattern, ThreadingHTTPServer, pinned
+
+SOURCE = HERE/'handoff'
+# Retained payload across delay, excluding transient reads and runtime overhead.
+RETAINS = {'CheckThenReopen': False, 'RecheckThenReopen': False,
+           'VerifyAtUse': False, 'Capture': True}
+SCHEDULES = ('stable', 'wrongPin', 'delay', 'beforeUse')
+
+
+def select(recipe, evidence):
+    policy = recipe['contract']
+    if policy not in ('deliver','safe'):
+        raise ValueError('Unknown contract')
+    for name in recipe['preference']:
+        row = evidence.get(name)
+        if not row or row['retainedBytes'] > recipe['maxRetainedBytes']:
+            continue
+        outcomes = row['outcomes']
+        if outcomes.get('stable') != 'correct' or outcomes.get('wrongPin') != 'rejected':
+            continue
+        allowed = {'correct'} if policy == 'deliver' else {'correct','rejected'}
+        if all(outcomes.get(k) in allowed for k in ('delay','beforeUse')):
+            return name
+    return None
+
+
+def compose(work, sdk, name, native=False):
+    if name not in RETAINS:
+        raise ValueError('Unreviewed candidate')
+    work.mkdir()
+    shutil.copy(FETCH/'Fetch.csproj', work/'Fetch.csproj')
+    template = (SOURCE/'Consumer.cs.txt').read_text()
+    fragment = (SOURCE/(name+'.cs.txt')).read_text().strip()
+    source = template.replace('/*STRATEGY*/',fragment.replace('\n','\n    '))
+    (work/'Program.cs').write_text(source)
+    cmd = [sdk,'publish' if native else 'build',work/'Fetch.csproj','-c','Release',
+           '-p:NativeClient=true','-p:AssemblyName=plane-consumer','-warnaserror','-o',work/'out']
+    if not native:
+        cmd.append('-p:PublishAot=false')
+    subprocess.run(cmd,check=True,stdout=sys.stderr,timeout=180)
+    exe = work/'out'/('plane-consumer' if native else 'plane-consumer.dll')
+    return ([exe] if native else [sdk,exe]), digest(source.encode()), digest(exe.read_bytes())
+
+
+def challenge(work, command, payload):
+    outcomes = {}
+    pin = digest(payload)
+    for point in SCHEDULES:
+        folder = work/point
+        folder.mkdir()
+        path = folder/'page'
+        output = folder/'received'
+        path.write_bytes(payload)
+        expected = '0'*64 if point == 'wrongPin' else pin
+        result = subprocess.run([*command,path,expected,point,output],timeout=20)
+        changed = point in ('delay','beforeUse')
+        if path.read_bytes() != (bytes(len(payload)) if changed else payload):
+            raise ValueError('Expected writer did not run at '+point)
+        if result.returncode == 1 and not output.exists():
+            outcomes[point] = 'rejected'
+        elif result.returncode == 0 and output.is_file():
+            data = output.read_bytes()
+            outcomes[point] = 'correct' if data == payload and digest(data) == expected else 'wrong bytes'
+        else:
+            raise ValueError('Unrecognised consumer result')
+    return outcomes
+
+
+def handoff(root, sdk, base, publisher, command, expected):
+    # Exercise the selected binary directly on a fresh output of the unchanged publisher.
+    dll = root/'original/bin/Release/net11.0/plane-fetch.dll'
+    if digest(dll.read_bytes()) != publisher:
+        raise ValueError('Publisher changed')
+    work = root/'integration'
+    work.mkdir()
+    publication = pinned(work,sdk,dll,base)
+    path = work/'pinned/page'
+    received = work/'received'
+    if publication['sourceDigest'] != expected:
+        raise ValueError('Different pin')
+    subprocess.run([*command,path,expected,'beforeUse',received],check=True,timeout=20)
+    if received.read_bytes() != OriginWithPattern.payload or path.read_bytes() != bytes(len(OriginWithPattern.payload)):
+        raise ValueError('Consumer did not preserve the verified payload')
+    return dict(published=publication['targetDigest'], pathAfter=digest(path.read_bytes()),
+                consumed=digest(received.read_bytes()))
+
+
+def run(root, sdk, core, base):
+    baseline = experiment(root, sdk, core, base)
+    failed = baseline['steps']['changedBeforeRead']
+    recipe = json.loads((SOURCE/'recipe.json').read_text())
+    if failed['states']['handoff'] != 'refuted' or failed['states']['fetchDecision'] != 'proved':
+        raise ValueError('Expected the handoff alone to fail')
+    # The failed file is already lost. Start with the verified fresh publication.
+    payload = (root/'isolated/pinned/page').read_bytes()
+    if digest(payload) != failed['required']['expected']:
+        raise ValueError('Fresh publication did not match the original pin')
+    evidence = {}
+    for name in recipe['preference']:
+        work = root/name
+        command, source, binary = compose(work,sdk,name)
+        evidence[name] = dict(source=source, assembly=binary,
+                              retainedBytes=len(payload) if RETAINS[name] else 0,
+                              outcomes=challenge(work,command,payload))
+    current = recipe['current']
+    chosen = select(recipe, {current:evidence[current]}) or select(recipe,evidence)
+    result = dict(recipe=recipe, publisher=failed['required']['assembly'],
+                  previousHandoff=failed['states']['handoff'], payloadBytes=len(payload),
+                  pin=digest(payload), candidates=evidence, selected=chosen,
+                  safeOnly=select(dict(recipe,contract='safe'),evidence),
+                  noRetention=select(dict(recipe,maxRetainedBytes=0),evidence))
+    if chosen is None:
+        return result
+    work = root/'selected'
+    command, source, binary = compose(work,sdk,chosen,native=True)
+    if source != evidence[chosen]['source']:
+        raise ValueError('Selected source changed')
+    outcomes = challenge(work,command,payload)
+    if outcomes != evidence[chosen]['outcomes']:
+        raise ValueError('Native behavioural divergence')
+    result['native'] = dict(sha256=binary, outcomes=outcomes)
+    result['integration'] = handoff(root,sdk,base,result['publisher'],command,result['pin'])
+    return result
+
+
+if __name__ == '__main__':
+    with ThreadingHTTPServer(('127.0.0.1',0), OriginWithPattern) as http:
+        Thread(target=http.serve_forever,daemon=True).start()
+        try:
+            result = run(Path(sys.argv[1]),sys.argv[2],sys.argv[3],f'http://127.0.0.1:{http.server_port}')
+            print(json.dumps(result,indent=2))
+        finally:
+            http.shutdown()

@@ -169,3 +169,9 @@ Next, test a change to an assumption with the implementation held fixed. Version
 [The file handoff spike](fetch/composition/README.md#what-if-the-file-changes-after-the-client-exits) held one assembly fixed. Requiring a later consumer read made immediate evidence insufficient. A second writer produced a counterexample. A new publication needed its own observations. Only the handoff and two dependent input requirements were reassessed, and each transition matched full verification.
 
 Next, test whether a recipe can satisfy a stronger handoff requirement by selecting an implementation that verifies the bytes at consumption. Include a control that checks the path and then reopens it. Require the consumer to use the same bytes it checked.
+
+## Can the consumer survive a failed path assumption?
+
+[The recomposition experiment](fetch/composition/README.md#can-we-replace-a-failed-handoff) selected a verified snapshot before the delay for delivery and a verified snapshot at use when rejection was acceptable. Both reopen strategies consumed changed bytes in at least one trial. With a zero retention budget the delivery recipe had no solution among the four candidates. In the end-to-end replay the selected native consumer delivered the publisher's original bytes after the path changed.
+
+The remaining gap is deriving the snapshot lifetime and identity from source. Can we tell whether verification and consumption observe the same array, including through an alias, without being told the strategy name?

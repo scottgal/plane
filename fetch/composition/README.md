@@ -127,3 +127,22 @@ The evidence key includes the assembly hash, version and hash of the requirement
 Only the handoff and its two consumers need reassessment after each change. The publication-only branch retains its scoped IL proof. The incremental path reuses all 16 IL checks through five transitions. For comparison the runner independently invokes DotNetProve on the same assembly at each step and recomputes the whole graph against the same recorded observation. All six comparisons matched. The two paths share the observation evaluator. Separate tests cover missing, stale and contradictory evidence.
 
 From Plane's root, run `sh fetch/composition/run.sh --assumptions` for a fresh experiment or `python3 fetch/composition/test_assumptions.py` to replay the [recorded transitions](assumptions.json).
+
+## Can we replace a failed handoff?
+
+Run `sh fetch/composition/run.sh --recompose` to repeat the assumption experiment and build four small .NET 11 consumers from [reviewed fragments](handoff/). The [recipe](handoff/recipe.json) asks for delivery of pinned bytes after a delay. The publisher stays fixed. The original claim about the path is still refuted. The new question is what the consumer receives.
+
+A test callback replaces a 16,643-byte document with zeros of the same length at one of two points. The harness compares the output byte for byte with the source. Every candidate also has to deliver an unchanged file and reject a wrong SHA-256 pin.
+
+| Strategy | Replacement during delay | Replacement just before use |
+|---|---|---|
+| Check before delay, reopen at use | Wrong bytes | Wrong bytes |
+| Check after delay, reopen at use | Rejected | Wrong bytes |
+| Verify after delay and use that same array | Rejected | Correct |
+| Verify before delay and keep that array | Correct | Correct |
+
+The [selector](recompose.py) tries to retain the current implementation, then takes the first eligible alternative in recipe order. If rejection on change is acceptable, VerifyAtUse qualifies. If delivery is required after a successful capture, Capture wins. With no payload retention allowed across the delay, none of these four can meet the delivery requirement. Retained bytes describe the payload held across the delay by design. They do not measure peak memory or garbage collection.
+
+The selected source is compiled again with NativeAOT and all four probes repeat. Finally the unchanged publisher downloads a fresh document. The native consumer receives its actual output path. The path changes before use while the consumer still delivers the original bytes. Compare the three hashes in [the integration result](handoff/observed.json).
+
+This is a bounded behavioural experiment with a trusted pin, a fresh publication and two deterministic replacement schedules. It cannot recover previously lost bytes. The original publisher's IL proofs do not cover the new consumer. Only the temporary probe modifies test files. Run `python3 fetch/composition/test_recompose.py` for the recorded checks.

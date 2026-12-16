@@ -1,0 +1,5 @@
+var snapshot = File.ReadAllBytes(path);
+if (!Matches(snapshot)) return null;
+delay();
+beforeUse();
+return snapshot;
