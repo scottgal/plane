@@ -1,0 +1,217 @@
+{
+  "catchUp": {
+    "SingleCopy": {
+      "terms": {
+        "coverage": "sum of CopyTo span lengths",
+        "count": "counter store after CopyTo",
+        "length": "payload ldlen in Decide"
+      },
+      "predicates": [
+        "coverage == count",
+        "coverage == length",
+        "count == length"
+      ],
+      "status": "inductive",
+      "seed": [
+        "100",
+        "111"
+      ],
+      "added": [
+        [
+          "000",
+          "010"
+        ],
+        [
+          "001"
+        ]
+      ],
+      "states": [
+        "000",
+        "001",
+        "010",
+        "100",
+        "111"
+      ],
+      "guarantees": []
+    },
+    "EitherWay": {
+      "terms": {
+        "coverage": "sum of CopyTo span lengths",
+        "count": "counter store after CopyTo"
+      },
+      "predicates": [
+        "coverage == count"
+      ],
+      "status": "inductive",
+      "seed": [
+        "1"
+      ],
+      "added": [
+        [
+          "0"
+        ]
+      ],
+      "states": [
+        "0",
+        "1"
+      ],
+      "guarantees": []
+    }
+  },
+  "finalise": {
+    "SingleCopy": {
+      "terms": {
+        "coverage": "sum of CopyTo span lengths",
+        "count": "counter store after CopyTo",
+        "length": "payload ldlen in Decide"
+      },
+      "predicates": [
+        "coverage == count",
+        "coverage == length",
+        "count == length"
+      ],
+      "status": "inductive",
+      "seed": [
+        "100",
+        "111"
+      ],
+      "added": [
+        [
+          "001"
+        ]
+      ],
+      "states": [
+        "001",
+        "100",
+        "111"
+      ],
+      "guarantees": [
+        "finalOutput"
+      ]
+    },
+    "EitherWay": {
+      "terms": {
+        "coverage": "sum of CopyTo span lengths",
+        "count": "counter store after CopyTo"
+      },
+      "predicates": [
+        "coverage == count"
+      ],
+      "status": "inductive",
+      "seed": [
+        "1"
+      ],
+      "added": [
+        [
+          "0"
+        ]
+      ],
+      "states": [
+        "0",
+        "1"
+      ],
+      "guarantees": []
+    }
+  },
+  "completionOnly": {
+    "SingleCopy": {
+      "terms": {
+        "coverage": "sum of CopyTo span lengths",
+        "count": "counter store after CopyTo",
+        "length": "payload ldlen in Decide"
+      },
+      "predicates": [
+        "coverage == count",
+        "coverage == length",
+        "count == length"
+      ],
+      "status": "inductive",
+      "seed": [
+        "000",
+        "100",
+        "111"
+      ],
+      "added": [],
+      "states": [
+        "000",
+        "100",
+        "111"
+      ],
+      "guarantees": [
+        "finalOutput",
+        "firstComplete"
+      ]
+    },
+    "EitherWay": {
+      "terms": {
+        "coverage": "sum of CopyTo span lengths",
+        "count": "counter store after CopyTo"
+      },
+      "predicates": [
+        "coverage == count"
+      ],
+      "status": "inductive",
+      "seed": [
+        "0",
+        "1"
+      ],
+      "added": [],
+      "states": [
+        "0",
+        "1"
+      ],
+      "guarantees": []
+    }
+  },
+  "direct": {
+    "SingleCopy": {
+      "terms": {
+        "coverage": "sum of CopyTo span lengths",
+        "count": "counter store after CopyTo",
+        "length": "payload ldlen in Decide"
+      },
+      "predicates": [
+        "coverage == count",
+        "coverage == length",
+        "count == length"
+      ],
+      "status": "inductive",
+      "seed": [
+        "100",
+        "111"
+      ],
+      "added": [],
+      "states": [
+        "100",
+        "111"
+      ],
+      "guarantees": [
+        "finalOutput",
+        "firstComplete",
+        "perCopy"
+      ]
+    },
+    "EitherWay": {
+      "terms": {
+        "coverage": "sum of CopyTo span lengths",
+        "count": "counter store after CopyTo"
+      },
+      "predicates": [
+        "coverage == count"
+      ],
+      "status": "inductive",
+      "seed": [
+        "1"
+      ],
+      "added": [],
+      "states": [
+        "1"
+      ],
+      "guarantees": [
+        "finalOutput",
+        "firstComplete",
+        "perCopy"
+      ]
+    }
+  }
+}

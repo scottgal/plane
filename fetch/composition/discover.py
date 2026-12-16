@@ -43,7 +43,11 @@ def discover(site,bounds,sample):
         update = transition(site)
     except (ValueError,KeyError,TypeError,AttributeError,IndexError):
         return dict(status='unknown')
-    states = observed(sample,bounds[1]-bounds[0]) | {'partialExact'}
+    return close(update,observed(sample,bounds[1]-bounds[0]) | {'partialExact'},STATES,relation)
+
+
+def close(update,states,universe,relation):
+    states = set(states)
     seed = sorted(states)
     domain = '(and (= start 4092) (= end 4100) (<= 0 offset 10485760) (<= (- 2147483648) copied 2147483647))'
     # The old induction model's "allowed" includes exact progress. Using it
@@ -54,7 +58,7 @@ def discover(site,bounds,sample):
     while True:
         before = relation(states,'offset','copied')
         additions = set()
-        for name in STATES.keys()-states:
+        for name in sorted(set(universe)-states):
             answer = ask(domain,guard,before,relation({name},'next',after))
             if answer == 'sat':
                 additions.add(name)

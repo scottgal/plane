@@ -38,8 +38,28 @@ def projections(text):
 
 
 # The replay adapter supplies a nonempty history for every successful read.
-FIRST_COMPLETE = ['ldarg.0','ldfld int32[] Reading::Counts','ldc.i4.0','ldelem.i4',
-                  'ldarg.0','ldfld uint8[] Reading::Data','ldlen','conv.i4']
+OPERANDS = {
+    ('ldarg.0','ldfld int32[] Reading::Counts','ldc.i4.0','ldelem.i4'): 'count',
+    ('ldarg.0','ldfld uint8[] Reading::Data','ldlen','conv.i4'): 'length',
+}
+
+
+def comparison(instructions):
+    """Decode either operand order of the supported equality branches."""
+    operands = []
+    index = 0
+    while len(operands) < 2:
+        for loads,term in OPERANDS.items():
+            if tuple(instructions[index:index+len(loads)]) == loads:
+                operands.append(term)
+                index += len(loads)
+                break
+        else:
+            return None
+    branch = re.fullmatch(r'(beq|bne.un)(?:\.s)? #(\d+)',instructions[index])
+    if not branch or set(operands) != {'count','length'}:
+        raise ValueError('Unknown comparison')
+    return operands,branch[1],index+1,int(branch[2])
 
 
 def infer(methods, entry):
@@ -51,16 +71,16 @@ def infer(methods, entry):
             raise ValueError('Unknown call')
         calls.append(name)
         instructions = methods[name]
-        if instructions[:8] == FIRST_COMPLETE:
-            branch = re.fullmatch(r'(beq|bne.un)(?:\.s)? #(\d+)',instructions[8])
-            if not branch or value != ('bytes','progress'):
-                raise ValueError('Unknown condition or missing history')
-            target = int(branch[2])
-            if not 9 < target < len(instructions) or instructions[target-1] != 'ret':
+        guard = comparison(instructions)
+        if guard:
+            _,opcode,fallthrough,target = guard
+            if value != ('bytes','progress'):
+                raise ValueError('Missing history')
+            if not fallthrough < target < len(instructions) or instructions[target-1] != 'ret':
                 raise ValueError('Expected two returning arms')
             guards.append(name)
-            taken = complete == (branch[1] == 'beq')
-            instructions = instructions[target:] if taken else instructions[9:target]
+            taken = complete == (opcode == 'beq')
+            instructions = instructions[target:] if taken else instructions[fallthrough:target]
         if instructions[-1] != 'ret':
             raise ValueError('Unknown exit')
         stack = []

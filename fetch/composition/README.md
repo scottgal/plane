@@ -566,3 +566,15 @@ For each missing combination Z3 asks whether one accepted read from any included
 SingleCopy can use completionOnly. History needs direct. When the only example is a full copy, the solver still discovers that completionOnly can misreport partial progress. Two other schedules check the result after inference.
 
 This is predicate abstraction over three hand-chosen comparisons. The harness uses the fixed slice, the 10 MiB reader limit and the signed counter model. Its compatibility list covers accounting alone. The existing selector continues to check the other obligations separately.
+
+## Can the consumer supply the missing comparison?
+
+Run `python3 fetch/composition/vocabulary.py` to reproduce the [generated predicates](stream/vocabulary-observed.json). The previous experiment supplied three comparisons and five possible states. This one starts with values in the reviewed IL.
+
+The reader copies a span and stores a counter. Under the existing contiguous-copy model the sum of the span lengths gives coverage. SingleCopy calls Decide, which compares the first reported count with the payload length. Changing the outcome changes whether the caller receives bytes, so the analysis includes that length too.
+
+Plane pairs the available values, generates equality tests and explores their truth assignments with the induction checker. Each bit in the report corresponds to one predicate in the listed order. Three tests give eight candidate assignments. Equality rules out three of them. The resulting guarantees agree with the hand-written experiment for all four readers.
+
+EitherWay makes the same comparison but returns the bytes either way. Ignoring that branch leaves only coverage == count. The direct reader still proves exact progress. For completionOnly, a false bit now covers both harmless underreporting and premature completion. Plane loses the ability to distinguish them. This is a loss of precision in the analysis, not evidence of a new reader defect.
+
+The decoder recognises a small family of IL operands, including either order of the equality test. The mapping from spans to coverage, the use of equality and the contract goals are supplied. This experiment varies the proof vocabulary independently of the existing selector.

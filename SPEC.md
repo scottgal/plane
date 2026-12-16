@@ -325,3 +325,9 @@ Next, can Plane infer the weaker invariant that completionOnly preserves and use
 [Predicate discovery](fetch/composition/README.md#can-plane-discover-a-weaker-invariant) started with one sample and closed the observed states under each compiled update. It recovered completionOnly's decision guarantee even from a run with no partial copy. All four classifications agreed with bounded checks and a fresh parent replay.
 
 Next, can Plane derive the comparison vocabulary from the compiled consumer's branches and the reader's update instead of supplying it by hand?
+
+## Can compiled consumers guide predicate generation?
+
+[IL-derived comparisons](fetch/composition/README.md#can-the-consumer-supply-the-missing-comparison) recovered the four reader classifications by pairing values from a reviewed copy block and an observable consumer branch. A separately compiled reversal of the operands gave identical results. When the branch had no observable effect, dropping the payload length made the abstraction too coarse to establish completionOnly's guarantee.
+
+Next, can a failed proof direct refinement? Start with only coverage and count, use a spurious early-completion state to request another comparison, and check whether the refined model still admits a real early report.
