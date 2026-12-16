@@ -1,0 +1,15 @@
+{
+  "workload": {
+    "name": "early",
+    "size": 128,
+    "imports": 1920,
+    "seed": 977,
+    "positionsHash": "5192bb6f5c297fb3f5e39bd3ced62c8b5264fbace704cfd8616559215f3afaf8"
+  },
+  "environment": {
+    "runtime": ".NET 10.0.5",
+    "os": "macOS 27.2.0",
+    "architecture": "Arm64",
+    "tieredCompilation": false
+  }
+}

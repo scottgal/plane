@@ -1,0 +1,19 @@
+{
+  "contract": {
+    "capability": "firstDuplicate",
+    "order": "lexicographic",
+    "indexBase": 0,
+    "invalid": "rejectEmptyField",
+    "pair": {
+      "capability": "equalText",
+      "comparison": "ordinal"
+    }
+  },
+  "examplesHash": "18c8a068238425116ef407667cd6f85f735f7a2a8b8909a54eaef012e80e008e",
+  "comparisons": 4144,
+  "clients": {
+    "dictionary": "4af06bf7151b5b28123ead1f1df2473fc8a380517cd5968a6988f62ccf270f2f",
+    "prefix9": "9db436a02842d517b26cf0209b2d41e1e18c064b8bd8829d7f54cc6915900d1e"
+  },
+  "digest": "2b6535875009b1de1654c0dc39db900116a4cb97d4a29e2bd67f46b29c637274"
+}

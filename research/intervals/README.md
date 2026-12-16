@@ -900,3 +900,23 @@ folder=$(mktemp -d)
 python3 paired.py > "$folder/paired.json"
 python3 paired.py --positive > "$folder/positive.json"
 ```
+
+## Can a recipe reuse a timing result?
+
+Suppose two clients both find the first duplicate pair in a list of references. One builds a dictionary immediately. The other first checks whether the first reference matches any of the next nine. We have a reason to prefer the second client on one particular workload. How do we stop that preference travelling everywhere the code does?
+
+The optional [performance scope](performance/early-scope.json) records the target runtime, OS, architecture and tiered compilation setting, plus the size, seed and hash of the ordered duplicate positions in the benchmark. This is a declaration of the intended benchmark target. Plane does not profile the host or infer a customer's workload from the prompt.
+
+```sh
+folder=$(mktemp -d)
+python3 compose.py 'find the first duplicate reference pair in input order using exact text' \
+  --performance-scope performance/early-scope.json --emit "$folder/app"
+printf 'A\tB\tB\tA\nA\tB\n' | DOTNET_TieredCompilation=0 dotnet run -c Release --project "$folder/app"
+python3 -m unittest verify_preference
+```
+
+The recipe hash includes the scope. [Selection](preference.py) checks both source trees against a [separate behavioural record](performance/qualified.json). Each passed the same 4,144 examples. Run `python3 preference.py` to repeat these checks. A stale qualification blocks emission.
+
+For the early fixture, the prefix saved at least 3% in all 45 paired rounds. The recipe returns both candidate hashes, the timing receipt, the decision and the selected source hash. Change the target or workload and `preference.preferred` becomes null. Missing or stale timing evidence, inconclusive rounds and a failed noise control have the same effect. Both clients remain eligible. The CLI emits the dictionary by convention when it cannot rank them.
+
+This compares the search methods on synthetic inputs. It gives no end-to-end latency guarantee. The option applies only to the unbudgeted exact-text duplicate recipe. Existing budget checks and ordinary requests are unchanged.

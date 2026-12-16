@@ -593,3 +593,9 @@ Next, can Plane recognise an inconclusive comparison? Record paired timings per 
 [Paired replay](intervals/README.md#when-should-plane-decline-to-choose) required a repeatable 3% saving and checked identical plans for noise. It declined to rank the fallback policies on all six workloads. On frequent-high the fixed prefix cleared the speed rule against the dictionary, but identical plans had a 4.47% median gap in one run. A subsequent positive control with 30 early duplicates per block of 32 favoured the fixed prefix in 45 of 45 rounds under the same rule.
 
 Next, can a recipe carry a performance preference scoped to its workload and environment? Test that a changed workload, missing evidence or inconclusive timing leaves all behaviourally qualified candidates available.
+
+## Can a recipe carry a scoped performance preference?
+
+[Scoped selection](intervals/README.md#can-a-recipe-reuse-a-timing-result) qualifies two duplicate-search clients independently of their timing records. The early fixture prefers the nine-check prefix. Changing the declared workload or execution target removes the preference while retaining both candidates. An invalid behavioural record blocks emission. This is opt-in and matches exact synthetic workloads only.
+
+Next, can a parent recipe reuse a child's behavioural evidence while requiring fresh performance measurements for the composition? A fast search might make little difference once parsing and formatting are included.

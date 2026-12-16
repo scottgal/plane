@@ -1,5 +1,6 @@
 """Resolve whole recipes first. Only generate a missing adjustment on an explicit build."""
 import argparse
+from copy import deepcopy
 import json
 from pathlib import Path
 
@@ -23,6 +24,9 @@ def children(goal):
 
 def visit(goal,path,build):
     if goal['capability'] == 'firstDuplicate':
+        if 'performanceScope' in goal:
+            import preference
+            return preference.select(goal)
         if 'budget' in goal:
             return cost.select(goal,variants=hybrid if goal['budget'].get('includeHybrids') else None)
         return references.resolve(goal,path,build)
@@ -67,8 +71,12 @@ def visit(goal,path,build):
     return dict(node,route='composed',**client,**evidence),files
 
 
-def resolve(text,path=catalogue.DEFAULT,*,build=False):
+def resolve(text,path=catalogue.DEFAULT,*,build=False,performance_scope=None):
     goal = prompt.parse(text)
+    if performance_scope is not None:
+        if goal['capability']!='firstDuplicate':
+            raise ValueError('Performance scope requires duplicate search')
+        goal['performanceScope'] = deepcopy(performance_scope)
     node,files = visit(goal,path,build)
     return dict(recipeHash=rooms.stamp(goal),resolution=node),files
 
@@ -78,11 +86,17 @@ if __name__ == '__main__':
     parser.add_argument('request')
     parser.add_argument('--catalogue',type=Path,default=catalogue.DEFAULT)
     parser.add_argument('--build',action='store_true',help='allow proof checks, generation and catalogue updates')
+    parser.add_argument('--performance-scope',type=Path,help='JSON workload and target environment for paired ranking')
     parser.add_argument('--emit',type=Path)
     args = parser.parse_args()
     try:
-        result,files = resolve(args.request,args.catalogue,build=args.build)
-    except ValueError as error:
+        scope = None
+        if args.performance_scope:
+            scope = json.loads(args.performance_scope.read_text())
+            if not isinstance(scope,dict):
+                raise ValueError('Expected a performance scope object')
+        result,files = resolve(args.request,args.catalogue,build=args.build,performance_scope=scope)
+    except (OSError,ValueError) as error:
         parser.error(str(error))
     print(json.dumps(result,indent=2))
     if files is None:
