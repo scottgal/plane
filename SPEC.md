@@ -283,3 +283,9 @@ Next, can a parent recipe infer which progress guarantee it requires from how it
 [Parent projection replay](fetch/composition/README.md#can-the-parent-tell-us-which-contract-to-check) followed fields through compiled helper methods. Download discarded progress and selected finalise. History retained progress and selected direct. Forcing the same weaker reader into History preserved the payload but exposed incorrect counts. An unsupported transformation produced no selection.
 
 Next, can a parent depend on progress indirectly through a decision while returning only the bytes? Compare a caller that drops the history with one that uses it to decide whether to publish.
+
+## Can a child value affect the parent without being returned?
+
+[Conditional parent replay](fetch/composition/README.md#can-progress-matter-when-the-parent-returns-only-bytes) followed a first-count comparison through compiled calls. SingleCopy needed perCopy because the comparison controlled delivery. EitherWay needed finalOutput because both arms returned the same bytes. The forced weaker reader delivered a correct slice on a schedule where SingleCopy should have withheld it.
+
+Next, can the child establish just the predicate the parent relies on? Check whether the first reported count equals eight exactly when the first copy completed the slice, even if other counts are inaccurate.

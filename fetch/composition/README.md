@@ -453,3 +453,21 @@ The [analyser](parents.py) follows the two input fields through the compiled met
 All three returned the same eight bytes. Removing direct from the candidates leaves Download working and History without a qualifying child.
 
 Run `sh fetch/composition/run.sh --parents` to rebuild the managed readers, replay the contract checks and run the compiled parents. The [record](stream/parents-observed.json) includes the methods, inferred requirements, selections and observed results. The harness passes the original reader's output and its diagnostic build's recorded counts into the parent after each run. This tests a history of observations. Live callbacks, side effects, arbitrary control flow and general C# inference are outside the fixture.
+
+## Can progress matter when the parent returns only bytes?
+
+The two new [parents](stream/Parents.cs.txt) both compare the first reported count with the payload length. Neither returns the counts. SingleCopy returns the bytes only if the first copy completed the slice. EitherWay calls different helpers on each arm, both of which return the bytes.
+
+The [analyser](parents.py) follows the compiled branch targets through helper calls and compares the two observable results. A change from bytes to no result makes the child's count relevant. If both arms project the same bytes, that comparison creates no additional obligation in this fixture.
+
+| Parent and reader | Reads of 6 then 4,094 | Reads of 4,094 then 6 |
+|---|---|---|
+| SingleCopy with direct | Returns bytes | Withholds |
+| SingleCopy forced to use finalise | Returns bytes | Incorrectly returns bytes |
+| EitherWay with finalise | Returns bytes | Returns bytes |
+
+On the second schedule, finalise reports eight after copying two. The payload is correct. The decision to return it is wrong for SingleCopy. The replay checks the decision against the actual first span length, independently of the reported counter.
+
+Of the two available contracts, perCopy is sufficient for SingleCopy. The parent only needs the truth of one comparison, so that contract can demand more than it uses. EitherWay needs only finalOutput. This inference assumes completed reads with a nonempty history, pure supported helpers and the recognised first-count comparison. Unsupported branches and missing history leave the requirement unresolved.
+
+Run `sh fetch/composition/run.sh --parents` and inspect the [decisions and forced comparison](stream/parents-observed.json).

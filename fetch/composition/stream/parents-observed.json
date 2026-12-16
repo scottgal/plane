@@ -1,5 +1,5 @@
 {
-  "parentBinary": "435f0bbf93eee27a2afae714a374ae79334fbbca2c689e6fabf2fb8d7e7ee75a",
+  "parentBinary": "a81c1b499d406c8df4eb92a95e135815f9c6eb7191f5cd985cd23ee12ee6b083",
   "methods": {
     "Download": [
       "ldarg.0",
@@ -12,16 +12,55 @@
       "call class Reading Parents::Forward(class Reading)",
       "ret"
     ],
+    "SingleCopy": [
+      "ldarg.0",
+      "call class Reading Parents::Forward(class Reading)",
+      "call class Reading Parents::Decide(class Reading)",
+      "ret"
+    ],
+    "EitherWay": [
+      "ldarg.0",
+      "ldfld int32[] Reading::Counts",
+      "ldc.i4.0",
+      "ldelem.i4",
+      "ldarg.0",
+      "ldfld uint8[] Reading::Data",
+      "ldlen",
+      "conv.i4",
+      "beq.s #12",
+      "ldarg.0",
+      "call class Reading Parents::Payload(class Reading)",
+      "ret",
+      "ldarg.0",
+      "call class Reading Parents::Download(class Reading)",
+      "ret"
+    ],
+    "Decide": [
+      "ldarg.0",
+      "ldfld int32[] Reading::Counts",
+      "ldc.i4.0",
+      "ldelem.i4",
+      "ldarg.0",
+      "ldfld uint8[] Reading::Data",
+      "ldlen",
+      "conv.i4",
+      "beq.s #11",
+      "ldnull",
+      "ret",
+      "ldarg.0",
+      "call class Reading Parents::Payload(class Reading)",
+      "ret"
+    ],
     "Unsupported": [
       "ldarg.0",
       "ldfld uint8[] Reading::Data",
       "ldarg.0",
       "ldfld int32[] Reading::Counts",
       "dup",
-      "brtrue.s IL_0013",
+      "brtrue.s #9",
       "pop",
       "ldnull",
-      "br.s IL_001d",
+      "br.s #11",
       "call class [System.Runtime]System.Collections.Generic.IEnumerable`1<!!0> [System.Linq]System.Linq.Enumerable::Reverse<int32>(!!0[])",
       "call !!0[] [System.Linq]System.Linq.Enumerable::ToArray<int32>(class [System.Runtime]System.Collections.Generic.IEnumerable`1<!!0>)",
       "newobj instance void Reading::.ctor(uint8[], int32[])",
@@ -101,6 +140,80 @@
         }
       ]
     },
+    "SingleCopy": {
+      "calls": [
+        "SingleCopy",
+        "Forward",
+        "Decide",
+        "Payload"
+      ],
+      "required": "perCopy",
+      "condition": {
+        "methods": [
+          "Decide"
+        ],
+        "firstComplete": "bytes",
+        "firstIncomplete": "withheld"
+      },
+      "selected": "direct",
+      "outputs": [
+        {
+          "plan": [
+            6,
+            4094
+          ],
+          "data": "fcfdfeff00010203",
+          "counts": "-",
+          "correct": true
+        },
+        {
+          "plan": [
+            4094,
+            6
+          ],
+          "data": "withheld",
+          "counts": "-",
+          "correct": true
+        }
+      ]
+    },
+    "EitherWay": {
+      "calls": [
+        "EitherWay",
+        "Payload",
+        "Download",
+        "Forward"
+      ],
+      "required": "finalOutput",
+      "condition": {
+        "methods": [
+          "EitherWay"
+        ],
+        "firstComplete": "bytes",
+        "firstIncomplete": "bytes"
+      },
+      "selected": "finalise",
+      "outputs": [
+        {
+          "plan": [
+            6,
+            4094
+          ],
+          "data": "fcfdfeff00010203",
+          "counts": "-",
+          "correct": true
+        },
+        {
+          "plan": [
+            4094,
+            6
+          ],
+          "data": "fcfdfeff00010203",
+          "counts": "-",
+          "correct": true
+        }
+      ]
+    },
     "Unsupported": {
       "calls": [
         "Unsupported"
@@ -129,6 +242,26 @@
       "correct": false
     }
   ],
+  "singleCopyWithFinalise": [
+    {
+      "plan": [
+        6,
+        4094
+      ],
+      "data": "fcfdfeff00010203",
+      "counts": "-",
+      "correct": true
+    },
+    {
+      "plan": [
+        4094,
+        6
+      ],
+      "data": "fcfdfeff00010203",
+      "counts": "-",
+      "correct": false
+    }
+  ],
   "children": {
     "recipe": {
       "range": [
@@ -148,7 +281,7 @@
     },
     "candidates": {
       "catchUp": {
-        "binary": "8de3b96194a25cc93e182770cff07cfbad169408580e926446a5813adc3fefdc",
+        "binary": "ad17fd67f3c799996b16f97faaefeedc00346f2d1d9bbf4435e7c174d5b4aa7f",
         "copySite": {
           "matches": false,
           "flowMatches": false,
@@ -219,7 +352,7 @@
             ]
           }
         },
-        "probeBinary": "afdcbec56ed05329267842d4d2959281fd42893b58bc7fd96ff04939a34d9cfb",
+        "probeBinary": "1f3e16599dc4542edba66c2760939add16607fdc23dafa38007ccb50becd3eef",
         "replays": [
           {
             "plan": [
@@ -295,7 +428,7 @@
         ]
       },
       "finalise": {
-        "binary": "6374a35ba9335bec42d4165c3cde41ac6bcf68b759a53fdf7e1e2e9d9e0455fe",
+        "binary": "320b3e4fe0546c0a5a5b068c6d7f0e6719ee4f5d536bdb1b8100efcda953764c",
         "copySite": {
           "matches": false,
           "flowMatches": false,
@@ -363,7 +496,7 @@
             ]
           }
         },
-        "probeBinary": "bf907b07bf1ed6457b5320038e5134aa63bbc46149c01f6d1524741dea55da02",
+        "probeBinary": "077150482efa900e25eebc74791efcd1c342be73d5dc0ec4a97043de44610d79",
         "replays": [
           {
             "plan": [
@@ -439,7 +572,7 @@
         ]
       },
       "direct": {
-        "binary": "6500f5d92f7aa566426aa812d34d9833ef13afd99f8a168a55b7060c49575d77",
+        "binary": "376274957f66e5abfd110dfc5556b0c92dd72d88d85dcff94a030e7e6e275069",
         "copySite": {
           "matches": true,
           "flowMatches": true,
@@ -499,7 +632,7 @@
             "maxCopies": 8
           }
         },
-        "probeBinary": "9bc1bc47472201b84a67d5da3c25cf1b94ea1da8ba60892f1dd6df6dbdeaff1b",
+        "probeBinary": "acf0f8543697217fab96b860095e7726ad59148a4800aabfb040cb701fcc0648",
         "replays": [
           {
             "plan": [

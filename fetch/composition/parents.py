@@ -16,7 +16,12 @@ def projections(text):
             r'(?ms)^\s*\.method\b((?:(?!\.method\b).)*?)// end of method (Reading|Parents)::(\S+)',text):
         if name in bodies:
             raise ValueError('Ambiguous method')
-        ops = re.findall(r'(?m)^\s*IL_[0-9a-f]+: (.+)$',body)
+        lines = re.findall(r'(?m)^\s*(IL_[0-9a-f]+): (.+)$',body)
+        indices = {label:i for i,(label,_) in enumerate(lines)}
+        if len(indices) != len(lines):
+            raise ValueError('Duplicate IL label')
+        ops = [re.sub(r' IL_[0-9a-f]+$',lambda m: ' #'+str(indices[m[0].strip()]),op)
+               for _,op in lines]
         if owner == 'Reading' and name == '.ctor':
             if ops != ['ldarg.0','ldarg.1','stfld uint8[] Reading::Data',
                        'ldarg.0','ldarg.2','stfld int32[] Reading::Counts','ldarg.0',
@@ -31,14 +36,30 @@ def projections(text):
     return bodies
 
 
+# The replay adapter supplies a nonempty history for every successful read.
+FIRST_COMPLETE = ['ldarg.0','ldfld int32[] Reading::Counts','ldc.i4.0','ldelem.i4',
+                  'ldarg.0','ldfld uint8[] Reading::Data','ldlen','conv.i4']
+
+
 def infer(methods, entry):
     calls = []
+    guards = []
 
-    def visit(name, value, active):
+    def visit(name, value, active, complete):
         if name in active or len(calls) >= 32 or not isinstance(value,tuple):
             raise ValueError('Unknown call')
         calls.append(name)
         instructions = methods[name]
+        if instructions[:8] == FIRST_COMPLETE:
+            branch = re.fullmatch(r'(beq|bne.un)(?:\.s)? #(\d+)',instructions[8])
+            if not branch or value != ('bytes','progress'):
+                raise ValueError('Unknown condition or missing history')
+            target = int(branch[2])
+            if not 9 < target < len(instructions) or instructions[target-1] != 'ret':
+                raise ValueError('Expected two returning arms')
+            guards.append(name)
+            taken = complete == (branch[1] == 'beq')
+            instructions = instructions[target:] if taken else instructions[9:target]
         if instructions[-1] != 'ret':
             raise ValueError('Unknown exit')
         stack = []
@@ -58,18 +79,28 @@ def infer(methods, entry):
                     raise ValueError('Unknown fields')
                 stack.append((data,counts))
             elif call := re.fullmatch(r'call class Reading Parents::(\w+)\(class Reading\)',op):
-                stack.append(visit(call[1],stack.pop(),active | {name}))
+                stack.append(visit(call[1],stack.pop(),active | {name},complete))
             else:
                 raise ValueError(op)
         result, = stack
         return result
 
     try:
-        result = visit(entry,('bytes','progress'),set())
-        contract = {('bytes',None):'finalOutput',('bytes','progress'):'perCopy'}[result]
+        # All supported conditions observe the same original values. Carry the
+        # outcome through nested calls so repeated tests stay consistent.
+        visible = {('bytes',None):'bytes',('bytes','progress'):'bytes+history',None:'withheld'}
+        split = visible[visit(entry,('bytes','progress'),set(),False)]
+        single = visible[visit(entry,('bytes','progress'),set(),True)] if guards else split
+        if single == split == 'withheld':
+            raise ValueError('No payload')
+        contract = 'finalOutput' if single == split == 'bytes' else 'perCopy'
+        decision = dict(calls=list(dict.fromkeys(calls)),required=contract)
+        if guards:
+            decision['condition'] = dict(methods=list(dict.fromkeys(guards)),
+                                         firstComplete=single,firstIncomplete=split)
+        return decision
     except (KeyError,IndexError,ValueError,TypeError):
-        contract = None
-    return dict(calls=calls,required=contract)
+        return dict(calls=list(dict.fromkeys(calls)),required=None)
 
 
 def choose(methods, entry, recipe, rows):
@@ -91,7 +122,7 @@ def run(root,sdk,core):
     text = subprocess.check_output([root/'tools/ilspycmd','--disable-updatecheck','-il','-t',
                                     'Parents',dll],text=True,timeout=30)
     methods = projections(text)
-    entries = ['Download','History','Unsupported']
+    entries = ['Download','History','SingleCopy','EitherWay','Unsupported']
     children = run_children(root,sdk,core)
     rows,recipe = children['candidates'],children['recipe']
     decisions = {entry:choose(methods,entry,recipe,rows) for entry in entries}
@@ -108,9 +139,14 @@ def run(root,sdk,core):
             for step in replay['steps']:
                 total += step['length']
                 expected.append(total)
+            # The independent oracle uses actual span lengths, never the
+            # reader's reported count or the inferred requirement.
+            payload = replay['expected']
+            if entry == 'SingleCopy' and expected[0] != len(bytes.fromhex(payload)):
+                payload = 'withheld'
+            history = ','.join(map(str,expected)) if entry == 'History' else '-'
             results.append(dict(plan=replay['plan'],data=data,counts=samples,
-                                correct=data == replay['expected'] and samples == (
-                                    '-' if entry == 'Download' else ','.join(map(str,expected)))))
+                                correct=data == payload and samples == history))
         return results
 
     for entry,decision in decisions.items():
@@ -119,10 +155,11 @@ def run(root,sdk,core):
             if not all(r['correct'] for r in decision['outputs']):
                 raise ValueError(decision)
     control = consume('History','finalise')
-    if all(r['correct'] for r in control):
+    indirect = consume('SingleCopy','finalise')
+    if all(r['correct'] for r in control) or all(r['correct'] for r in indirect):
         raise ValueError('Missing observable progress difference')
     return dict(parentBinary=digest(dll.read_bytes()),methods=methods,decisions=decisions,
-                historyWithFinalise=control,children=children)
+                historyWithFinalise=control,singleCopyWithFinalise=indirect,children=children)
 
 
 if __name__ == '__main__':

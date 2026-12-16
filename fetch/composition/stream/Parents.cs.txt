@@ -5,9 +5,17 @@ var receipt = operation switch
 {
     "Download" => Parents.Download(reading),
     "History" => Parents.History(reading),
+    "SingleCopy" => Parents.SingleCopy(reading),
+    "EitherWay" => Parents.EitherWay(reading),
     "Unsupported" => Parents.Unsupported(reading),
     _ => throw new ArgumentException(nameof(operation))
 };
+if (receipt == null)
+{
+    Console.WriteLine("withheld");
+    Console.WriteLine("-");
+    return 0;
+}
 Console.WriteLine(Convert.ToHexStringLower(receipt.Data));
 Console.WriteLine(receipt.Counts == null ? "-" : string.Join(',', receipt.Counts));
 return 0;
@@ -22,6 +30,13 @@ static class Parents
 {
     public static Reading Download(Reading input) => Payload(Forward(input));
     public static Reading History(Reading input) => Forward(input);
+    public static Reading? SingleCopy(Reading input) => Decide(Forward(input));
+    public static Reading EitherWay(Reading input) =>
+        input.Counts![0] == input.Data.Length ? Download(input) : Payload(input);
+
+    static Reading? Decide(Reading input) =>
+        input.Counts![0] == input.Data.Length ? Payload(input) : null;
+
     public static Reading Unsupported(Reading input) => new(input.Data, input.Counts?.Reverse().ToArray());
 
     static Reading Forward(Reading input) => new(input.Data, input.Counts);
