@@ -1,0 +1,32 @@
+{
+  "training": {
+    "runtime": ".NET 10.0.5",
+    "os": "macOS 27.2.0",
+    "architecture": "Arm64",
+    "ns": {
+      "dictionary": 501.71,
+      "prefix1": 487.92,
+      "prefix2": 484.38,
+      "prefix3": 505.21,
+      "prefix4": 448.46,
+      "prefix5": 480.96,
+      "prefix6": 453.08,
+      "prefix7": 414.12,
+      "prefix8": 440.79,
+      "prefix9": 396.71
+    },
+    "seed": 73,
+    "positionsHash": "a042e44968af9853acc0e5642ee0ce1d9bdfffca77f838680fb6aa3f166a206c",
+    "counts": {
+      "otherRow": 148,
+      "firstRow": 709,
+      "unique": 143
+    }
+  },
+  "choice": "prefix9",
+  "clientHash": "4433a630c83270535fbd69a53f69622fdc8051c3aaf0ddfa442354bd44c1d3f3",
+  "examplesHash": "18c8a068238425116ef407667cd6f85f735f7a2a8b8909a54eaef012e80e008e",
+  "comparisons": 4144,
+  "harnessHash": "48e480bc90b1eab7a120492fac3a1a14195e1c9b4fcfba107a53b2e4f02a0ac8",
+  "digest": "9eac14d8c309a72eb18a689bcdd1fa1f59e5e282820eda5256a6f055ab9383bd"
+}

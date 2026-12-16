@@ -1,0 +1,53 @@
+{
+  "trainingDigest": "9eac14d8c309a72eb18a689bcdd1fa1f59e5e282820eda5256a6f055ab9383bd",
+  "choice": "prefix9",
+  "clients": {
+    "dictionary": "4af06bf7151b5b28123ead1f1df2473fc8a380517cd5968a6988f62ccf270f2f",
+    "cursor": "d9520c7dd93c7a2414abc5ed90cfcaaee6af2c38e2ffd3113205e663a53f4954",
+    "prefix1": "4067e3a64daf6351d7b74037f6784c38baaa1dced0d4045d4781e40faa60f155",
+    "prefix4": "a410e0a0e34555c2b75ddc8fc86eb44e11c884de99d08e829d92379ac7ce817a",
+    "prefix16": "e19610ec141b3cd928ce4b6e8fa688452ece93ad78dcad9fc896bd2df0578fb7",
+    "prefix9": "4433a630c83270535fbd69a53f69622fdc8051c3aaf0ddfa442354bd44c1d3f3"
+  },
+  "holdout": {
+    "runtime": ".NET 10.0.5",
+    "os": "macOS 27.2.0",
+    "architecture": "Arm64",
+    "ns": {
+      "dictionary": 582.88,
+      "cursor": 6491.83,
+      "prefix1": 499.75,
+      "prefix4": 482,
+      "prefix16": 387.79,
+      "prefix9": 371.12
+    },
+    "seed": 151,
+    "positionsHash": "e572b0e7edd500f9d28cd4cf6f82751e80eb04727256366da3763e51d7d104f5",
+    "counts": {
+      "firstRow": 729,
+      "unique": 133,
+      "otherRow": 138
+    },
+    "fastest": "prefix9"
+  },
+  "shift": {
+    "runtime": ".NET 10.0.5",
+    "os": "macOS 27.2.0",
+    "architecture": "Arm64",
+    "ns": {
+      "dictionary": 1252.88,
+      "cursor": 17711,
+      "prefix1": 1307.08,
+      "prefix4": 1300.08,
+      "prefix16": 1288.92,
+      "prefix9": 1332.83
+    },
+    "seed": 271,
+    "positionsHash": "0fa9d89101b87bffcf24f535142e93f75f089bb56f74a6aa9ba3194fbd265861",
+    "counts": {
+      "otherRow": 852,
+      "unique": 148
+    },
+    "fastest": "dictionary"
+  }
+}

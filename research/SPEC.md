@@ -557,3 +557,9 @@ Next, can we combine the two implementations? Check a short prefix of pairs in l
 [Prefix experiments](intervals/README.md#can-we-combine-the-searches) generated three short first-row scans ahead of the dictionary. A search over the first three items failed on A, B, B, A. The three pair prefixes and two baselines each passed 4,144 comparisons. Hybrids won all seven synthetic mixes, but moving the first match to (0,17) let the cursor beat all three. The extra speed depends on where the duplicate appears.
 
 Next, can Plane derive a useful cutover from observed first-match positions? Choose a width on one sample and evaluate it on a held-out sample, including unique lists and pairs outside the first row.
+
+## Can a trained shortcut survive fresh imports?
+
+[Cutover training](intervals/README.md#can-plane-learn-where-to-switch) chose nine checks on a synthetic distribution whose first-row matches were limited to positions 1 through 9. The frozen client took 371 ns per import on held-out data against 583 ns for the dictionary. Moving all duplicates away from the first row reversed the result, 1,333 ns against 1,253 ns. These are local medians. The selected source passed 4,144 behavioural comparisons before evaluation.
+
+Next, can Plane recognise when the training assumptions stop applying? Test whether observed shortcut hits and fallback costs justify switching back to the dictionary on a changing stream. Keep future outcomes hidden until after each decision.

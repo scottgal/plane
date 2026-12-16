@@ -15,8 +15,12 @@ RECORD = cost.HERE/'hybrid.json'
 def assemble(name):
     if name in cost.NAMES:
         return cost.assemble(name)
+    return prefix_client(None if name == 'slice' else WIDTHS[name])
+
+
+def prefix_client(width):
     files = cost.assemble('dictionary')
-    if name == 'slice':
+    if width is None:
         # Negative control: a complete search of the first three items can return (1,2)
         # before checking whether the fourth item matches the first.
         prefix = """        for (int a = 0; a < 3; a++)
@@ -24,7 +28,9 @@ def assemble(name):
                 if (values[a] == values[b]) return (a, b);
 """
     else:
-        prefix = f"""        for (int k = 1; k <= {WIDTHS[name]} && k < values.Length; k++)
+        if type(width) is not int or not 1 <= width <= 127:
+            raise ValueError('Expected between 1 and 127 pairs')
+        prefix = f"""        for (int k = 1; k <= {width} && k < values.Length; k++)
             if (string.Equals(values[0], values[k], StringComparison.Ordinal)) return (0, k);
 """
     marker = '        var first = new Dictionary'

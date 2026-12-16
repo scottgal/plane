@@ -715,3 +715,34 @@ Every early duplicate in this experiment was at (0,1). A [separate position expe
 One position beyond the shortcut, the cursor won. On unique lists the dictionary won. Small differences between prefix widths may be timing noise. The selector still interprets “early” as exactly (0,1). The position experiment is a separate challenge and does not feed the ranking.
 
 Run `python3 hybrid.py` to repeat the main experiment and `python3 positions.py` to repeat the position check against the recorded candidate hashes. Both use local .NET Release builds. The results describe these inputs and this machine.
+
+## Can Plane learn where to switch?
+
+The [cutover experiment](cutover.py) uses synthetic imports of 128 references. It observes where the first duplicate occurs in 1,000 training imports. If the pair is (0,7), a shortcut that checks seven pairs could catch it. If the pair is (1,7), no first-row shortcut can. Each distinct observed second index paired with zero supplies one candidate width. The plain dictionary represents zero checks.
+
+The [training run](performance/training.json) contained 709 first-row matches, 148 matches elsewhere and 143 unique lists. The generator deliberately concentrated first-row matches at indices 1 through 9. Plane tried those nine widths and the dictionary, timed them on the training imports and selected nine checks. That source passed 4,144 behavioural comparisons. A saved digest binds the choice to the training results, source, cases and timing harness.
+
+The [evaluation](performance/holdout.json) kept the choice fixed for two fresh batches of 1,000 imports each. The first used a different seed and the same distribution. The second moved every duplicate away from index zero. Both used new reference values.
+
+| Search | Same distribution, ns per import | No first-row matches, ns per import |
+| --- | ---: | ---: |
+| Dictionary | 583 | 1,253 |
+| Cursor | 6,492 | 17,711 |
+| First 1 | 500 | 1,307 |
+| First 4 | 482 | 1,300 |
+| First 16 | 388 | 1,289 |
+| **Frozen first 9** | **371** | **1,333** |
+
+The [Release harness](performance/Cutover.cs.txt) checks each candidate's answer on every import before timing. It rotates candidate order by seeded shuffle in one process and reports the median of eleven batch averages after three warmups. Timing excludes parsing and data generation. The small difference between nine and sixteen checks is weak evidence for that exact width. The useful finding is that the shortcut helped on one distribution and cost time on the other.
+
+Run these steps from the intervals directory. Training and evaluation require .NET 10. Emitting the frozen client needs only Python.
+
+```sh
+folder=$(mktemp -d)
+python3 cutover.py > "$folder/training.json"
+python3 cutover.py --frozen "$folder/training.json" > "$folder/holdout.json"
+python3 cutover.py --frozen "$folder/training.json" --emit "$folder/app"
+python3 -m unittest verify_cutover
+```
+
+Use `performance/training.json` with `--frozen` to reproduce the saved choice. Fresh training may select a different width. This spike optimises measured time for these synthetic lists. It makes no allocation guarantee and leaves the budgeted prompt selector's candidate set unchanged.
