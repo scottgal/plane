@@ -5,3 +5,7 @@ obj/
 .DS_Store
 __pycache__/
 .idea/
+
+*.sqlite*
+*.index.json.tmp
+rankings.json

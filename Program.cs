@@ -13,13 +13,19 @@ if (args is ["index", var project, var output])
     MSBuildLocator.RegisterDefaults();
     await Index(Path.GetFullPath(project), output);
 }
-else if (args is ["find", var file, var query])
+else if (args is [("find" or "rank"), var file, var query])
 {
     var cards = JsonSerializer.Deserialize<Card[]>(File.ReadAllText(file))!;
     var names = Rank(cards, c => c.Test.Split('.').Last(), query);
     var symbols = Rank(cards, c => string.Join(" ", c.Paths.Select(p => p.Target)), query);
     var checks = Rank(cards, c => string.Join(" ", c.Assertions), query);
     var fused = RrfFusion.Fuse<Card>([new(names), new(symbols), new(checks)], c => c.Test);
+    if (args[0] == "rank")
+    {
+        Console.WriteLine(JsonSerializer.Serialize(fused.OrderByDescending(x=>x.Score)
+            .ThenBy(x=>x.Item.Test,StringComparer.Ordinal).Select(x=>x.Item.Test)));
+        return;
+    }
     foreach (var hit in fused.Take(3))
     {
         var card = hit.Item;
@@ -41,7 +47,7 @@ static Card[] Rank(Card[] cards, Func<Card,string> field, string query)
     var scorer = new Bm25Scorer();
     scorer.Initialize(cards.Select(c => Split(field(c))));
     return cards.Select(c => (c, score: scorer.Score(Split(query), Split(field(c)))))
-        .Where(x => x.score > 0).OrderByDescending(x => x.score).Select(x => x.c).ToArray();
+        .Where(x => x.score > 0).OrderByDescending(x => x.score).ThenBy(x=>x.c.Test,StringComparer.Ordinal).Select(x => x.c).ToArray();
 }
 
 static async Task Index(string project, string output)
@@ -73,7 +79,7 @@ static async Task Index(string project, string output)
                     .Select(c => c.ToString()).ToArray();
                 var loc = Path.GetRelativePath(root,tree.FilePath) + ":" + (symbol.Locations[0].GetLineSpan().StartLinePosition.Line+1);
                 var digest = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(method.ToString())));
-                methods[Key(symbol)] = new(symbol.ToString()!,loc,digest,edges,checks,isTest,p.Id == tests.Id);
+                methods[Key(symbol)] = new(symbol.ToString()!,loc,digest,edges,checks,isTest,p.Id == tests.Id, isTest ? method.ToString() : "", isTest ? Extract.From(method,model) : []);
             }
         }
     }
@@ -86,13 +92,13 @@ static async Task Index(string project, string output)
             foreach (var next in target.Calls.Where(methods.ContainsKey).Select(k => methods[k]).Where(m => !m.InTests))
                 paths.Add(new(target.Name,next.Name,next.Location,next.Hash));
         }
-        cards.Add(new(test.Name,test.Location,test.Hash,test.Checks,paths.ToArray()));
+        cards.Add(new(test.Name,test.Location,test.Hash,test.Checks,paths.ToArray(),test.Source,test.Observations));
     }
     if (cards.Count == 0) throw new Exception("No xUnit methods found.");
     File.WriteAllText(output,JsonSerializer.Serialize(cards,new JsonSerializerOptions { WriteIndented = true }));
     Console.WriteLine($"{cards.Count} test methods, {cards.Count(c=>c.Paths.Length>0)} with production calls");
 }
 
-record Method(string Name,string Location,string Hash,string[] Calls,string[] Checks,bool IsTest,bool InTests);
-record Card(string Test,string Location,string Hash,string[] Assertions,Edge[] Paths);
+record Method(string Name,string Location,string Hash,string[] Calls,string[] Checks,bool IsTest,bool InTests,string Source,Observation[] Observations);
+record Card(string Test,string Location,string Hash,string[] Assertions,Edge[] Paths,string Source,Observation[] Observations);
 record Edge(string Via,string Target,string Location,string Hash);
