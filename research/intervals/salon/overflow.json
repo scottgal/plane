@@ -1,0 +1,29 @@
+{
+  "status": "noMatch",
+  "attempts": [
+    {
+      "request": {
+        "operation": "same technician and intersecting half-open appointments",
+        "dayMinutes": 1440,
+        "stride": 2,
+        "maximumTechnician": 2147483647
+      },
+      "requestHash": "c5024d88d48fac2f7d2672982dc7f06052c60fd8683cdf82d31996aa731c7254",
+      "parent": "b444230f1bbf5203b17a8e9613ba5503b23576bb114200160edf077914d172b9",
+      "parentRecipe": "6f8fdea484a7693f5b0959c77a080e6b8abcb81d76af14cd9a70a7f7ec060ac9",
+      "clientHash": "fbef13d31343ab94590be92eb9ed3a429725d91dc4d6b8ee2e62aba08f968bf3",
+      "status": "refuted",
+      "obligation": "projection",
+      "case": [
+        0,
+        0,
+        1,
+        1073741824,
+        0,
+        1
+      ],
+      "expected": "free",
+      "compiled": "overflow"
+    }
+  ]
+}

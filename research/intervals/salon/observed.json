@@ -1,0 +1,43 @@
+{
+  "status": "reused",
+  "attempts": [
+    {
+      "request": {
+        "operation": "same technician and intersecting half-open appointments",
+        "dayMinutes": 1440,
+        "stride": 1,
+        "maximumTechnician": 1023
+      },
+      "requestHash": "fd036d239f6dc731488cac6f6ac8b34460aa0f84c3fbe26fecbaca67cd9cf2e1",
+      "parent": "b444230f1bbf5203b17a8e9613ba5503b23576bb114200160edf077914d172b9",
+      "parentRecipe": "6f8fdea484a7693f5b0959c77a080e6b8abcb81d76af14cd9a70a7f7ec060ac9",
+      "clientHash": "44554fa8afc71ee219c09efb62ec70802c6296bf285a54d06acfb20597c15c19",
+      "status": "refuted",
+      "obligation": "behaviour",
+      "case": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        1
+      ],
+      "expected": "free",
+      "compiled": "clash"
+    },
+    {
+      "request": {
+        "operation": "same technician and intersecting half-open appointments",
+        "dayMinutes": 1440,
+        "stride": 2,
+        "maximumTechnician": 1023
+      },
+      "requestHash": "fde785f2a1036837d230dc8e5bf1997f8bb9623307a28c2416e4d73239e267bb",
+      "parent": "b444230f1bbf5203b17a8e9613ba5503b23576bb114200160edf077914d172b9",
+      "parentRecipe": "6f8fdea484a7693f5b0959c77a080e6b8abcb81d76af14cd9a70a7f7ec060ac9",
+      "clientHash": "18ed33ecb0069fbdbb99a662effd75028d614136402b16f3fa6e27524d728f36",
+      "status": "reused",
+      "compiledCases": 11670
+    }
+  ]
+}

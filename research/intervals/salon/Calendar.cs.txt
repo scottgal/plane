@@ -1,0 +1,25 @@
+using Mostlylucid.Packing.Spatial;
+
+public readonly record struct Appointment(int Technician, int Start, int Duration);
+
+public static class Calendar
+{
+    private const int Stride = STRIDE;
+    private const int MaximumTechnician = MAXIMUM;
+
+    private static PlacedBox Project(Appointment item)
+    {
+        if (item.Start is < 0 or >= 1440 || item.Duration < 1 || item.Duration > 1440 - item.Start
+            || item.Technician < 0 || item.Technician > MaximumTechnician)
+            throw new ArgumentOutOfRangeException(nameof(item));
+
+        return new(new(item.Duration, 1, 1), new(item.Start, checked(Stride * item.Technician), 0));
+    }
+
+    public static bool Clash(Appointment first, Appointment second)
+    {
+        var a = Project(first);
+        var b = Project(second);
+        return PREDICATE;
+    }
+}

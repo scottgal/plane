@@ -4,6 +4,8 @@ Plane is a research experiment in finding, combining and verifying existing sour
 
 Run the examples below from this directory. From the repository root, run `cd research` first. Relative paths to other repositories assume they sit alongside Plane. The frozen protocol in SPIKE-01.md retains the original layout.
 
+[Build a standalone salon client](intervals/README.md#can-a-salon-reuse-the-packing-result) from a previously verified packing expression and check which assumptions transfer.
+
 ## Can two kitchen cupboards touch?
 
 [Four small models](intervals/index.py) of collision detection use integer endpoints on one axis. Each cupboard has positive width. Build [the table](intervals/rows.json) with Z3, then search it with Python alone. The commands below start in research/.

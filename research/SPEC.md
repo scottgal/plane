@@ -457,3 +457,9 @@ Next, can Plane propose a minimal source change for the missing capability, then
 [Khloe's single-edit experiment](intervals/README.md#can-khloe-fill-that-gap-once) found a candidate on proposal sixteen, recovered its model, verified the Y-face contract and ran the packing suite in a temporary checkout. The next identical query retrieved the saved source without launching any tools. This covers one expression in its pinned host.
 
 Next, can a different recipe reuse this implementation when its assumptions fall within the evidence, without requiring the same recipe digest?
+
+## Can a different recipe consume the packing guarantee?
+
+[The salon client](intervals/README.md#can-a-salon-reuse-the-packing-result) reused the stored expression and checked the new caller's projection against the earlier contract. Adjacent technician IDs produced a false collision. Spacing them two units apart worked for IDs up to 1023 but overflowed for unrestricted non-negative Int32 IDs. Both failures replayed. The accepted client passed 11,670 compiled comparisons and ran independently.
+
+Next, can we derive the projection from the two contracts instead of supplying the axes and candidate spacings by hand?

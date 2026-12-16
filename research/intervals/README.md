@@ -216,3 +216,36 @@ python3 -m unittest verify_resolve
 Plane translated each proposal back to a model. The first fifteen disagreed with the required rule. The sixteenth changed the other Y comparison in otherAxis. Z3 found no disagreement for valid inputs. In a temporary checkout of the pinned packing revision the harness replaced the original predicate and ran all 49 tests. It extended the existing packing test with a distinct-position check and 125 unit cube placements calculated from the shared lengths. All passed.
 
 The entry contains the source expression, parent, packing revision, model and contract fingerprints, test count and proposal outcomes. The expression depends on the original types, validation and method context. [Packing licence](generated/packing.LICENSE). Reuse is exact, keyed by revision, recipe evidence and contract. The cache assumes a trusted local directory. Its digest detects accidental changes. It does not certify the issuer or establish that a new runtime satisfies earlier assumptions. The tests check that a failed application run cannot register an entry and that reuse launches no external process.
+
+## Can a salon reuse the packing result?
+
+[The second client](salon.py) asks whether two appointments overlap for the same technician. It uses a single day, whole minutes and half-open intervals. A booking may finish at 1440. The recipe has a different digest from the one that produced the stored C# expression.
+
+From research/intervals, with Python 3, Z3, .NET 10 and the pinned sibling packing checkout described above, run the following. The emitted project can then run independently with .NET 10.
+
+```sh
+dotnet build ../Plane.csproj -c Release
+folder=$(mktemp -d)
+python3 salon.py --emit "$folder/salon"
+printf '0,600,60,0,630,30\n0,600,60,1,600,60\n0,600,60,0,660,60\n' | dotnet run --project "$folder/salon" -c Release
+python3 salon.py --stride 2 --maximum 2147483647
+python3 -m unittest verify_salon
+```
+
+Supply two triples of technician number, start minute and duration per line. The three examples return clash, free and free. The console reads one pair at a time. It does not book appointments.
+
+The [adapter](salon/Calendar.cs.txt) maps time to X, technician number times a spacing to Y, and fixes Z at zero. Depth and height are one. The retrieved predicate counts Y contact as a collision. That makes a difference.
+
+| Mapping | Outcome |
+|---|---|
+| Y = technician | Two one-minute bookings starting at zero for technicians 0 and 1 falsely clash. |
+| Y = 2 × technician, IDs 0 through 1023 | The projection fits and the stored rule agrees with the appointment rule throughout the model. |
+| Y = 2 × technician, all non-negative Int32 IDs | At ID 1,073,741,824 the checked multiplication overflows. |
+
+The search tries spacings one and two. Both counterexamples came from Z3 and replayed in the emitted C#. See [the successful search](salon/observed.json) and [the wider domain](salon/overflow.json). A failed search is limited to the attempted mappings.
+
+The earlier result establishes that the extracted expression implements the packing contract under its bounds. We check its digest, pinned revision, proof status and recovered model. We then ask Z3 whether the projected values can escape those bounds and whether the packing **contract** can disagree with the appointment rule. We never ask Khloe to produce another predicate. The previous application tests do not establish that this caller works.
+
+The harness compiles the new application with the original three records and licence. It compares 11,664 ordered pairs of appointments over eight minutes and three technicians, plus six boundary and invalid cases, with a separate minute-range calculation. Emission requires both the symbolic checks and the compiled comparisons. The client hash covers the source files, project and licence.
+
+The projection and its mathematical model were supplied by hand. The compiled tests help detect discrepancies between them. This is a trusted local corpus, with no independent certificate checker. A direct appointment comparison would be simpler in production. This experiment asks whether evidence can transfer across recipes.
