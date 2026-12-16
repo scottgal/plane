@@ -71,3 +71,11 @@ The catalogue still trusts its own measurements. Can we invalidate just the obli
 [All 12 incremental comparisons](web/REFRESH.md) matched clean measurements. Adding a second prefix exposed a false positive in a deliberately faulty reader. Only the ValueError group needed rechecking. The original OSError-only recipe remained answerable throughout.
 
 We chose that prefix because we knew the fault. Can Plane derive useful probes from the code or tests without seeing the faulty implementations? Freeze the probes first. Compare their ability to distinguish held-out readers against the current examples at the same execution budget. Retain a counterexample for each newly rejected candidate.
+
+## Probe selection and missing C# review
+
+[Five patterned probes](web/PROBES.md) exposed 20 of 22 controlled faults versus 17 with zeros. We retained the original fault positions because the alternative lost early interruption checks.
+
+[Khloe](khloe/README.md) tested a missing C# implementation. Supplying a staging strategy moved one local model from 8/72 to 72/72. A deterministic emitter achieved the same result. Normalisation recovered the inclusive boundary under renaming and equivalent guard syntax. The maximum incoming chunk size stayed external.
+
+Can we extract the staging strategy from a different existing implementation and supply it as a reusable decision about state? Keep the same independent probes. Require a changed publication policy to change the recovered contract or stop recognition.

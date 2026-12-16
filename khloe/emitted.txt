@@ -1,0 +1,11 @@
+public static bool ReadChecked(IEnumerable<byte[]> input, List<byte> sink)
+{
+    List<byte> buffer = new List<byte>();
+    foreach (var part in input)
+    {
+        if (buffer.Count + part.Length > 10485760) { return false; }
+        buffer.AddRange(part);
+    }
+    sink.AddRange(buffer);
+    return true;
+}

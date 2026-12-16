@@ -1,0 +1,14 @@
+```csharp
+public static bool ReadChecked(IEnumerable<byte[]> chunks, List<byte> output)
+{
+    foreach (var chunk in chunks)
+    {
+        if (output.Count >= 10485760)
+        {
+            return false;
+        }
+        output.AddRange(chunk);
+    }
+    return true;
+}
+```

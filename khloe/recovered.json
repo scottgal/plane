@@ -1,0 +1,32 @@
+{
+  "recovered": {
+    "Limit": 10485760
+  },
+  "assumedMaxChunk": 8192,
+  "decisions": [
+    {
+      "Event": 0,
+      "Min": 0,
+      "Max": 10485760,
+      "Action": "retain the bytes privately in order and continue"
+    },
+    {
+      "Event": 0,
+      "Min": 10485761,
+      "Max": 10493952,
+      "Action": "leave output unchanged and return false immediately without another read"
+    },
+    {
+      "Event": 1,
+      "Min": 0,
+      "Max": 10485760,
+      "Action": "append every input byte to output and return true"
+    },
+    {
+      "Event": 2,
+      "Min": 0,
+      "Max": 10485760,
+      "Action": "leave output unchanged and propagate the original IOException instance"
+    }
+  ]
+}

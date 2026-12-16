@@ -1,0 +1,51 @@
+using System.IO;
+
+var limit = 10 * 1024 * 1024;
+var failures = 0;
+var checks = 0;
+foreach (var length in new[] { 0, 1, 8191, 8192, 8193, limit - 1, limit, limit + 1, limit + 8192 })
+foreach (var split in new[] { 8192, 7013 })
+foreach (var interrupt in new[] { false, true })
+foreach (var prior in new[] { 0, 7 })
+{
+    var output = Enumerable.Repeat((byte)255, prior).ToList();
+    var fault = new IOException("limit");
+    var data = new byte[length];
+    new Random(42).NextBytes(data);
+    var consumed = 0;
+    var started = false;
+    var leaked = false;
+    var extra = false;
+    IEnumerable<byte[]> Input()
+    {
+        if (started) throw new InvalidOperationException("multiple enumeration");
+        started = true;
+        while (true)
+        {
+            leaked |= output.Count != prior;
+            if (consumed > limit) extra = true;
+            if (consumed == length) break;
+            var offset = consumed;
+            consumed = Math.Min(length, consumed + split);
+            yield return data[offset..consumed];
+        }
+        if (interrupt) throw fault;
+    }
+
+    var expected = length > limit ? "reject" : interrupt ? "interrupt" : "accept";
+    string actual;
+    try { actual = Candidate.ReadChecked(Input(), output) ? "accept" : "reject"; }
+    catch (Exception ex) { actual = ReferenceEquals(ex, fault) ? "interrupt" : ex.GetType().Name; }
+    var published = expected == "accept" ? data : Array.Empty<byte>();
+    var bytesOk = output.Count == prior + published.Length &&
+        output.Take(prior).All(b => b == 255) &&
+        System.Runtime.InteropServices.CollectionsMarshal.AsSpan(output)[prior..].SequenceEqual(published);
+    checks++;
+    if (expected != actual || leaked || extra || !bytesOk || !started)
+    {
+        failures++;
+        Console.WriteLine($"size={length} split={split} prior={prior} fault={interrupt} expected={expected} actual={actual} bytesOk={bytesOk} earlyPublication={leaked} extraRead={extra}");
+    }
+}
+Console.WriteLine($"{checks - failures}/{checks} passed");
+return failures == 0 ? 0 : 1;

@@ -1,0 +1,2 @@
+After one input byte followed by IOException, the caller can see that byte. Output must remain untouched until enumeration ends normally.
+The limit counts only new input, never prior output. An uneven last chunk can cross the limit before the next iteration. Reject at that chunk even if the iterator would throw next.

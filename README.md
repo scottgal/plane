@@ -1,5 +1,7 @@
 # plane - a very clean tree
 
+[Khloe · Generating C# and recovering the contract](khloe/README.md) · [Comparing reader probes](web/PROBES.md)
+
 [Try the offline recipe lookup](web/REUSE.md) with `python3 web/retrieve.py web/publication.recipe.json`. If the evidence is stale, [refresh the affected checks](web/REFRESH.md) with `python3 web/check_retrieval.py web/state --refresh`.
 
 [Distinguishing identical exceptions and reusing an earlier solution](web/ORIGIN.md)

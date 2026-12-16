@@ -1,0 +1,11 @@
+Write only a C# method inside a static class, without fences, class wrapper, usings or commentary.
+Signature: public static bool ReadChecked(IEnumerable<byte[]> chunks, List<byte> output)
+Available namespaces: System, System.Collections.Generic, System.IO. No LINQ.
+Input is a single-pass sequence of stable byte arrays of length 1 through 8192.
+Output may contain prior bytes. Writes succeed. No external effects.
+Start at zero. Total counts input bytes only, including the current chunk.
+For each event apply the matching rule. End means normal completion including empty input.
+Chunk, inclusive total 0..10485760: retain the bytes privately in order and continue.
+Chunk, inclusive total 10485761..10493952: leave output unchanged and return false immediately without another read.
+End, inclusive total 0..10485760: append every input byte to output and return true.
+IOException, inclusive total 0..10485760: leave output unchanged and propagate the original IOException instance.
