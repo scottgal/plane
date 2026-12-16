@@ -1,0 +1,16 @@
+{
+  "parent": "86a078fc837f18aef0b8b4058e2a0991fbb9dcb62cb1a56b8657e57f5ed12d95",
+  "clientHash": "cf87f7aecee6cba8cc529fc76d7a53e6fcfcae978a43d13628303d44b58f1fa7",
+  "expression": "a == b && s < t + m && t < s + n",
+  "solverChecks": 5,
+  "counterexamples": 4,
+  "compiledCases": 11672,
+  "runtime": ".NET 10.0.5",
+  "calls": 128000,
+  "hits": 32000,
+  "originalBytes": 24576000,
+  "specialisedBytes": 0,
+  "il": {
+    "SameTechnicianAndSharedMinute": "proved"
+  }
+}

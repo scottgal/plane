@@ -270,3 +270,30 @@ The first proposal puts technician numbers on Y. The first two technicians colli
 With the original axes fixed and IDs through 1023, the solver recovers spacing two. With contact counting on every axis, it finds no mapping in this family because back-to-back appointments would collide. Exhausting the iteration budget or getting an unknown answer leaves the search unresolved.
 
 The transformation family and both contracts are still supplied. The search cannot invent a new representation. The symbolic check covers the model. Compiled examples separately exercise the emitted adapter.
+
+## Can the packing machinery disappear?
+
+[Specialisation](specialise.py) starts with the recorded derived salon client. It recovers the packing expression from the catalogue, repeats the adapter checks and confirms the client hash. It then searches for a scalar expression that agrees with the projected packing predicate on valid appointments. Each counterexample rules out other candidates giving the same wrong answer.
+
+The search tries conjunctions of up to three comparisons drawn from nine choices, including technician equality and comparisons of start times with the other start or end. Four counterexamples and five solver checks were sufficient. The shortest matching conjunction in that grammar was
+
+```csharp
+techA == techB && startA < startB + durationB && startB < startA + durationA
+```
+
+Validation still runs before the decision. Valid times sum to at most 1440. The emitted client retains the original licence and drops all three packing record types. The search space and translations are hand-written. This experiment makes no claim of global minimality.
+
+From research/intervals with the prerequisites for the derived salon client, install the pinned verifier locally and emit to a new directory.
+
+```sh
+folder=$(mktemp -d)
+dotnet tool install DotNetProve --version 0.1.6 --tool-path "$folder/tools"
+export PATH="$folder/tools:$PATH"
+python3 specialise.py --emit "$folder/app"
+printf '0,600,60,0,660,30\n0,600,60,0,659,30\n' | dotnet run --project "$folder/app" -c Release
+python3 -m unittest verify_specialise verify_derive verify_salon
+```
+
+The two answers are free and clash. [The compiled proof](salon/Proof.cs.txt) independently compares the later start and earlier end under the appointment bounds. DotNetProve checks the scalar helper compiled into the measurement harness. The [tests](verify_specialise.py) change one strict comparison to inclusive and require a refutation confirmed by compiled replay. The validation, console path and general compilation process remain outside that proof. Both client versions were also compared on 11,672 cases, including invalid inputs and the maximum technician ID.
+
+[Observed on .NET 10.0.5](salon/specialised.json), the [measurement loop](salon/Measure.cs.txt) ran 128,000 valid calls per implementation after warming each up. Each returned 32,000 clashes. Thread allocation was 24,576,000 bytes for the original (192 per call) and zero for the specialised decision path. The measurement excludes console parsing, setup and exceptions. It establishes neither latency nor allocation behaviour on other runtimes.

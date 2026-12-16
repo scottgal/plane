@@ -1,0 +1,21 @@
+using System.Runtime.InteropServices;
+
+var samples = new Appointment[] {
+    new(0, 0, 1), new(1, 0, 1), new(0, 1, 5), new(0, 0, 3),
+    new(int.MaxValue, 600, 60), new(int.MaxValue, 630, 60),
+    new(2, 0, 1440), new(2, 1439, 1)
+};
+
+void Measure(Func<Appointment,Appointment,bool> clash)
+{
+    for (int i = 0; i < 20000; i++) clash(samples[i & 7], samples[(i >> 3) & 7]);
+    int hits = 0;
+    long start = GC.GetAllocatedBytesForCurrentThread();
+    for (int i = 0; i < 128000; i++)
+        if (clash(samples[i & 7], samples[(i >> 3) & 7])) hits++;
+    long allocated = GC.GetAllocatedBytesForCurrentThread() - start;
+    Console.WriteLine($"{allocated} {hits}");
+}
+Console.WriteLine(RuntimeInformation.FrameworkDescription);
+Measure(Original.Clash);
+Measure(Calendar.Clash);

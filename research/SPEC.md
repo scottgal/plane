@@ -469,3 +469,9 @@ Next, can we derive the projection from the two contracts instead of supplying t
 [Counterexample-guided projection search](intervals/README.md#can-plane-derive-the-appointment-mapping) chooses an axis permutation and positive spacing. Holding Y constant and assigning technician IDs to Z removed the previous overflow while preserving the packing expression. The derived client worked for the largest non-negative Int32 IDs. The same search recovered spacing two when forced to use the old axes on the smaller domain.
 
 Next, can we eliminate the record allocations and redundant constant-axis comparisons in the emitted client while independently checking that specialisation preserves the recipe?
+
+## Can specialisation remove the representation we used to find a solution?
+
+[Scalar specialisation](intervals/README.md#can-the-packing-machinery-disappear) recovered a three-comparison appointment predicate from the projected packing calculation. The emitted client needs no packing records. DotNetProve proved the compiled decision under valid inputs and replayed a refutation for an inclusive boundary edit. On this workload measured allocation fell from 192 to zero bytes per call.
+
+Next, can the catalogue retrieve this scalar implementation directly for another compatible schedule, retaining its derivation and the bounds that made the arithmetic valid?
