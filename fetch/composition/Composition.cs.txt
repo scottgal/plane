@@ -1,0 +1,56 @@
+// Summarise a normal return from StageAsync. Exceptions leave the call site.
+static class Connection
+{
+    public static bool Allow(bool complete, int bytes, long declared, bool matches) =>
+        /*CALL*/;
+}
+
+static class Composition
+{
+    [Prove]
+    static bool ReaderDomain(int size)
+    {
+        Prove.Assume(size > 0 && size <= Download.Width);
+        return size <= 8192 && Download.Limit == 10485760;
+    }
+
+    [Prove]
+    static bool ReaderStep(int count, int size)
+    {
+        Prove.Assume(count >= 0 && count <= Download.Limit && size > 0 && size <= Download.Width);
+        return Download.Reject(count, size) || (count + size >= 0 && count + size <= Download.Limit);
+    }
+
+    [Prove]
+    static bool Publication(bool complete, int bytes, long declared, bool matches)
+    {
+        Prove.Assume(bytes >= 0 && bytes <= 10485760 && declared >= -1 && declared <= 10485760);
+        var required = complete && matches && (declared < 0 || declared == bytes);
+        return Connection.Allow(complete, bytes, declared, matches) == required;
+    }
+
+    // Parent sees only the child contracts. Consider the last positive read
+    // followed by EOF if accepted. A rejected chunk leaves the old count.
+    [Prove]
+    static bool FromContracts(int count, int size, long declared, bool matches,
+                              bool rejected, bool allowed)
+    {
+        Prove.Assume(count >= 0 && count <= 10485760 && size > 0 && size <= 8192);
+        Prove.Assume(declared >= -1 && declared <= 10485760);
+        Prove.Assume(rejected == (size > 10485760 - count));
+        var staged = rejected ? count : count + size;
+        Prove.Assume(allowed == (!rejected && matches && (declared < 0 || declared == staged)));
+        var total = (long)count + size;
+        return staged >= 0 && staged <= 10485760 &&
+               allowed == (total <= 10485760 && matches && (declared == -1 || declared == total));
+    }
+
+    [Prove]
+    static bool Oversize(int count, int size)
+    {
+        Prove.Assume(count >= 0 && count <= Download.Limit && size > 0 && size <= Download.Width);
+        Prove.Assume(size > Download.Limit - count);
+        // Unknown Content-Length and no digest pin. The staging result alone must veto release.
+        return Download.Reject(count, size) && !Connection.Allow(false, count, -1, true);
+    }
+}

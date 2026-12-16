@@ -60,3 +60,7 @@ pwsh -NoProfile -File fetch/prove.ps1
 ### Can a recipe select a native build?
 
 [Replay the buffer experiment](trial/README.md) to see which generated fetch client fits a staging allocation budget and how to export the measured binary.
+
+### Do verified components compose?
+
+[The publication experiment](composition/README.md) keeps both predicates intact and breaks their connections. All four component checks pass in each build. The parent catches three different errors.

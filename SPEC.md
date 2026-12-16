@@ -137,3 +137,7 @@ Next, hold the model and contract fixed. Compare a second attempt with no guidan
 [Two matched retries](khloe/gap/README.md#can-the-smaller-model-repair-its-own-code) produced no acceptable model repair. One fixed the supplied input and regressed on the wider grid. A bounded search used the same witnesses and four further refutations to select a proved expression. The second historical witness eliminated no extra candidates.
 
 Next, compare a solver's first witness with a witness chosen to separate the remaining candidates. Freeze the family and order. Count distinct candidates eliminated and solver calls to the first proved implementation. Repeat with both correct widened forms removed to check that selection can report exhaustion.
+
+## Can a parent rely on two checked children?
+
+[The composition spike](fetch/composition/README.md) adds explicit obligations for the reader's bounds, the release adapter and their joint decision. Three faulty callers passed every leaf check and failed at the parent. The next unresolved link is the staging summary itself. Can we extract it from the async reader and detect a wrong completion flag without hand-writing the assumption?

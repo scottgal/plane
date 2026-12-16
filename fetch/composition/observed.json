@@ -1,0 +1,148 @@
+{
+  "corelib": "11.0.0",
+  "runs": {
+    "original": {
+      "assembly": "0c3bf3618a488ead4ff615e043873dd43d408f1f21de2e3495323e71e86dec94",
+      "checks": {
+        "ReaderDomain": "proved",
+        "ReaderStep": "proved",
+        "Publication": "proved",
+        "FromContracts": "proved",
+        "Oversize": "proved",
+        "Step": "proved",
+        "IncompleteNeverPublishes": "proved",
+        "CorruptionNeverPublishes": "proved",
+        "LengthAndLimit": "proved"
+      },
+      "groups": {
+        "reader": "proved",
+        "release": "proved",
+        "fetchDecision": "proved"
+      },
+      "witnesses": [],
+      "loopback": [
+        {
+          "status": "published",
+          "targetBytes": 11
+        },
+        {
+          "status": "digest-mismatch",
+          "targetBytes": 8
+        },
+        {
+          "status": "oversize",
+          "targetBytes": 8
+        }
+      ]
+    },
+    "ignoreCompletion": {
+      "assembly": "b739903d8bdcd32fd87ef8391d3c2bf330977e31c0f9e1564ef87c4aec62fb07",
+      "checks": {
+        "ReaderDomain": "proved",
+        "ReaderStep": "proved",
+        "Publication": "refuted",
+        "FromContracts": "proved",
+        "Oversize": "refuted",
+        "Step": "proved",
+        "IncompleteNeverPublishes": "proved",
+        "CorruptionNeverPublishes": "proved",
+        "LengthAndLimit": "proved"
+      },
+      "groups": {
+        "reader": "proved",
+        "release": "refuted",
+        "fetchDecision": "refuted"
+      },
+      "witnesses": [
+        "returns false at Composition::Publication when complete = false, bytes = 0 (0x0), declared = 0 (0x0), matches = true",
+        "returns false at Composition::Oversize when count = 10483874 (0x9FF8A2), size = 4505 (0x1199)"
+      ],
+      "loopback": [
+        {
+          "status": "published",
+          "targetBytes": 11
+        },
+        {
+          "status": "digest-mismatch",
+          "targetBytes": 8
+        },
+        {
+          "status": "published",
+          "targetBytes": 10485760
+        }
+      ]
+    },
+    "ignoreDigest": {
+      "assembly": "8272333f1570e857602bb0c2e48351635326656075d28131c981ddb41ab4570b",
+      "checks": {
+        "ReaderDomain": "proved",
+        "ReaderStep": "proved",
+        "Publication": "refuted",
+        "FromContracts": "proved",
+        "Oversize": "proved",
+        "Step": "proved",
+        "IncompleteNeverPublishes": "proved",
+        "CorruptionNeverPublishes": "proved",
+        "LengthAndLimit": "proved"
+      },
+      "groups": {
+        "reader": "proved",
+        "release": "refuted",
+        "fetchDecision": "refuted"
+      },
+      "witnesses": [
+        "returns false at Composition::Publication when complete = true, bytes = 0 (0x0), declared = -1 (0xFFFFFFFFFFFFFFFF), matches = false"
+      ],
+      "loopback": [
+        {
+          "status": "published",
+          "targetBytes": 11
+        },
+        {
+          "status": "published",
+          "targetBytes": 11
+        },
+        {
+          "status": "oversize",
+          "targetBytes": 8
+        }
+      ]
+    },
+    "denyAll": {
+      "assembly": "ffeeea7d55de85cbc2bb7bef31b81406e48d0244aa9fdd5fd3f190d94fb6a934",
+      "checks": {
+        "ReaderDomain": "proved",
+        "ReaderStep": "proved",
+        "Publication": "refuted",
+        "FromContracts": "proved",
+        "Oversize": "proved",
+        "Step": "proved",
+        "IncompleteNeverPublishes": "proved",
+        "CorruptionNeverPublishes": "proved",
+        "LengthAndLimit": "proved"
+      },
+      "groups": {
+        "reader": "proved",
+        "release": "refuted",
+        "fetchDecision": "refuted"
+      },
+      "witnesses": [
+        "returns false at Composition::Publication when complete = true, bytes = 0 (0x0), declared = -1 (0xFFFFFFFFFFFFFFFF), matches = true"
+      ],
+      "loopback": [
+        {
+          "status": "truncated",
+          "targetBytes": 8
+        },
+        {
+          "status": "digest-mismatch",
+          "targetBytes": 8
+        },
+        {
+          "status": "oversize",
+          "targetBytes": 8
+        }
+      ]
+    }
+  }
+}
