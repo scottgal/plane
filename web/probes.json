@@ -1,0 +1,73 @@
+{
+  "readerHash": "d95ccee235fa49b48fb4d2c7f3845de6040a96d70944fb7d2097468f6610b57b",
+  "testHash": "952caf0b61ab0afe45edb2fad6e6202ac84d4164ab1c026658c30ff563090a18",
+  "guard": "3f4d861b4fac50d0cbd1ef574504515fd2cffdfb5c3898d8ae24559dc26219e9",
+  "limit": 10485760,
+  "cap": 8192,
+  "current": [
+    [
+      10485760,
+      null
+    ],
+    [
+      10485761,
+      null
+    ],
+    [
+      3,
+      "OSError"
+    ],
+    [
+      3,
+      "ValueError"
+    ],
+    [
+      8192,
+      "ValueError"
+    ]
+  ],
+  "derived": [
+    [
+      0,
+      null
+    ],
+    [
+      10485760,
+      null
+    ],
+    [
+      10485761,
+      null
+    ],
+    [
+      10485759,
+      "OSError"
+    ],
+    [
+      10485760,
+      "ValueError"
+    ]
+  ],
+  "arms": {
+    "current": [
+      "current",
+      "zeros",
+      "full"
+    ],
+    "sizesOnly": [
+      "derived",
+      "zeros",
+      "full"
+    ],
+    "payloadOnly": [
+      "current",
+      "pattern",
+      "full"
+    ],
+    "combined": [
+      "derived",
+      "pattern",
+      "shortFirst"
+    ]
+  }
+}
