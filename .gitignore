@@ -1,0 +1,7 @@
+bin/
+obj/
+*.index.json
+
+.DS_Store
+__pycache__/
+.idea/

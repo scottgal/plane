@@ -1,0 +1,14 @@
+[
+  "When a booking changes on a calendar I have filtered out, can I keep the current view and still move past that event in the update feed?",
+  "Can we enforce an eleven-hour break between consecutive shifts for each employee?",
+  "If the customer's favourite stylist is available later in the day, show that slot ahead of an earlier opening with someone else.",
+  "When one team changes its shift requests, reuse the proven schedules for independent teams whose inputs stayed the same.",
+  "Let managers lower a room's capacity below the number of places already booked and keep all those bookings active.",
+  "I need to draw a day view of selected rooms. Return bookings that overlap the day with their original start and finish times so the browser can clip them.",
+  "Can the rota spread weekend duties evenly among qualified employees over the month?",
+  "If someone edits a visible booking while I'm loading the next page, tell me to refresh so I don't combine pages from different versions.",
+  "When assigning a shift, check that the worker has the required skills and has no overlapping reservation.",
+  "Let a single highly preferred appointment win even when that means fitting fewer customers into the schedule.",
+  "When I zoom out to hourly intervals, show the lowest and highest spare capacity in each hour and cap how many cells the query may inspect.",
+  "If my calendar has been offline long enough for older changes to be discarded, tell me to reload just the visible window."
+]
