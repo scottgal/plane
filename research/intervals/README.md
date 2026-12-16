@@ -840,3 +840,30 @@ python3 fallback.py > "$folder/fresh.json"
 python3 fallback.py --emit "$folder/app"
 python3 -m unittest verify_fallback
 ```
+
+## How expensive is choosing a search?
+
+[Replay](replay_cost.py) takes the six saved workloads and their decisions from the fallback experiment. Before timing, it checks each policy against the saved choices and every search against the expected duplicate indices. It then separates two questions.
+
+* **What did the choices cost?** One compiled loop executes each plan, reading one recorded choice per block of 32 imports. A fourth label repeats the pooled choices with an independent copy of the plan.
+* **What did deciding cost?** Each policy reads the known results, counts hits and updates its forecast. The timed loop includes reading the decision and accumulating a checksum. It processes 128 copies of the stream with fresh policy instances allocated before timing.
+
+Local ns per import, median of three runs with 15 shuffled timed passes each. The last column is the largest absolute difference between pooled and replica timings within any one run.
+
+| History and ending | Prefix plan | Dictionary plan | Pooled plan | Replica | Pooled decision loop | Largest replica gap |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rare, low | 1318 | 1305 | 1319 | 1315 | 1.79 | 14 |
+| Rare, high | 1111 | 1112 | 1111 | 1107 | 1.69 | 5 |
+| Frequent, low | 1045 | 1100 | 1038 | 1037 | 1.87 | 211 |
+| Frequent, high | 841 | 888 | 840 | 839 | 1.74 | 3 |
+| Changing, low | 1257 | 1282 | 1258 | 1259 | 1.85 | 15 |
+| Changing, high | 1049 | 1062 | 1038 | 1029 | 1.71 | 48 |
+
+Frequent-high gives a useful check. Prefix and pooled made identical decisions and both beat the dictionary in every run. Frequent-low shows why saving individual runs matters. The pooled and replica medians differ by 0.477 ns. In run two the identical plans differed by 210.655 ns.
+
+The decision loops across all three policies had medians of 1.61 to 1.93 ns. Adding those figures to replay times would give a misleading estimate of live performance. Replay pays for plan lookup and the separate decision loop reads an array of known results. The [recorded runs](performance/replay-cost.json) give us little reason to attribute the earlier large differences to scoring alone.
+
+```sh
+python3 replay_cost.py > "$(mktemp)"
+python3 -m unittest verify_replay_cost
+```

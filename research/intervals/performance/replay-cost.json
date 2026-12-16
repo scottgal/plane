@@ -1,0 +1,266 @@
+{
+  "parent": "daccf471b0401900608ceedbcb6168d012c40da2cba3612b244e6d93e1301cb2",
+  "filesHash": "421f234c97467393532dd91115f483e016f13e0a5f431f8421996510dec48812",
+  "programHash": "1443cd8e06421659b8cfc2099375682da61d53e52b936b21352d42a161c5117f",
+  "tieredCompilation": false,
+  "streams": {
+    "rare-low": {
+      "runs": [
+        {
+          "prefix": 1306.532,
+          "dictionary": 1304.666,
+          "pooled": 1325.716,
+          "replica": 1314.692,
+          "scorePrefix": 1.785,
+          "scoreDictionary": 1.77,
+          "scorePooled": 1.793
+        },
+        {
+          "prefix": 1318.034,
+          "dictionary": 1297.157,
+          "pooled": 1318.902,
+          "replica": 1309.657,
+          "scorePrefix": 1.77,
+          "scoreDictionary": 1.747,
+          "scorePooled": 1.776
+        },
+        {
+          "prefix": 1325.911,
+          "dictionary": 1328.364,
+          "pooled": 1317.904,
+          "replica": 1331.879,
+          "scorePrefix": 1.787,
+          "scoreDictionary": 1.755,
+          "scorePooled": 1.786
+        }
+      ],
+      "ns": {
+        "prefix": 1318.034,
+        "dictionary": 1304.666,
+        "pooled": 1318.902,
+        "replica": 1314.692,
+        "scorePrefix": 1.785,
+        "scoreDictionary": 1.755,
+        "scorePooled": 1.786
+      },
+      "replicaGap": 4.21,
+      "worstRunGap": 13.975
+    },
+    "rare-high": {
+      "runs": [
+        {
+          "prefix": 1130.426,
+          "dictionary": 1111.871,
+          "pooled": 1111.827,
+          "replica": 1107.899,
+          "scorePrefix": 1.642,
+          "scoreDictionary": 1.691,
+          "scorePooled": 1.694
+        },
+        {
+          "prefix": 1111.198,
+          "dictionary": 1108.767,
+          "pooled": 1110.633,
+          "replica": 1106.858,
+          "scorePrefix": 1.686,
+          "scoreDictionary": 1.585,
+          "scorePooled": 1.615
+        },
+        {
+          "prefix": 1106.684,
+          "dictionary": 1123.503,
+          "pooled": 1101.345,
+          "replica": 1106.336,
+          "scorePrefix": 1.659,
+          "scoreDictionary": 1.608,
+          "scorePooled": 1.689
+        }
+      ],
+      "ns": {
+        "prefix": 1111.198,
+        "dictionary": 1111.871,
+        "pooled": 1110.633,
+        "replica": 1106.858,
+        "scorePrefix": 1.659,
+        "scoreDictionary": 1.608,
+        "scorePooled": 1.689
+      },
+      "replicaGap": 3.775,
+      "worstRunGap": 4.991
+    },
+    "frequent-low": {
+      "runs": [
+        {
+          "prefix": 1044.879,
+          "dictionary": 1066.862,
+          "pooled": 1035.807,
+          "replica": 1024.523,
+          "scorePrefix": 1.806,
+          "scoreDictionary": 1.843,
+          "scorePooled": 1.827
+        },
+        {
+          "prefix": 1459.289,
+          "dictionary": 1383.095,
+          "pooled": 1520.247,
+          "replica": 1309.592,
+          "scorePrefix": 2.923,
+          "scoreDictionary": 2.646,
+          "scorePooled": 2.379
+        },
+        {
+          "prefix": 1042.86,
+          "dictionary": 1100.021,
+          "pooled": 1037.695,
+          "replica": 1037.218,
+          "scorePrefix": 1.827,
+          "scoreDictionary": 1.925,
+          "scorePooled": 1.865
+        }
+      ],
+      "ns": {
+        "prefix": 1044.879,
+        "dictionary": 1100.021,
+        "pooled": 1037.695,
+        "replica": 1037.218,
+        "scorePrefix": 1.827,
+        "scoreDictionary": 1.925,
+        "scorePooled": 1.865
+      },
+      "replicaGap": 0.477,
+      "worstRunGap": 210.655
+    },
+    "frequent-high": {
+      "runs": [
+        {
+          "prefix": 817.904,
+          "dictionary": 875.89,
+          "pooled": 840.343,
+          "replica": 839.366,
+          "scorePrefix": 1.67,
+          "scoreDictionary": 1.698,
+          "scorePooled": 1.771
+        },
+        {
+          "prefix": 840.951,
+          "dictionary": 890.191,
+          "pooled": 829.406,
+          "replica": 829.514,
+          "scorePrefix": 1.718,
+          "scoreDictionary": 1.723,
+          "scorePooled": 1.617
+        },
+        {
+          "prefix": 856.293,
+          "dictionary": 887.543,
+          "pooled": 843.294,
+          "replica": 840.755,
+          "scorePrefix": 1.705,
+          "scoreDictionary": 1.784,
+          "scorePooled": 1.74
+        }
+      ],
+      "ns": {
+        "prefix": 840.951,
+        "dictionary": 887.543,
+        "pooled": 840.343,
+        "replica": 839.366,
+        "scorePrefix": 1.705,
+        "scoreDictionary": 1.723,
+        "scorePooled": 1.74
+      },
+      "replicaGap": 0.977,
+      "worstRunGap": 2.539
+    },
+    "changing-low": {
+      "runs": [
+        {
+          "prefix": 1263.043,
+          "dictionary": 1288.954,
+          "pooled": 1257.617,
+          "replica": 1258.529,
+          "scorePrefix": 1.822,
+          "scoreDictionary": 1.849,
+          "scorePooled": 1.856
+        },
+        {
+          "prefix": 1253.494,
+          "dictionary": 1274.544,
+          "pooled": 1270.964,
+          "replica": 1255.62,
+          "scorePrefix": 1.766,
+          "scoreDictionary": 1.788,
+          "scorePooled": 1.793
+        },
+        {
+          "prefix": 1256.532,
+          "dictionary": 1282.096,
+          "pooled": 1254.362,
+          "replica": 1260.894,
+          "scorePrefix": 1.83,
+          "scoreDictionary": 1.783,
+          "scorePooled": 1.849
+        }
+      ],
+      "ns": {
+        "prefix": 1256.532,
+        "dictionary": 1282.096,
+        "pooled": 1257.617,
+        "replica": 1258.529,
+        "scorePrefix": 1.822,
+        "scoreDictionary": 1.788,
+        "scorePooled": 1.849
+      },
+      "replicaGap": 0.912,
+      "worstRunGap": 15.344
+    },
+    "changing-high": {
+      "runs": [
+        {
+          "prefix": 1013.303,
+          "dictionary": 1062.023,
+          "pooled": 1037.999,
+          "replica": 1018.989,
+          "scorePrefix": 1.668,
+          "scoreDictionary": 1.691,
+          "scorePooled": 1.584
+        },
+        {
+          "prefix": 1048.828,
+          "dictionary": 1049.154,
+          "pooled": 1025.021,
+          "replica": 1029.102,
+          "scorePrefix": 1.653,
+          "scoreDictionary": 1.674,
+          "scorePooled": 1.706
+        },
+        {
+          "prefix": 1146.81,
+          "dictionary": 1243.403,
+          "pooled": 1223.872,
+          "replica": 1175.651,
+          "scorePrefix": 1.684,
+          "scoreDictionary": 1.713,
+          "scorePooled": 1.724
+        }
+      ],
+      "ns": {
+        "prefix": 1048.828,
+        "dictionary": 1062.023,
+        "pooled": 1037.999,
+        "replica": 1029.102,
+        "scorePrefix": 1.668,
+        "scoreDictionary": 1.691,
+        "scorePooled": 1.706
+      },
+      "replicaGap": 8.897,
+      "worstRunGap": 48.221
+    }
+  },
+  "environment": {
+    "runtime": ".NET 10.0.5",
+    "os": "macOS 27.2.0",
+    "architecture": "Arm64"
+  },
+  "digest": "04d4161cb15418e1e944df2cc65a2203ddc032d2faf9f45d37d9aeb26be5afb8"
+}

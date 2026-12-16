@@ -1,0 +1,73 @@
+var trace = new[] { TRACE };
+var rows = inputs.ToArray();
+var results = expected.ToArray();
+var plans = new Dictionary<string,bool[]>();
+var prefix = new Guarded();
+var dictionary = new DictionaryGuard();
+var pooled = new PooledGuard();
+for (int i = 0; i < rows.Length; i++)
+{
+    string block = trace[i / 32];
+    if (prefix.UsePrefix != (block[2] == 'P') || dictionary.UsePrefix != (block[3] == 'P') ||
+        pooled.UsePrefix != (block[4] == 'P')) throw new Exception($"Decision mismatch at {i}");
+    prefix.Observe(results[i]);
+    dictionary.Observe(results[i]);
+    pooled.Observe(results[i]);
+}
+
+string[] names = { "prefix", "dictionary", "pooled", "replica" };
+foreach (string name in names)
+{
+    int column = name switch { "prefix" => 2, "dictionary" => 3, _ => 4 };
+    var plan = trace.Select(block => block[column] == 'P').ToArray();
+    plans.Add(name, plan);
+    for (int i = 0; i < rows.Length; i++)
+        if (Run(rows[i], plan[i / 32]) != results[i]) throw new Exception($"Result mismatch at {i}");
+}
+
+static (int,int)? Run(string[] values, bool usePrefix) =>
+    usePrefix ? PooledGuard.Shortcut(values) : Search.Find(values);
+
+[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+static int Replay(string[][] rows, bool[] plan)
+{
+    int checksum = 0;
+    for (int i = 0; i < rows.Length; i++)
+        checksum += Run(rows[i], plan[i / 32])?.Item2 ?? -1;
+    return checksum;
+}
+
+POLICY_LOOPS
+
+var order = new List<string>(names) { "scorePrefix", "scoreDictionary", "scorePooled" }.ToArray();
+var times = order.ToDictionary(key => key, _ => new List<double>());
+var random = new Random(SHUFFLE_SEED);
+for (int round = -3; round < 15; round++)
+{
+    random.Shuffle(order);
+    foreach (string name in order)
+    {
+        double elapsed;
+        if (plans.TryGetValue(name, out var plan))
+        {
+            long begin = Stopwatch.GetTimestamp();
+            int checksum = Replay(rows, plan);
+            elapsed = (Stopwatch.GetTimestamp() - begin) * 1e9 / Stopwatch.Frequency / rows.Length;
+            GC.KeepAlive(checksum);
+        }
+        else
+        {
+            elapsed = name switch {
+                "scorePrefix" => ScoreGuarded(results),
+                "scoreDictionary" => ScoreDictionaryGuard(results),
+                _ => ScorePooledGuard(results)
+            };
+        }
+        if (round >= 0) times[name].Add(elapsed);
+    }
+}
+Console.WriteLine(JsonSerializer.Serialize(new {
+    runtime = RuntimeInformation.FrameworkDescription, os = RuntimeInformation.OSDescription,
+    architecture = RuntimeInformation.ProcessArchitecture.ToString(),
+    ns = times.ToDictionary(x => x.Key, x => Math.Round(x.Value.Order().ElementAt(7),3))
+}));

@@ -1,0 +1,17 @@
+static double ScoreCLASS((int,int)?[] results)
+{
+    var policies = Enumerable.Range(0,128).Select(_ => new CLASS()).ToArray();
+    int checksum = 0;
+    long begin = Stopwatch.GetTimestamp();
+    foreach (var policy in policies)
+    {
+        foreach (var result in results)
+        {
+            if (policy.UsePrefix) checksum++;
+            policy.Observe(result);
+        }
+    }
+    long end = Stopwatch.GetTimestamp();
+    GC.KeepAlive(checksum);
+    return (end - begin) * 1e9 / Stopwatch.Frequency / results.Length / policies.Length;
+}

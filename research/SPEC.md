@@ -581,3 +581,9 @@ Next, how much does the fallback matter? Hold the pause rule fixed and compare f
 [Fallback selection](intervals/README.md#which-search-should-run-while-forecasts-are-unreliable) used the preceding 64 completed imports to choose a search during a pause. It tracked a change in the mix, but won only two of six synthetic streams by median time. Two clients making identical search choices differed by up to 56 ns per import in the two matching cases. These timings give insufficient evidence to adopt pooling.
 
 Next, can we isolate the cost of the choices? Replay recorded decisions through one compiled search loop, include identical traces under different labels to estimate timing variation, and measure the cost of making the decisions separately.
+
+## How much time goes into deciding?
+
+[Replaying saved choices](intervals/README.md#how-expensive-is-choosing-a-search) through one search loop put the cost of executing those plans between 839 and 1,319 ns per import across the workload medians. Scoring known results separately took 1.61 to 1.93 ns. On frequent-low, identical traces differed by 0.477 ns in the aggregate and 210.655 ns in one run. Keep individual runs alongside medians. The experiment leaves the recipe selector unchanged.
+
+Next, can Plane recognise an inconclusive comparison? Record paired timings per round and test whether a decision rule can abstain on identical plans while still distinguishing materially different workloads.
