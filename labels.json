@@ -1,0 +1,139 @@
+[
+  {
+    "status": "supported",
+    "symbols": [
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.GetBlockChanges(Mostlylucid.Packing.Calendar.BlockViewToken, int)",
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.View(Microsoft.Data.Sqlite.SqliteConnection, Microsoft.Data.Sqlite.SqliteTransaction, Mostlylucid.Packing.Calendar.Period, string[])",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.GetBlockChanges(Mostlylucid.Packing.Calendar.BlockViewToken, int)"
+    ],
+    "tests": [
+      "Mostlylucid.Packing.Tests.ProjectionTests.UnrelatedWritesDoNotChangeTheViewportRevisionAndTransitionsProduceUpsertsAndTombstones()"
+    ],
+    "reason": "View filters the revision by resource and time while advancing the global cursor. GetBlockChanges returns an empty current delta for unrelated writes. The test uses another time window. SQL also excludes other resources."
+  },
+  {
+    "status": "unknown",
+    "symbols": [],
+    "tests": [],
+    "reason": "Rota constraints cover only the occupied shift slots. There is no built-in minimum rest setting. Callers could construct separate packing conflicts for incompatible pairs."
+  },
+  {
+    "status": "supported",
+    "symbols": [
+      "Mostlylucid.Packing.Calendar.CalendarSpace.Query()",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.Search(System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.Period>, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.BookingRequest>, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.MatchCriterion>, int, Mostlylucid.Packing.Calendar.SearchCursor?, int)",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.Build(System.DateTimeOffset, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.BookingRequest>, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.Period>, System.Collections.Generic.IReadOnlyDictionary<(string Request, string Role), string>, long)",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.FindBest(System.DateTimeOffset, System.DateTimeOffset, System.TimeSpan, Mostlylucid.Packing.Calendar.BookingRequirements)",
+      "Mostlylucid.Packing.Calendar.Criteria.Preference",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.Find"
+    ],
+    "tests": [],
+    "reason": "Query defaults to descending preference then ascending start. Build awards points for preferred resources. Search orders feasible matches accordingly, subject to candidate limits. No test directly compares those slots."
+  },
+  {
+    "status": "supported",
+    "symbols": [
+      "Mostlylucid.Packing.Planning.IncrementalPackingSolver.SolveWithStatistics(Mostlylucid.Packing.Planning.PackingProblem, System.TimeSpan, System.Threading.CancellationToken)",
+      "Mostlylucid.Packing.Planning.IncrementalPackingSolver.Solve(Mostlylucid.Packing.Planning.PackingProblem, System.TimeSpan, System.Threading.CancellationToken)",
+      "Mostlylucid.Packing.Planning.IncrementalPackingSolver.Partition(Mostlylucid.Packing.Planning.PackingProblem, System.Threading.CancellationToken)",
+      "Mostlylucid.Packing.Planning.IncrementalPackingSolver.Fingerprint(Mostlylucid.Packing.Planning.PackingProblem, Mostlylucid.Packing.Planning.IncrementalPackingSolver.Component)"
+    ],
+    "tests": [
+      "Mostlylucid.Packing.Tests.IncrementalPackingTests.ANewSharedResourceMergesComponentsAndRemovingItSplitsThem()",
+      "Mostlylucid.Packing.Tests.IncrementalPackingTests.CapacityChangeResolvesOneComponentAndRefreshesSnapshotMetadata()",
+      "Mostlylucid.Packing.Tests.IncrementalPackingTests.ChangedUtilityInvalidatesItsComponentAndRequiredRequestsCanInvalidateTheWholePlan()",
+      "Mostlylucid.Packing.Tests.IncrementalPackingTests.FeasibleAndUnknownResultsAreSearchedAgain()"
+    ],
+    "reason": "Inject and retain an incremental solver for rota plans. It partitions by shared constraints and reuses matching optimal or infeasible components. Feasible and unknown outcomes are searched again. Tests exercise the solver independently of rota."
+  },
+  {
+    "status": "contradicted",
+    "symbols": [
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.SetCapacity(System.Guid, string, Mostlylucid.Packing.Calendar.Period, int)"
+    ],
+    "tests": [
+      "Mostlylucid.Packing.Tests.CalendarTests.CapacityEditsPreserveExistingCommitmentsAndThenReflectAbsence()"
+    ],
+    "reason": "SetCapacity rejects reductions below current use with CapacityInUse. The test succeeds only after releasing the hold."
+  },
+  {
+    "status": "supported",
+    "symbols": [
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.GetBlocks(Mostlylucid.Packing.Calendar.Period, System.Collections.Generic.IReadOnlyList<string>, int)",
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.GetBlockPage(Mostlylucid.Packing.Calendar.Period, System.Collections.Generic.IReadOnlyList<string>, int, Mostlylucid.Packing.Calendar.BlockPageCursor?)",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.GetBlocks(System.DateTimeOffset, System.DateTimeOffset, System.Collections.Generic.IReadOnlyList<string>, int)",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.GetBlockPage(System.DateTimeOffset, System.DateTimeOffset, System.Collections.Generic.IReadOnlyList<string>, int, Mostlylucid.Packing.Calendar.BlockPageCursor?)",
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.ReadBlock(Microsoft.Data.Sqlite.SqliteDataReader)"
+    ],
+    "tests": [
+      "Mostlylucid.Packing.Tests.ProjectionTests.KeysetPagesReturnEveryBlockOnceAtOneRevision()"
+    ],
+    "reason": "Both SQLite reads select active demand blocks by resource and strict interval overlap and preserve stored endpoints. These are per-resource intervals. The paging test covers retrieval and ordering but does not assert unclipped boundaries."
+  },
+  {
+    "status": "unknown",
+    "symbols": [],
+    "tests": [],
+    "reason": "The rota model scores preferred employees and start times. It exposes no monthly weekend totals or workload balancing objective."
+  },
+  {
+    "status": "supported",
+    "symbols": [
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.GetBlockPage(Mostlylucid.Packing.Calendar.Period, System.Collections.Generic.IReadOnlyList<string>, int, Mostlylucid.Packing.Calendar.BlockPageCursor?)",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.GetBlockPage(System.DateTimeOffset, System.DateTimeOffset, System.Collections.Generic.IReadOnlyList<string>, int, Mostlylucid.Packing.Calendar.BlockPageCursor?)",
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.View(Microsoft.Data.Sqlite.SqliteConnection, Microsoft.Data.Sqlite.SqliteTransaction, Mostlylucid.Packing.Calendar.Period, string[])"
+    ],
+    "tests": [
+      "Mostlylucid.Packing.Tests.ProjectionTests.ARelevantWriteRequiresRestartingPaginationButAnUnrelatedWriteDoesNot()"
+    ],
+    "reason": "GetBlockPage returns ResnapshotRequired when the relevant revision exceeds the prior page cursor. The test distinguishes visible and unrelated writes."
+  },
+  {
+    "status": "supported",
+    "symbols": [
+      "Mostlylucid.Packing.Calendar.RotaSpace.Fits(string, Mostlylucid.Packing.Calendar.Period, Mostlylucid.Packing.Calendar.ShiftRequirements)",
+      "Mostlylucid.Packing.Calendar.RotaSpace.Plan(System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.ShiftRequest>, System.TimeSpan, System.Threading.CancellationToken)",
+      "Mostlylucid.Packing.Calendar.RotaSpace.FindBest(System.DateTimeOffset, System.DateTimeOffset, System.TimeSpan, Mostlylucid.Packing.Calendar.ShiftRequirements)"
+    ],
+    "tests": [
+      "Mostlylucid.Packing.Tests.FacadeTests.RotaAssignmentsRespectSkillsAvailabilityAndExistingReservations()"
+    ],
+    "reason": "Fits checks skills and used capacity for each slot. Plan filters employees by skill and subtracts existing usage from capacity. The test checks skills and concurrent shift demands without creating a prior reservation."
+  },
+  {
+    "status": "contradicted",
+    "symbols": [
+      "Mostlylucid.Packing.OrTools.CpSatPackingSolver.Solve(Mostlylucid.Packing.Planning.PackingProblem, System.TimeSpan, System.Threading.CancellationToken)"
+    ],
+    "tests": [
+      "Mostlylucid.Packing.Tests.PackingSolverTests.EveryDimensionMustFitAndPreferencesOnlyBreakCountTies()",
+      "Mostlylucid.Packing.Tests.CalendarTests.BatchPlanCanSaveTheOnlyPedicureTechnicianForTheConstrainedRequest()"
+    ],
+    "reason": "CP-SAT maximizes count and fixes it before optimizing preference. The calendar batch test sacrifices a preference to fit both requests. Greedy can lose bookings incidentally but offers no global preference-first objective."
+  },
+  {
+    "status": "supported",
+    "symbols": [
+      "Mostlylucid.Packing.Calendar.CalendarSpace.GetCapacityBlocks(System.DateTimeOffset, System.DateTimeOffset, System.Collections.Generic.IReadOnlyList<string>, System.TimeSpan, int)",
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.GetCapacityBlocks"
+    ],
+    "tests": [
+      "Mostlylucid.Packing.Tests.ProjectionTests.CapacityEditsInvalidateTheirRangeAndCoarseBlocksRetainMixedAvailability()",
+      "Mostlylucid.Packing.Tests.ProjectionTests.ExactCapacityRunsCoalesceAndRespectBothStagesAndViewportClipping()"
+    ],
+    "reason": "SQLite checks grid slots times resources against maxCells before the scan and computes remaining minima and maxima per resolution interval. An hour must be a grid multiple. Equal adjacent summaries coalesce."
+  },
+  {
+    "status": "supported",
+    "symbols": [
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.GetBlockChanges(Mostlylucid.Packing.Calendar.BlockViewToken, int)",
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.NeedsResnapshot(Mostlylucid.Packing.Calendar.BlockViewToken, Mostlylucid.Packing.Sqlite.SqliteCalendarStore.ViewContext)",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.GetBlockChanges(Mostlylucid.Packing.Calendar.BlockViewToken, int)",
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.PruneProjectionHistory(long)"
+    ],
+    "tests": [
+      "Mostlylucid.Packing.Tests.ProjectionTests.PrunedHistoryAndDeltaOverflowRequestABoundedResnapshot()"
+    ],
+    "reason": "GetBlockChanges returns ResnapshotRequired for a cursor below the retained history floor. The token identifies the original window and resource set for reloading."
+  }
+]
