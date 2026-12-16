@@ -72,3 +72,30 @@ class CatalogueTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'unproved'):
                 c.resolve(3,2016,self.path,allow_search=True)
         self.assertEqual(before,self.path.read_bytes())
+
+    def test_widen_before_deriving(self):
+        with patch('shifts.derive',side_effect=AssertionError('unnecessary synthesis')):
+            result, files = c.resolve(2016,2018,self.path,allow_search=True)
+        self.assertEqual(result['route'],'reverified')
+        self.assertEqual(result['rechecks'][0]['status'],'proved')
+        self.assertNotEqual(result['proofHash'],result['rechecks'][0]['previousProof'])
+        self.assertEqual(result['proofHash'],result['rechecks'][0]['proofHash'])
+        with patch('subprocess.run',side_effect=AssertionError('must work offline')):
+            cached,again = c.resolve(2016,2018,self.path)
+        self.assertEqual(cached['route'],'retrieved')
+        self.assertEqual(files,again)
+
+    def test_refuted_source_yields_repair(self):
+        c.save(self.path,[e for e in c.read(self.path) if e['through']==2016])
+        result, files = c.resolve(2016,2017,self.path,allow_search=True)
+        self.assertEqual(result['route'],'derived')
+        self.assertIn(result['rechecks'][0]['pair'],([0,1,2016,2017],[2016,2017,0,1]))
+        self.assertEqual(files,c.resolve(2016,2017,c.DEFAULT)[1])
+
+    def test_unknown_does_not_trigger_search(self):
+        before = self.path.read_bytes()
+        with patch('rooms.compiled_report',return_value={'checks':[]}), patch('catalogue.learn') as learn:
+            with self.assertRaises(ValueError):
+                c.resolve(2016,2018,self.path,allow_search=True)
+            learn.assert_not_called()
+        self.assertEqual(before,self.path.read_bytes())

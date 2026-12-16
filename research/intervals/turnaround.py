@@ -41,15 +41,25 @@ def analyse(gap, prover='dotnet-prove', *, derive=False, window=2016):
         adapter = shifts.render(decision['search']['outwardSlots'])
     else:
         adapter = (r.ROOMS/'Turnaround.cs.txt').read_text().replace('GAP',str(gap))
+    decision.update(check(gap,window,adapter,prover))
+    client, files = assemble(gap,window,adapter,derive)
+    decision.update(client)
+    return decision, files
+
+
+def check(gap,window,adapter,prover='dotnet-prove',*,allow_refutation=False):
+    validate(gap,window)
     proof = proof_inputs(gap,window,adapter)
     report = r.compiled_report(proof,prover)
     checks = {row['method']:row for row in report['checks']}
-    required = {'WithinBounds','SameDecision','ExtendBeforeRanking'}
-    if (set(checks) != required | {'RanksSuffice','OriginalDecision'}
+    required = {'WithinBounds','SameDecision'}
+    if (set(checks) != required | {'RanksSuffice','OriginalDecision','ExtendBeforeRanking'}
             or any(checks[name]['status'] != 'proved' for name in required)):
         raise ValueError(report)
+    if not allow_refutation and checks['ExtendBeforeRanking']['status'] != 'proved':
+        raise ValueError(report)
     witnesses = {}
-    for name in ('RanksSuffice','OriginalDecision'):
+    for name in ('RanksSuffice','OriginalDecision','ExtendBeforeRanking'):
         row = checks[name]
         if row['status'] == 'proved':
             continue
@@ -59,11 +69,8 @@ def analyse(gap, prover='dotnet-prove', *, derive=False, window=2016):
         values = {item.split()[0]:int(item.split()[2]) for item in args}
         witnesses[name] = [[values[k] for k in keys] for keys in
                            (['setu','wxyz'] if name == 'RanksSuffice' else ['setu'])]
-    client, files = assemble(gap,window,adapter,derive)
-    decision.update(client)
-    decision.update(proofHash=r.stamp(proof),
-                    checks={key:row['status'] for key,row in checks.items()},replayed=witnesses)
-    return decision, files
+    return dict(proofHash=r.stamp(proof),
+                checks={key:row['status'] for key,row in checks.items()},replayed=witnesses)
 
 
 if __name__ == '__main__':

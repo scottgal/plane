@@ -453,3 +453,58 @@ python3 -m unittest verify_catalogue
 ```
 
 This is a trusted, single-writer experiment. Lookup compares the stored checks and hashes against the current proof inputs, scalar lineage and assembled client at the recorded bound. These hashes detect changes. They cannot authenticate an untrusted catalogue. To regenerate the three starting entries from scratch, use `python3 catalogue.py --rebuild --catalogue "$folder/fresh.json"`. The proofs cover integer decisions. The timestamp conversion still relies on tests.
+
+## Can we widen the proof before generating code?
+
+With `--learn`, catalogue.py now tries each distinct adapter for the same gap, widest verified window first. Try a seven-day turnaround in a 2,018-slot window against a copy of the original catalogue.
+
+```sh
+folder=$(mktemp -d)
+cp rooms/catalogue.json "$folder/local.json"
+python3 catalogue.py --catalogue "$folder/local.json" --slots 2016 --window 2018 --learn
+python3 catalogue.py --catalogue "$folder/local.json" --slots 2016 --window 2018
+```
+
+The first call reports `reverified`. The compiled proof covers the existing source over a larger input domain. The second reports `retrieved` and runs offline. If the only candidate is the original weekly adapter, the prover replays the failing booking pair before Plane searches for a replacement. Inconclusive evidence stops the run and leaves the catalogue intact.
+
+## From a prompt to a recipe
+
+> Check room booking conflicts over 7 days with 15 minutes between bookings in 5-minute slots.
+
+The [prompt grammar](prompt.py) recognises one task. Supply a window, minimum gap and grid in any order, exactly once. A week means seven elapsed 24-hour days. Unrecognised clauses, duplicate requirements and values that would require rounding stop resolution. The grammar fixes half-open intervals and the five-minute grid.
+
+```text
+request  ::= ("check" | "detect") ("room booking conflicts" | "room clashes") clause+ ["."]
+clause   ::= ("over" | "for") duration
+           | "with" ["at least"] duration ("between bookings" | "turnaround")
+           | "in" integer ("-" | " ") ("minute" | "minutes") "slots"
+duration ::= integer ("minute" | "hour" | "day" | "week") ["s"]
+```
+
+The prompt describes the required decision. It says nothing about how to implement it. The [resolver](compose.py) tries the whole contract first. A miss opens one decomposition rule for this experiment.
+
+```mermaid
+flowchart TD
+    A["Same room, 3 slots between bookings, 2016-slot window"] --> B{"Whole recipe covered?"}
+    B -->|Yes| C["Return source and evidence"]
+    B -->|No| D{"Can existing source pass a wider proof?"}
+    D -->|Yes| C
+    D -->|No candidate or confirmed failure| E["Resolve zero-gap overlap"]
+    D -->|No candidate or confirmed failure| F["Find outward shifts and generate C#"]
+    E --> G["Reuse ranked overlap and its scalar"]
+    G --> H["Check compiled composition against original gap"]
+    F --> H
+    H -->|Proved| I["Register the whole recipe"]
+```
+
+The first request below builds the missing adjustment with Z3 and checks the composition with DotNetProve. The second has a different word order and unit. It retrieves the same source offline. The last command should print nothing.
+
+```sh
+folder=$(mktemp -d)
+cp rooms/catalogue.json "$folder/local.json"
+python3 compose.py 'Check room booking conflicts over 7 days with 15 minutes between bookings in 5-minute slots.' --catalogue "$folder/local.json" --build --emit "$folder/app"
+python3 compose.py 'Detect room clashes in 5 minute slots with at least 15 minutes turnaround for 1 week' --catalogue "$folder/local.json" --emit "$folder/again"
+diff -r "$folder/app" "$folder/again"
+```
+
+Without `--build` the resolver only reads saved evidence. An incomplete recipe prints the matched child and missing leaf, exits with status 1 and emits no source. Code generation is limited to outward endpoint shifts. The compiled proof covers the integer composition. A test that drops one extension fails that proof even though the reused overlap implementation still passes its own checks.

@@ -511,3 +511,13 @@ Next, can a catalogue use these verified ranges to select among existing adapter
 [Range lookup](intervals/README.md#can-a-second-caller-skip-the-search) retrieved the repaired weekly adapter at 2,017 slots and declined the same request at 2,018. A ten-minute rule verified for a year served a shorter caller with the caller's own date limits. After learning a fifteen-minute rule once, a second request reused its source with external processes disabled.
 
 Next, when a caller outgrows a saved range, can we try verifying the existing source on the wider domain before generating another implementation?
+
+## Can an existing implementation survive a wider contract?
+
+[Reverification](intervals/README.md#can-we-widen-the-proof-before-generating-code) extended the repaired weekly adapter to 2,018 slots without calling the shift search. When only the original adapter was available, the compiled refutation supplied a booking pair and the search recovered the repair.
+
+## Can two prompts lead to the same reusable recipe?
+
+[Prompt to recipe](intervals/README.md#from-a-prompt-to-a-recipe) normalised one week and seven days to the same window. The first fifteen-minute request reused the ranked overlap recipe, generated the missing adjustment and checked the assembled integer decision. The paraphrase retrieved byte-identical client files offline. The parser accepts controlled English and the resolver has one recursive decomposition rule.
+
+Next, can a second parent reuse that whole fifteen-minute recipe as a child? Try checking a list of bookings and returning the first conflicting pair. Define which pair comes first before generating the traversal, and test a list whose only conflict is between non-adjacent entries.
