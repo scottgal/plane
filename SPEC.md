@@ -313,3 +313,9 @@ Next, can we separate proof of the implication from the fixed eight-byte schedul
 [Symbolic implication](fetch/composition/README.md#does-the-implication-depend-on-eight-bytes) established the forward rules for completed, contiguous reads of any positive integer slice length. The reverse implications fail for every length from two upwards in the abstract model. A one-byte slice collapses the distinction. The selector still requires implementation evidence within its original scope.
 
 Next, can an inductive step over the reader's compiled counter update prove exact progress for arbitrary numbers of copies while respecting the actual counter width?
+
+## Can the compiled progress update be checked inductively?
+
+[Counter induction](fetch/composition/README.md#does-the-compiled-counter-stay-exact-after-every-read) proved the extracted direct update preserves exact coverage across any number of accepted reads within signed 32-bit bounds. Three alternative updates failed and had matching first-overlap discrepancies in a fresh fixture replay. A synthetic step beyond the signed limit demonstrated wraparound.
+
+Next, can Plane infer the weaker invariant that completionOnly preserves and use it to justify a decision without demanding exact intermediate counts?

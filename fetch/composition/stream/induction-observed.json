@@ -1,0 +1,82 @@
+{
+  "bounds": [
+    4092,
+    4100
+  ],
+  "readers": {
+    "catchUp": {
+      "status": "failed",
+      "update": "(ite (= size 4094) (+ copied (+ (- last first) (- size 4095))) (+ copied (+ (- last first) (- (- first 4092) copied))))",
+      "checks": {
+        "base": "proved",
+        "step": "failed",
+        "exit": "proved"
+      },
+      "firstMismatch": {
+        "plan": [
+          6,
+          4094
+        ],
+        "expected": 8,
+        "observed": 7
+      }
+    },
+    "finalise": {
+      "status": "failed",
+      "update": "(ite (= size 4094) (+ copied (+ (- last first) (- (- 8 copied) (- last first)))) (+ copied (+ (- last first) (- (- first 4092) copied))))",
+      "checks": {
+        "base": "proved",
+        "step": "failed",
+        "exit": "proved"
+      },
+      "firstMismatch": {
+        "plan": [
+          4094,
+          6
+        ],
+        "expected": 2,
+        "observed": 8
+      }
+    },
+    "completionOnly": {
+      "status": "failed",
+      "update": "(ite (= last 4100) (+ copied (+ (- last first) (- (- 8 copied) (- last first)))) (+ copied (+ (- last first) (- first last))))",
+      "checks": {
+        "base": "proved",
+        "step": "failed",
+        "exit": "proved"
+      },
+      "firstMismatch": {
+        "plan": [
+          4093,
+          7
+        ],
+        "expected": 1,
+        "observed": 0
+      }
+    },
+    "direct": {
+      "status": "proved",
+      "update": "(+ copied (- last first))",
+      "checks": {
+        "base": "proved",
+        "step": "proved",
+        "exit": "proved"
+      }
+    }
+  },
+  "generalDirect": {
+    "status": "proved",
+    "update": "(+ copied (- last first))",
+    "checks": {
+      "base": "proved",
+      "step": "proved",
+      "exit": "proved"
+    }
+  },
+  "boundary": {
+    "lastLegal": "sat",
+    "beyondLimit": "unsat",
+    "uncheckedWrap": "sat"
+  }
+}

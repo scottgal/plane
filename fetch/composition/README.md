@@ -531,3 +531,19 @@ For every length L of at least two, consider copies of one and L minus one bytes
 Two controls explain the assumptions. Counting a whole read can include bytes before the slice. For [3, 7), a read of [0, 4) has size four but contributes only one. And a correct first count alone permits a wrong final count.
 
 The abstract model permits arbitrarily large copies and counters. A concrete reader may impose smaller limits. The IL check still covers only the original eight-byte fixture. A general implication cannot extend that evidence to another slice or establish machine arithmetic safety.
+
+## Does the compiled counter stay exact after every read?
+
+Run `python3 fetch/composition/induction.py` to repeat the [induction checks](stream/induction-observed.json) on saved IL evidence. The earlier search enumerated up to eight overlapping copies. Here one step covers any prior number of reads.
+
+At the start of each iteration, the count should equal the number of requested bytes already passed by the stream offset. For [start, end), that is zero before start, offset minus start inside the slice, and end minus start thereafter.
+
+1. Both offset and count begin at zero.
+2. Assume the count is correct. Advance by any accepted read of 1 to 4,096 bytes. Skip the update when there is no overlap. Otherwise apply the expression extracted from the compiled copy block, including any recognised branch and signed 32-bit wrap. Ask Z3 whether the new count can disagree with the new offset's coverage.
+3. If the offset has reached the end, the invariant implies the full count. Early EOF makes no such promise.
+
+Each premise must have a satisfying example. The step failed for three variants. A failed inductive step alone might describe an unreachable state, so the report also gives a recorded first-overlap mismatch for each. For example, finalise reported eight after copying two.
+
+The direct update passed for all nonempty slices with nonnegative signed 32-bit endpoints and accepted offsets. The last legal increment can reach 2,147,483,647. Relaxing the guards in a synthetic control lets the same update report -2,147,483,648 on the next byte.
+
+This is a conditional proof of the counter expression. It assumes the modelled overlap helpers, initialisation, stream behaviour and offset guard. The compiled fixture still has an eight-byte destination and a 10 MiB input limit. This experiment does not generalise the compiled allocation, helper proofs, payload correctness or release behaviour. It leaves selection unchanged.

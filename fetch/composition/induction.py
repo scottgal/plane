@@ -1,0 +1,99 @@
+"""Induction over the extracted counter transition, conditional on the overlap helpers."""
+import json
+import subprocess
+
+from contracts import SOURCE, solve, transition
+
+INT_MAX = 2**31-1
+MODEL = """(set-logic QF_LIA)
+(declare-const start Int)
+(declare-const end Int)
+(declare-const offset Int)
+(declare-const size Int)
+(declare-const copied Int)
+(assert (<= 0 start))
+(assert (< start end))
+(define-fun representable () Bool (<= end 2147483647))
+(define-fun covered ((p Int)) Int
+  (ite (<= p start) 0 (- (ite (< p end) p end) start)))
+(define-fun signed ((x Int)) Int (- (mod (+ x 2147483648) 4294967296) 2147483648))
+(define-fun next () Int (+ offset size))
+(define-fun first () Int (ite (< offset start) start offset))
+(define-fun last () Int (ite (> next end) end next))
+(define-fun invariant () Bool
+  (and (<= 0 offset 2147483647) (= copied (covered offset))))
+(define-fun allowed () Bool
+  (and invariant (<= 1 size 4096) (<= size (- 2147483647 offset))))
+"""
+
+# Only addition and subtraction occur inside an extracted expression, with
+# guards on original locals. Reducing once gives the same low 32 bits.
+def obligations(update):
+    after = f'(ite (< first last) (signed {update}) copied)'
+    return {
+        'base': ('(and (= offset 0) (= copied 0))','invariant'),
+        'step': ('allowed',f'(and (<= 0 next 2147483647) (= {after} (covered next)))'),
+        'exit': ('(and invariant (>= offset end))','(= copied (- end start))'),
+    }
+
+
+def ask(*conditions):
+    script = MODEL + ''.join(f'(assert {c})\n' for c in conditions)
+    try:
+        return solve(script+'(check-sat)\n')
+    except (OSError,subprocess.SubprocessError):
+        return 'unknown'
+
+
+def prove_counter(site,bounds=None):
+    try:
+        update = transition(site)
+    except (ValueError,KeyError,TypeError,AttributeError,IndexError):
+        return dict(status='unknown')
+    domain = 'representable'
+    if bounds is not None:
+        if (not isinstance(bounds,list) or len(bounds) != 2 or
+                any(type(n) != int for n in bounds) or not 0 <= bounds[0] < bounds[1] <= INT_MAX):
+            return dict(status='unknown')
+        domain = f'(and representable (= start {bounds[0]}) (= end {bounds[1]}))'
+    checks = {}
+    for name,(given,goal) in obligations(update).items():
+        if ask(domain,given) != 'sat':
+            return dict(status='unknown')
+        result = ask(domain,given,f'(not {goal})')
+        if result not in ('sat','unsat'):
+            return dict(status='unknown')
+        checks[name] = 'proved' if result == 'unsat' else 'failed'
+    status = 'proved' if all(v == 'proved' for v in checks.values()) else 'failed'
+    return dict(status=status,update=update,checks=checks)
+
+
+def experiment(report):
+    bounds = report['recipe']['range']
+    results = {}
+    for name,row in report['candidates'].items():
+        site = row['copySite']
+        proof = prove_counter(site,bounds)
+        if proof['status'] == 'failed':
+            # Establish reachability separately. A failed induction step alone
+            # need not be a concrete execution from the initial state.
+            witness = next(r for r in row['replays'] if r['steps'][0]['counter'] != r['steps'][0]['length'])
+            step = witness['steps'][0]
+            proof['firstMismatch'] = dict(plan=witness['plan'],expected=step['length'],
+                                          observed=step['counter'])
+        results[name] = proof
+    direct = report['candidates']['direct']['copySite']
+    update = transition(direct)
+    # Relax the endpoint and offset guards only for the synthetic overflow
+    # control. The real reader rejects this step well before the boundary.
+    crossing = ['invariant','(= start 0)','(= end 2147483648)',
+                '(= offset 2147483647)','(= size 1)']
+    return dict(bounds=bounds,readers=results,generalDirect=prove_counter(direct),
+                boundary=dict(lastLegal=ask('allowed','(= next 2147483647)','(= start 0)',
+                                            '(= end next)','(= size 1)',f'(= (signed {update}) end)'),
+                              beyondLimit=ask(*crossing,'allowed'),
+                              uncheckedWrap=ask(*crossing,f'(= (signed {update}) (- 2147483648))')))
+
+
+if __name__ == '__main__':
+    print(json.dumps(experiment(json.loads((SOURCE/'contracts-observed.json').read_text())),indent=2))
