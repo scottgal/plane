@@ -505,3 +505,9 @@ Next, can we find the smallest change to the caller's window that invalidates a 
 [Window expansion](intervals/README.md#how-far-can-we-widen-the-scheduling-window) found that five extra minutes invalidate the weekly adapter for a seven-day turnaround. Plane proved the preceding bound, replayed the first failure and derived a replacement. A ten-minute turnaround survived expansion to 365 days with the original shifts and a fresh proof.
 
 Next, can a catalogue use these verified ranges to select among existing adapters before spending time on another search?
+
+## Can the second caller skip synthesis?
+
+[Range lookup](intervals/README.md#can-a-second-caller-skip-the-search) retrieved the repaired weekly adapter at 2,017 slots and declined the same request at 2,018. A ten-minute rule verified for a year served a shorter caller with the caller's own date limits. After learning a fifteen-minute rule once, a second request reused its source with external processes disabled.
+
+Next, when a caller outgrows a saved range, can we try verifying the existing source on the wider domain before generating another implementation?

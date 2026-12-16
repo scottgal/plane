@@ -423,3 +423,33 @@ python3 -m unittest verify_window
 ```
 
 The [saved audit](rooms/window.json) records the old shifts, proof hashes, failing pair and replacement. The ten-minute rule survives the full 365-day search limit. That conclusion needs fresh evidence for the larger domain even though the shifts stay the same. The proof covers integer decisions. Separate timestamp tests exercise the failing pair in both orders, a different room and an out-of-window booking.
+
+## Can a second caller skip the search?
+
+The [local catalogue](rooms/catalogue.json) holds three verified adapters for five-minute slots. Lookup requires the exact turnaround and chooses the smallest verified window that covers the request. Every pair allowed in a shorter window also fits in the longer one. The requested limit still goes into the timestamp caller.
+
+| Turnaround | Requested window in slots | Result |
+| --- | ---: | --- |
+| Ten minutes | 2,017 | Reuse the adapter verified through 105,120 |
+| Seven days | 2,016 | Reuse the original weekly adapter |
+| Seven days | 2,017 | Reuse the repaired adapter |
+| Seven days | 2,018 | No saved evidence covers this window |
+
+Try it from this directory with Python alone. The second command reports `outsideEvidence`, exits with status 1 and emits no source.
+
+```sh
+folder=$(mktemp -d)
+python3 catalogue.py --slots 2 --window 2017 --emit "$folder/app"
+python3 catalogue.py --slots 2016 --window 2018
+```
+
+To add a fifteen-minute rule to a scratch copy, put Z3 and dotnet-prove on PATH. The first lookup below derives and checks the new source. The second reuses it without running external tools.
+
+```sh
+cp rooms/catalogue.json "$folder/local.json"
+python3 catalogue.py --catalogue "$folder/local.json" --slots 3 --window 2020 --learn
+python3 catalogue.py --catalogue "$folder/local.json" --slots 3 --window 2018
+python3 -m unittest verify_catalogue
+```
+
+This is a trusted, single-writer experiment. Lookup compares the stored checks and hashes against the current proof inputs, scalar lineage and assembled client at the recorded bound. These hashes detect changes. They cannot authenticate an untrusted catalogue. To regenerate the three starting entries from scratch, use `python3 catalogue.py --rebuild --catalogue "$folder/fresh.json"`. The proofs cover integer decisions. The timestamp conversion still relies on tests.

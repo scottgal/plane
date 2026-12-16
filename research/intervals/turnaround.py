@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import rooms as r
+import shifts
 
 
 def proof_inputs(gap, window, adapter):
@@ -13,12 +14,28 @@ def proof_inputs(gap, window, adapter):
     return proof
 
 
-def analyse(gap, prover='dotnet-prove', *, derive=False, window=2016):
-    import shifts
+def validate(gap,window):
     shifts.validate_window(window)
     if type(gap) is not int or not 0 <= gap <= 2016:
         raise ValueError('Expected 0 to 2016 five-minute slots')
+
+
+def assemble(gap,window,adapter,derived=True):
+    validate(gap,window)
     decision, files = r._lookup_slots(r.load(),5,window,True,window//288 if window%288 == 0 else None)
+    if gap:
+        files['Turnaround.cs'] = adapter
+        files['Rooms.cs'] = files['Rooms.cs'].replace('return Rank.Clash(', 'return Turnaround.Clash(')
+        if 'return Turnaround.Clash(' not in files['Rooms.cs']:
+            raise ValueError('Unknown caller shape')
+        decision['adapter'] = 'shiftThenRank' if derived else 'extendThenRank'
+    decision.update(gapSlots=gap,clientHash=r.stamp(files))
+    return decision, files
+
+
+def analyse(gap, prover='dotnet-prove', *, derive=False, window=2016):
+    validate(gap,window)
+    decision = {}
     if derive:
         decision['search'] = shifts.derive(gap,window)
         adapter = shifts.render(decision['search']['outwardSlots'])
@@ -42,13 +59,9 @@ def analyse(gap, prover='dotnet-prove', *, derive=False, window=2016):
         values = {item.split()[0]:int(item.split()[2]) for item in args}
         witnesses[name] = [[values[k] for k in keys] for keys in
                            (['setu','wxyz'] if name == 'RanksSuffice' else ['setu'])]
-    if 'OriginalDecision' in witnesses:
-        files['Turnaround.cs'] = adapter
-        files['Rooms.cs'] = files['Rooms.cs'].replace('return Rank.Clash(', 'return Turnaround.Clash(')
-        if 'return Turnaround.Clash(' not in files['Rooms.cs']:
-            raise ValueError('Unknown caller shape')
-        decision['adapter'] = 'shiftThenRank' if derive else 'extendThenRank'
-    decision.update(gapSlots=gap,clientHash=r.stamp(files),proofHash=r.stamp(proof),
+    client, files = assemble(gap,window,adapter,derive)
+    decision.update(client)
+    decision.update(proofHash=r.stamp(proof),
                     checks={key:row['status'] for key,row in checks.items()},replayed=witnesses)
     return decision, files
 

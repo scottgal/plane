@@ -1,0 +1,50 @@
+{
+  "entries": [
+    {
+      "gapSlots": 2,
+      "through": 105120,
+      "source": "internal static class Turnaround\n{\n    public static bool Clash(int a, int s, int e, int b, int t, int u) =>\n        Rank.Clash(a, s, e + 2, b, t, u + 2);\n}\n",
+      "proofHash": "e1925e2dc637edc394767b5646f224285625298067a67865b9f02081bd8fc449",
+      "clientHash": "426d2e3747de292f97e9590f9bf085675d56e6f3b8be821f877c3ffef1b22bdb",
+      "parent": "fb12aa45ce3f2e6abafc8a7162b7156c6109f66cc09ab49e5cf92d2cf68584b9",
+      "checks": {
+        "WithinBounds": "proved",
+        "SameDecision": "proved",
+        "RanksSuffice": "refuted",
+        "OriginalDecision": "refuted",
+        "ExtendBeforeRanking": "proved"
+      }
+    },
+    {
+      "gapSlots": 2016,
+      "through": 2016,
+      "source": "internal static class Turnaround\n{\n    public static bool Clash(int a, int s, int e, int b, int t, int u) =>\n        Rank.Clash(a, s, e + 2015, b, t, u + 2015);\n}\n",
+      "proofHash": "1ead23623ccaabfc53c66f8b5d9f640e5e0a1563895e63e2739b049d5d5ae60c",
+      "clientHash": "795c4d754ac3be83feffcbae4e7fcb5fe44a26f93f88c3918d373307f2051b2a",
+      "parent": "fb12aa45ce3f2e6abafc8a7162b7156c6109f66cc09ab49e5cf92d2cf68584b9",
+      "checks": {
+        "WithinBounds": "proved",
+        "SameDecision": "proved",
+        "RanksSuffice": "proved",
+        "OriginalDecision": "refuted",
+        "ExtendBeforeRanking": "proved"
+      }
+    },
+    {
+      "gapSlots": 2016,
+      "through": 2017,
+      "source": "internal static class Turnaround\n{\n    public static bool Clash(int a, int s, int e, int b, int t, int u) =>\n        Rank.Clash(a, s, e + 2016, b, t, u + 2016);\n}\n",
+      "proofHash": "4a5d49947f325266f9cd174ed08ee891992c460695ff7bb18c10ae7e8ed1c565",
+      "clientHash": "6af67aa6ad786aaa3337b1c22229a9a02dcab599dda646945599c2b3474b9018",
+      "parent": "fb12aa45ce3f2e6abafc8a7162b7156c6109f66cc09ab49e5cf92d2cf68584b9",
+      "checks": {
+        "WithinBounds": "proved",
+        "SameDecision": "proved",
+        "RanksSuffice": "proved",
+        "OriginalDecision": "refuted",
+        "ExtendBeforeRanking": "proved"
+      }
+    }
+  ],
+  "digest": "fca7d8a27531d1ffa68e181ed5323002ba5043e0bb35d2b7461b46ddc2223195"
+}
