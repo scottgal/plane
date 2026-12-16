@@ -397,3 +397,9 @@ Next, can the compiled consumer tell us which observation to index? Compare cons
 [Observation extraction](fetch/composition/README.md#can-we-tell-which-sample-a-caller-uses) recognised first, guarded second and last accesses. Seven implementations satisfy each of the first two callers separately, but only six satisfy both. A single-sample history caused the guarded caller to withhold the result, and an unguarded second access stayed unresolved.
 
 Next, can a recipe distinguish two callers that both inspect the second sample but make different decisions when it is missing?
+
+## What if there is no second sample?
+
+[The missing-sample experiment](fetch/composition/README.md#what-if-the-second-sample-never-arrives) selected different compiled callers for withhold and useFirst. Both accept the same seven readers. The caller's own behaviour is part of the recipe.
+
+Next, can we characterise a computation before we know which decision a caller will require?

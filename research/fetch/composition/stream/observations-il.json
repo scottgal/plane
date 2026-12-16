@@ -40,6 +40,31 @@
       "call class Reading Parents::Payload(class Reading)",
       "ret"
     ],
+    "SecondOrFirst": [
+      "ldarg.0",
+      "ldfld int32[] Reading::Counts",
+      "ldlen",
+      "conv.i4",
+      "ldc.i4.2",
+      "bge.s #9",
+      "ldarg.0",
+      "call class Reading Parents::First(class Reading)",
+      "ret",
+      "ldarg.0",
+      "ldfld int32[] Reading::Counts",
+      "ldc.i4.1",
+      "ldelem.i4",
+      "ldarg.0",
+      "ldfld uint8[] Reading::Data",
+      "ldlen",
+      "conv.i4",
+      "beq.s #20",
+      "ldnull",
+      "ret",
+      "ldarg.0",
+      "call class Reading Parents::Payload(class Reading)",
+      "ret"
+    ],
     "Last": [
       "ldarg.0",
       "ldfld int32[] Reading::Counts",
@@ -69,17 +94,17 @@
     ]
   },
   "outputs": {
-    "0,8": "False True True",
-    "1,2,7": "False False False",
-    "1,2,8": "False False True",
-    "1,8": "False True True",
-    "1,8,3,8": "False True True",
-    "1,8,8": "False True True",
-    "2,8": "False True True",
-    "6,8": "False True True",
-    "7": "False False False",
-    "7,8": "False True True",
-    "8": "True False True",
-    "8,8": "True True True"
+    "0,8": "False True True True",
+    "1,2,7": "False False False False",
+    "1,2,8": "False False True False",
+    "1,8": "False True True True",
+    "1,8,3,8": "False True True True",
+    "1,8,8": "False True True True",
+    "2,8": "False True True True",
+    "6,8": "False True True True",
+    "7": "False False False False",
+    "7,8": "False True True True",
+    "8": "True False True True",
+    "8,8": "True True True True"
   }
 }

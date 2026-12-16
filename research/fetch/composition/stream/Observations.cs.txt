@@ -2,7 +2,7 @@
 while (Console.ReadLine() is { } line)
 {
     var input = new Reading(new byte[8], Array.ConvertAll(line.Split(','), int.Parse));
-    Console.WriteLine($"{Parents.First(input) != null} {Parents.Second(input) != null} {Parents.Last(input) != null}");
+    Console.WriteLine($"{Parents.First(input) != null} {Parents.Second(input) != null} {Parents.Last(input) != null} {Parents.SecondOrFirst(input) != null}");
 }
 
 sealed class Reading(byte[] data, int[] counts)
@@ -19,6 +19,12 @@ static class Parents
     public static Reading? Second(Reading input)
     {
         if (input.Counts.Length < 2) return null;
+        return input.Counts[1] == input.Data.Length ? Payload(input) : null;
+    }
+
+    public static Reading? SecondOrFirst(Reading input)
+    {
+        if (input.Counts.Length < 2) return First(input);
         return input.Counts[1] == input.Data.Length ? Payload(input) : null;
     }
 

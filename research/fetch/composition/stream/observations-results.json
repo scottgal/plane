@@ -62,6 +62,42 @@
       ]
     }
   },
+  "missing": {
+    "withhold": {
+      "Second": {
+        "status": "resolved",
+        "positions": [
+          "second"
+        ],
+        "matches": [
+          "accumulate",
+          "completionOnly",
+          "direct",
+          "finalise",
+          "pendingOne",
+          "position",
+          "remaining"
+        ]
+      }
+    },
+    "useFirst": {
+      "SecondOrFirst": {
+        "status": "resolved",
+        "positions": [
+          "secondOrFirst"
+        ],
+        "matches": [
+          "accumulate",
+          "completionOnly",
+          "direct",
+          "finalise",
+          "pendingOne",
+          "position",
+          "remaining"
+        ]
+      }
+    }
+  },
   "secondChecks": {
     "finalise": {
       "status": "proved",

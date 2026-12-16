@@ -781,3 +781,9 @@ The two sets of seven differ. On a split of two bytes followed by six, finalise 
 Every match still requires a correct final count. The first decision uses the earlier first-overlap mask. For the second, Z3 checks the comparison at copy two whenever that copy exists, across one to eight overlapping copies. The last comparison follows from the final count. The index stores these results for subsequent lookups.
 
 The compiled callers ran on recorded histories and a few synthetic controls. A separate test interpreted the extracted updates for all 128 ordered partitions of eight bytes with one prefix convention. That test covers the eight final-count candidates. The solver also considers other legal read boundaries. This recogniser is specific to the reviewed IL shapes and the eight-byte fixture.
+
+### What if the second sample never arrives?
+
+With a single count of eight, Second withholds the result and SecondOrFirst returns it. With two or more samples both consult the second count. The missing field in [the results](stream/observations-results.json) shows the compiled caller selected by each policy. The recogniser checks the fallback's body as well as the call to it.
+
+Both callers admit the same seven readers. On a one-sample history the first count is the final count, which every admitted reader must already report correctly. A list of compatible readers alone would lose the distinction between the callers.

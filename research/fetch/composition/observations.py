@@ -33,15 +33,23 @@ LOADS = {
 }
 
 
+def matches(body,loads):
+    prefix = loads+LENGTH
+    tail = [f'beq.s #{len(prefix)+3}','ldnull','ret','ldarg.0',
+            'call class Reading Parents::Payload(class Reading)','ret']
+    return body == prefix+tail
+
+
 def observation(methods,entry):
     if infer(methods,'Payload')['required'] != 'finalOutput':
         return None
     for kind,loads in LOADS.items():
-        prefix = loads+LENGTH
-        tail = [f'beq.s #{len(prefix)+3}','ldnull','ret','ldarg.0',
-                'call class Reading Parents::Payload(class Reading)','ret']
-        if methods.get(entry) == prefix+tail:
+        if matches(methods.get(entry),loads):
             return kind
+    fallback = GUARD[:5]+['bge.s #9','ldarg.0','call class Reading Parents::First(class Reading)','ret']
+    if (matches(methods.get(entry),fallback+COUNTS+['ldc.i4.1','ldelem.i4'])
+            and matches(methods.get('First'),LOADS['first'])):
+        return 'secondOrFirst'
     return None
 
 
@@ -71,17 +79,29 @@ def index(rows):
     return result
 
 
+def select(catalog,methods,missing):
+    kind = {'withhold':'second','useFirst':'secondOrFirst'}.get(missing)
+    if kind is None:
+        return {}
+    return {entry:lookup(catalog,methods,[entry]) for entry in methods
+            if observation(methods,entry) == kind}
+
+
 def lookup(catalog,methods,entries):
     positions = {observation(methods,entry) for entry in entries}
     if not positions or None in positions:
         return dict(status='unknown',matches=[])
+    # With a single sample the first is also the last. All indexed readers
+    # already meet the final-count requirement.
+    required = {'second' if p == 'secondOrFirst' else p for p in positions}
     return dict(status='resolved',positions=sorted(positions),
-                matches=sorted(n for n,v in catalog.items() if positions.issubset(v['supported'])))
+                matches=sorted(n for n,v in catalog.items() if required.issubset(v['supported'])))
 
 
 def experiment(catalog,methods):
     requests = [['First'],['Second'],['Last'],['First','Second']]
     return dict(queries={'+'.join(q):lookup(catalog,methods,q) for q in requests},
+                missing={m:select(catalog,methods,m) for m in ('withhold','useFirst')},
                 secondChecks={n:v['second'] for n,v in catalog.items()})
 
 
