@@ -517,3 +517,17 @@ For each possible number of overlapping copies (one through eight), Z3 looks for
 Remove the firstComplete result from direct. History and SingleCopy can still share it because perCopy implies firstComplete. Now remove the perCopy result from completionOnly. On reads of 4,093 and 7 bytes the slice overlaps by one and seven bytes. Counts of zero and eight yield the right decision about the first copy, yet the first count is wrong. The diagnostic replay independently recorded those counts.
 
 This implication covers the accounting predicates for [4092, 4100) under the existing contiguous-read model. Copy correctness, helper proofs, observed outcomes and allocation checks remain separate requirements. The experiment reruns Z3 and reads saved observations. It does not rebuild the readers or measure a speedup.
+
+## Does the implication depend on eight bytes?
+
+Run `python3 fetch/composition/symbolic.py` for the [symbolic results](stream/symbolic-observed.json). The opt-in selector now uses this rule after checking the candidate's own premise. The earlier bounded search remains an independent comparison.
+
+Take a nonempty slice [start, end) and a completed sequence of contiguous, positive overlaps. The first overlapping read ends at p. Its contribution is min(p, end) minus start. That equals the requested length exactly when p reaches or passes end. A reader reporting exact cumulative progress also reports the requested length at the last copy. Those two observations suffice for firstComplete, however many copies intervene.
+
+Z3 uses mathematical integers and leaves the intermediate observations unconstrained. Every exact history must satisfy these endpoint conditions. Proving the weaker parent decision from just those conditions therefore covers every exact history. Endpoint agreement alone cannot certify an implementation's intermediate counts.
+
+For every length L of at least two, consider copies of one and L minus one bytes. Reporting zero then L preserves the completion decision while losing the exact first count. Reporting L both times preserves the final count while making the wrong decision. For a single byte there is only one positive overlap, so all three conditions coincide.
+
+Two controls explain the assumptions. Counting a whole read can include bytes before the slice. For [3, 7), a read of [0, 4) has size four but contributes only one. And a correct first count alone permits a wrong final count.
+
+The abstract model permits arbitrarily large copies and counters. A concrete reader may impose smaller limits. The IL check still covers only the original eight-byte fixture. A general implication cannot extend that evidence to another slice or establish machine arithmetic safety.

@@ -307,3 +307,9 @@ Next, can Plane establish a missing obligation by proving an implication between
 [Contract implication](fetch/composition/README.md#can-one-proof-serve-both-parents) let SingleCopy reuse History's exact progress guarantee after removing the explicit firstComplete result. Z3 found a reverse counterexample that matched the saved completionOnly replay. A missing result can be derived within the same assumptions. An explicit disagreement still blocks selection.
 
 Next, can we separate proof of the implication from the fixed eight-byte schedule and establish which assumptions make it hold for arbitrary slice lengths?
+
+## Does contract reuse depend on the eight-byte fixture?
+
+[Symbolic implication](fetch/composition/README.md#does-the-implication-depend-on-eight-bytes) established the forward rules for completed, contiguous reads of any positive integer slice length. The reverse implications fail for every length from two upwards in the abstract model. A one-byte slice collapses the distinction. The selector still requires implementation evidence within its original scope.
+
+Next, can an inductive step over the reader's compiled counter update prove exact progress for arbitrary numbers of copies while respecting the actual counter width?

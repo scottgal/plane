@@ -6,7 +6,8 @@ import shutil
 import subprocess
 import sys
 
-from contracts import implication, run as run_children, select_contract
+from symbolic import implication
+from contracts import run as run_children, select_contract
 from streaming import FETCH, SOURCE, digest
 
 
@@ -136,7 +137,7 @@ def choose_shared(methods, entries, recipe, rows, *, derive=False):
                     sources[target] = target
                 elif derive and target not in evidence:
                     for premise in valid:
-                        if implication(recipe['range'],premise,target)['status'] == 'proved':
+                        if implication(premise,target)['status'] == 'proved':
                             sources[target] = premise
                             break
             if sources.keys() == demands:

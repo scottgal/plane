@@ -1,0 +1,60 @@
+{
+  "implications": {
+    "finalOutput": {
+      "firstComplete": {
+        "status": "counterexample",
+        "minLength": 2,
+        "copies": [
+          "1",
+          "length - 1"
+        ],
+        "counts": [
+          "length",
+          "length"
+        ]
+      },
+      "perCopy": {
+        "status": "counterexample",
+        "minLength": 2,
+        "copies": [
+          "1",
+          "length - 1"
+        ],
+        "counts": [
+          "0",
+          "length"
+        ]
+      }
+    },
+    "firstComplete": {
+      "finalOutput": {
+        "status": "proved"
+      },
+      "perCopy": {
+        "status": "counterexample",
+        "minLength": 2,
+        "copies": [
+          "1",
+          "length - 1"
+        ],
+        "counts": [
+          "0",
+          "length"
+        ]
+      }
+    },
+    "perCopy": {
+      "finalOutput": {
+        "status": "proved"
+      },
+      "firstComplete": {
+        "status": "proved"
+      }
+    }
+  },
+  "controls": {
+    "rawReadSize": "sat",
+    "missingFinalGuarantee": "sat",
+    "singleByteMismatch": "unsat"
+  }
+}
