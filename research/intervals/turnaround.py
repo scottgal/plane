@@ -5,12 +5,17 @@ from pathlib import Path
 import rooms as r
 
 
-def analyse(gap, prover='dotnet-prove'):
+def analyse(gap, prover='dotnet-prove', *, derive=False):
     if type(gap) is not int or not 0 <= gap <= 2016:
         raise ValueError('Expected 0 to 2016 five-minute slots')
     decision, files = r.lookup(5, adapt=True)
     proof = r.proof_files(r.load()['entry'])
-    adapter = (r.ROOMS/'Turnaround.cs.txt').read_text().replace('GAP',str(gap))
+    if derive:
+        import shifts
+        decision['search'] = shifts.derive(gap)
+        adapter = shifts.render(decision['search']['outwardSlots'])
+    else:
+        adapter = (r.ROOMS/'Turnaround.cs.txt').read_text().replace('GAP',str(gap))
     proof['Turnaround.cs'] = adapter
     proof['TurnaroundProof.cs'] = (r.ROOMS/'TurnaroundProof.cs.txt').read_text().replace('REQUIRED',str(gap))
     report = r.compiled_report(proof,prover)
@@ -35,7 +40,7 @@ def analyse(gap, prover='dotnet-prove'):
         files['Rooms.cs'] = files['Rooms.cs'].replace('return Rank.Clash(', 'return Turnaround.Clash(')
         if 'return Turnaround.Clash(' not in files['Rooms.cs']:
             raise ValueError('Unknown caller shape')
-        decision['adapter'] = 'extendThenRank'
+        decision['adapter'] = 'shiftThenRank' if derive else 'extendThenRank'
     decision.update(gapSlots=gap,clientHash=r.stamp(files),proofHash=r.stamp(proof),
                     checks={key:row['status'] for key,row in checks.items()},replayed=witnesses)
     return decision, files
@@ -44,9 +49,10 @@ def analyse(gap, prover='dotnet-prove'):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--slots',type=int,default=2,help='required gap in five-minute slots')
+    parser.add_argument('--derive',action='store_true',help='learn the shifts using Z3')
     parser.add_argument('--emit',type=Path)
     args = parser.parse_args()
-    decision, files = analyse(args.slots)
+    decision, files = analyse(args.slots,derive=args.derive)
     if args.emit:
         args.emit.mkdir(parents=True,exist_ok=False)
         r.write_client(files,args.emit)

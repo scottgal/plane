@@ -373,3 +373,27 @@ python3 -m unittest verify_turnaround
 ```
 
 Each invocation checks its chosen gap for one seven-day window of 2,016 slots. The emitted client uses the same input format as rooms.py. The timestamp layer has 4,050 test comparisons at ten minutes. The proof starts at validated integer endpoints.
+
+## Can Plane derive the turnaround adapter?
+
+Run this from the intervals directory with Z3 and dotnet-prove on PATH.
+
+```sh
+folder=$(mktemp -d)
+python3 turnaround.py --derive --slots 2 --emit "$folder/app"
+cat "$folder/app/Turnaround.cs"
+python3 -m unittest verify_shifts verify_turnaround
+```
+
+The [search](shifts.py) can move each start earlier and each end later by independently chosen whole slots. The fitting step sees only labelled booking pairs. It minimises total movement, preferring to leave starts alone on a tie. A separate query uses the requested gap to find the most widely separated pair the candidate still gets wrong.
+
+For ten minutes, the [recorded search](rooms/shifts.json) took two corrections.
+
+| Candidate | Counterexample in five-minute slots | Why it failed |
+| --- | --- | --- |
+| Keep all endpoints | [0,1) then [2,3) | One free slot leaves too little time to clean |
+| Extend only the first argument by two | [2,3) then [0,1) | The earlier booking came second in the call |
+
+The next candidate passed. The generated call was `Rank.Clash(a, s, e + 2, b, t, u + 2)`. DotNetProve independently checks the compiled composition against the original gap rule before emission. A test deliberately drops one extension from the generated source and verifies that emission fails.
+
+The search depends on the window. For a requested gap of 2,016 slots it found shifts of 2,015. Two positive-length bookings in this week can leave at most 2,014 slots between them. Either threshold rejects every same-room pair. A longer window would need a fresh check.

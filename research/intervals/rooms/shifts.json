@@ -1,0 +1,85 @@
+{
+  "minutes": 5,
+  "days": 7,
+  "slots": 2016,
+  "maxEnd": 1440,
+  "parent": "fb12aa45ce3f2e6abafc8a7162b7156c6109f66cc09ab49e5cf92d2cf68584b9",
+  "adapter": "shiftThenRank",
+  "mappedMaxEnd": 3,
+  "adapterProof": "81a242a79ae71c84b5c5d6a61a3fba9675833521e63322bcb51465f4e0151972",
+  "status": "covered",
+  "clientHash": "acb9b8279bf55b45e0507a909d9b36d85928f717d04b641e1877efb11bb69ab8",
+  "search": {
+    "outwardSlots": [
+      0,
+      2,
+      0,
+      2
+    ],
+    "rejected": [
+      {
+        "outwardSlots": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "endpoints": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "clash": true
+      },
+      {
+        "outwardSlots": [
+          0,
+          2,
+          0,
+          0
+        ],
+        "endpoints": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "clash": true
+      }
+    ]
+  },
+  "gapSlots": 2,
+  "proofHash": "90c34d67833268e914b59a39f78a69c5c255e0e6cf73750d5c32f8650215b60c",
+  "checks": {
+    "WithinBounds": "proved",
+    "SameDecision": "proved",
+    "RanksSuffice": "refuted",
+    "OriginalDecision": "refuted",
+    "ExtendBeforeRanking": "proved"
+  },
+  "replayed": {
+    "RanksSuffice": [
+      [
+        0,
+        1,
+        4,
+        6
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ]
+    ],
+    "OriginalDecision": [
+      [
+        657,
+        1407,
+        1408,
+        1535
+      ]
+    ]
+  }
+}

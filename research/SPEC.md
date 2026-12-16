@@ -493,3 +493,9 @@ Next, can Plane identify when this handwritten mapping loses information? Ask fo
 [Room turnaround](intervals/README.md#does-ranking-keep-enough-information-for-room-turnaround) separates two reasons to reject a candidate. For a one-slot gap, endpoint ranks suffice but the overlap predicate gives the wrong answer on ties. For two slots, DotNetProve replayed two schedules with identical ranks and opposite decisions. A supplied adapter extends the ends before ranking and reuses the original scalar.
 
 Next, can the search derive which endpoints to shift and by how much from the requested contract and counterexamples?
+
+## Can the examples tell us which endpoints to move?
+
+[Counterexample-guided turnaround](intervals/README.md#can-plane-derive-the-turnaround-adapter) recovered the ten-minute adapter in two corrections. The search chooses four outward shifts and the compiled verifier checks the emitted decision independently. A week-long gap produced a smaller shift than requested because the two thresholds are indistinguishable within one week.
+
+Next, can we find the smallest change to the caller's window that invalidates a previously verified adapter and give the caller a concrete reason to recheck it?

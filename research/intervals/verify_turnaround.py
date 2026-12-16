@@ -33,6 +33,15 @@ class TurnaroundTests(unittest.TestCase):
         self.assertNotEqual(separation(first) < 2,separation(second) < 2)
         self.assertEqual(files['Calendar.cs'],rooms.load()['entry']['source'])
 
+        self.check_client(files)
+
+    def test_derived_client(self):
+        result, files = analyse(2,derive=True)
+        self.assertEqual(result['search']['outwardSlots'],[0,2,0,2])
+        self.assertEqual(result['checks']['ExtendBeforeRanking'],'proved')
+        self.check_client(files)
+
+    def check_client(self,files):
         origin = datetime(2026,12,14,tzinfo=timezone.utc)
         def instant(slot):
             return (origin+timedelta(minutes=5*slot)).isoformat()
@@ -41,7 +50,7 @@ class TurnaroundTests(unittest.TestCase):
         rows, expected = [], []
         for (s,e),(t,u),room in product(bookings,bookings,(0,1)):
             rows.append(f'0,{instant(s)},{instant(e)},{room},{instant(t)},{instant(u)}')
-            expected.append('clash' if room == 0 and separation((s,e,t,u)) < 2 else 'free')
+            expected.append('clash' if room == 0 and max(t-e,s-u) < 2 else 'free')
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder).resolve()
             rooms.write_client(files,root)
