@@ -785,3 +785,30 @@ python3 -m unittest verify_adaptive
 ```
 
 The client passed 4,144 behavioural examples. The switch policy has test coverage only. The experiment leaves the normal recipe selector unchanged.
+
+## When should Plane stop trusting the previous block?
+
+The previous policy predicts whether the next 32 imports will often contain a duplicate of the first ID among the next nine IDs. On a fresh alternating stream it got 47 of 48 blocks wrong.
+
+[Guarded search](guarded.py) scores each forecast against completed results. Eight or more shortcut opportunities favour the prefix, four or fewer favour the dictionary. Intermediate blocks leave the forecast and score unchanged. Once four scores exist, three or more misses in the last four pause switching. The client uses the frozen prefix while still scoring forecasts. One or fewer misses resume adaptation.
+
+Each synthetic import contains 128 IDs. Times are local nanoseconds per import excluding I/O, rounded from the median of three runs with 11 timed passes each. Switches count changes between blocks that actually received input.
+
+| Workload | Dictionary | Frozen | Adaptive | Guarded | Switches, adaptive → guarded |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Long phases | 1035 | 983 | 964 | 952 | 2 → 2 |
+| Change every 32 imports | 1012 | 971 | 1026 | 974 | 46 → 2 |
+| Alternation then long phases | 1083 | 1060 | 1033 | 1054 | 16 → 4 |
+| Change every 47 imports | 1008 | 988 | 996 | 971 | 32 → 4 |
+
+The guard beat ordinary adaptation in all three alternating runs. During recovery it took 96 stable imports to resume switching. Fewer switches still gave a worse median there. The score measures shortcut opportunities. Only the benchmark measures elapsed time.
+
+The compiled decisions matched the Python replay and the client passed 4,144 behavioural examples. To rerun, or emit from the [saved evidence](performance/guarded.json) independently, use:
+
+```sh
+folder=$(mktemp -d)
+python3 guarded.py > "$folder/fresh.json"
+python3 guarded.py --emit "$folder/app"
+printf 'A\tB\tB\tA\nA\tB\n' | dotnet run -c Release --project "$folder/app"
+python3 -m unittest verify_guarded
+```

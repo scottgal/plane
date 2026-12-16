@@ -569,3 +569,9 @@ Next, can Plane recognise when the training assumptions stop applying? Test whet
 [Adaptive search](intervals/README.md#can-plane-notice-a-change-without-trying-both-implementations) counted shortcut opportunities from completed results, including while using the dictionary. It responded to a sustained change after 41 imports and to recovery after 24. The frozen and adaptive timings were close on long phases. On a stream alternating every 32 imports, adaptation lost to both fixed strategies in every run. Keep the policy experimental.
 
 Next, can a policy identify when the previous block has stopped predicting the next one? Compare the cost of switching against staying with the frozen implementation, using new streams and recording prediction errors before any adjustment.
+
+## Can Plane stop acting on bad predictions?
+
+[Guarded search](intervals/README.md#when-should-plane-stop-trusting-the-previous-block) continued scoring forecasts while temporarily using the frozen shortcut. On fresh alternating inputs it cut switches from 46 to 2 and reduced median time from 1,026 to 974 ns per import. After the workload settled, resuming took three blocks. Ordinary adaptation had the better recovery median. These synthetic results leave the default selector unchanged.
+
+Next, how much does the fallback matter? Hold the pause rule fixed and compare frozen prefix and dictionary fallbacks on streams that settle into opposite workloads.

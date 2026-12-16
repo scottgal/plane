@@ -1,0 +1,34 @@
+// Score the previous forecast even while the frozen shortcut is in use.
+internal sealed class Guarded
+{
+    internal bool Forecast { get; private set; } = true;
+    internal bool Paused { get; private set; }
+    internal bool UsePrefix => Paused || Forecast;
+    private int seen, hits, history, scored;
+
+    internal (int, int)? Find(string[] values)
+    {
+        var result = UsePrefix ? Shortcut(values) : Search.Find(values);
+        if (result is (0, <= WIDTH)) hits++;
+        if (++seen == 32)
+        {
+            if (hits <= LOW || hits >= HIGH)
+            {
+                bool observed = hits >= HIGH;
+                history = ((history << 1) | (Forecast == observed ? 0 : 1)) & 15;
+                if (scored < 4) scored++;
+                if (scored == 4)
+                {
+                    int errors = System.Numerics.BitOperations.PopCount((uint)history);
+                    if (errors >= 3) Paused = true;
+                    if (errors <= 1) Paused = false;
+                }
+                Forecast = observed;
+            }
+            seen = hits = 0;
+        }
+        return result;
+    }
+
+SHORTCUT
+}

@@ -1,0 +1,58 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+
+var inputs = new List<string[]>();
+var expected = new List<(int, int)?>();
+int start = START_ID;
+foreach (var (i,j) in new (int,int)[] { POSITIONS })
+{
+    var values = Enumerable.Range(0,128).Select(x => $"INV-{start*128+x:D8}").ToArray();
+    if (i >= 0) values[j] = new string(values[i].ToCharArray());
+    inputs.Add(values);
+    expected.Add(i < 0 ? null : (i,j));
+    start++;
+}
+
+var policy = new Adaptive();
+var guard = new Guarded();
+var trace = new List<string>();
+for (int k = 0; k < inputs.Count; k++)
+{
+    if (k % 32 == 0)
+        trace.Add((guard.Forecast ? "P" : "D") + (guard.Paused ? "!" : ".") + (guard.UsePrefix ? "P" : "D"));
+    if (guard.Forecast != policy.UsePrefix) throw new Exception("Forecast diverged");
+    var guarded = guard.Find(inputs[k]);
+    if (guarded != expected[k] || policy.Find(inputs[k]) != guarded ||
+        Frozen.Find(inputs[k]) != guarded || Search.Find(inputs[k]) != guarded)
+        throw new Exception($"Disagreement at {k}");
+}
+
+var order = new[] { "dictionary", "frozen", "adaptive", "guarded" };
+var times = order.ToDictionary(key => key, _ => new List<double>());
+var random = new Random(543);
+for (int round = -3; round < 11; round++)
+{
+    random.Shuffle(order);
+    foreach (string name in order)
+    {
+        Func<string[], (int,int)?> find = name switch {
+            "dictionary" => Search.Find,
+            "frozen" => Frozen.Find,
+            "adaptive" => new Adaptive().Find,
+            _ => new Guarded().Find
+        };
+        int checksum = 0;
+        long begin = Stopwatch.GetTimestamp();
+        foreach (var values in inputs)
+            checksum ^= find(values)?.Item2 ?? -1;
+        long elapsed = Stopwatch.GetTimestamp() - begin;
+        GC.KeepAlive(checksum);
+        if (round >= 0) times[name].Add(elapsed * 1e9 / Stopwatch.Frequency / inputs.Count);
+    }
+}
+Console.WriteLine(JsonSerializer.Serialize(new {
+    runtime = RuntimeInformation.FrameworkDescription, os = RuntimeInformation.OSDescription,
+    architecture = RuntimeInformation.ProcessArchitecture.ToString(), trace,
+    ns = times.ToDictionary(x => x.Key, x => Math.Round(x.Value.Order().ElementAt(5),2))
+}));
