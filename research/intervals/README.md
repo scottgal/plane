@@ -163,3 +163,29 @@ The packing test moves two cubes along X. The next useful example puts a unit cu
 | Count this placement as a collision | otherAxis | Only this candidate fits the observations. It could still violate a general rule about contact. |
 
 The caller supplies the answer. The optional --fact flag prints an xUnit method for the test class, without changing the packing checkout. [The replay](verify_followup.py) compiles both alternative methods in a temporary copy, runs each against all three candidates and checks the exact pattern of passes and assertion failures. The two expectations are alternatives. Only the chosen one belongs in a regression suite.
+
+## Does the last candidate actually meet the contract?
+
+The earlier question concerned one placement. Now supply a rule over **all** valid pairs of axis-aligned boxes. These are three explicit alternatives. The example alone cannot tell us which rule the caller wants.
+
+Run from research/intervals. Lookups read the saved report with Python alone. Building the report and running the tests require the same dependencies as the three-axis extraction spike.
+
+```sh
+python3 acceptance.py volume
+python3 acceptance.py contact
+python3 acceptance.py y-face --explain
+python3 acceptance.py build
+python3 verify_acceptance.py
+```
+
+[The checker](acceptance.py) calculates the shared length along each axis from the earlier end and the later start. It asks Z3 for a disagreement between each rule and each of the three remaining predicates over positive Int32 sizes and signed Int32 positions. A separate Python calculation evaluates the rule on each witness. The compiled C# must return the opposite value before we record a refutation.
+
+| Rule | Required answers on the original test | Result |
+|---|---|---|
+| Positive volume in common | 1001 | strict and noSeparation satisfy the model |
+| Any contact, including edges and corners | 1111 | Conflicts with the count assertion, which accepts exactly two conflicts |
+| Positive overlap on X and Z, with either contact or overlap on Y | 1001 | Compatible with the assertion. All three remaining models fail |
+
+[The saved report](acceptance.json) includes seven replayed counterexamples. In particular, otherAxis answers the earlier Y question correctly under the third rule. Swapping the arguments immediately breaks it. A control outside the catalogue makes both Y comparisons inclusive. Its extracted predicate satisfies the third rule. This control checks that the rule is achievable. It has not passed through the full application recipe.
+
+A noMatch result applies only to the supported shortlist that passed the existing test and distinct-origins check. A conflict calls for revisiting the requirements. If no candidate qualifies and a solver check is unknown, the result is unresolved. These conclusions apply to the extracted mathematical predicates with the pinned source and input bounds. They say nothing about arbitrary code, invalid inputs or the rest of the packing application.

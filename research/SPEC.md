@@ -445,3 +445,9 @@ Next, can we identify which additional observation would distinguish the remaini
 [Follow-up selection](intervals/README.md#which-question-would-narrow-the-search) found an existing Y contact example that separates the three remaining candidates. No new solver work was needed. Either explicit caller answer can become an xUnit fact. Compiled replay confirmed both alternatives across all three candidates. A single remaining candidate can still be wrong outside the observed inputs.
 
 Next, can we turn the caller's general rule into the acceptance criterion and report when every remaining candidate fails it?
+
+## Can we tell an unsatisfied contract from contradictory requirements?
+
+[Contract acceptance](intervals/README.md#does-the-last-candidate-actually-meet-the-contract) checked three explicit alternatives. Positive shared volume admitted two predicates. Counting every contact contradicted the test's required conflict count. Counting Y-face contact in either direction agreed with that count but refuted every supported survivor. The single candidate left by the earlier example failed on swapped inputs. An out-of-catalogue control satisfied the predicate.
+
+Next, can Plane propose a minimal source change for the missing capability, then establish its obligations against the contract and the complete application test before admitting it?

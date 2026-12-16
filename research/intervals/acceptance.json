@@ -1,0 +1,159 @@
+{
+  "recipeHash": "6f8fdea484a7693f5b0959c77a080e6b8abcb81d76af14cd9a70a7f7ec060ac9",
+  "rules": {
+    "volume": {
+      "contractHash": "cf40d3d9e47639aa9aecdabc5dd1314a312d37bcd58b2a873edddff46c8a2c17",
+      "checks": {
+        "strict": {
+          "status": "proved"
+        },
+        "noSeparation": {
+          "status": "proved"
+        },
+        "otherAxis": {
+          "status": "refuted",
+          "inputs": {
+            "ax": 0,
+            "ay": 0,
+            "az": 0,
+            "aw": 1,
+            "ad": 1,
+            "ah": 1,
+            "bx": 0,
+            "by": -1,
+            "bz": 0,
+            "bw": 1,
+            "bd": 1,
+            "bh": 1
+          },
+          "expected": false,
+          "compiled": true
+        }
+      }
+    },
+    "contact": {
+      "contractHash": "e46c6be77360acec53e897150b6d56bccc8167fae989e84e008f86139dcb59f4",
+      "checks": {
+        "strict": {
+          "status": "refuted",
+          "inputs": {
+            "ax": -1,
+            "ay": 0,
+            "az": 0,
+            "aw": 1,
+            "ad": 1,
+            "ah": 1,
+            "bx": 0,
+            "by": 0,
+            "bz": 0,
+            "bw": 1,
+            "bd": 1,
+            "bh": 1
+          },
+          "expected": true,
+          "compiled": false
+        },
+        "noSeparation": {
+          "status": "refuted",
+          "inputs": {
+            "ax": -1,
+            "ay": 0,
+            "az": 0,
+            "aw": 1,
+            "ad": 1,
+            "ah": 1,
+            "bx": 0,
+            "by": 0,
+            "bz": 0,
+            "bw": 1,
+            "bd": 1,
+            "bh": 1
+          },
+          "expected": true,
+          "compiled": false
+        },
+        "otherAxis": {
+          "status": "refuted",
+          "inputs": {
+            "ax": -1,
+            "ay": 0,
+            "az": 0,
+            "aw": 1,
+            "ad": 1,
+            "ah": 1,
+            "bx": 0,
+            "by": 0,
+            "bz": 0,
+            "bw": 1,
+            "bd": 1,
+            "bh": 1
+          },
+          "expected": true,
+          "compiled": false
+        }
+      }
+    },
+    "y-face": {
+      "contractHash": "581aed4d49c06e7119d79c6e3e78ccbd852a0dfa49468827f30322daf5d1bc0a",
+      "checks": {
+        "strict": {
+          "status": "refuted",
+          "inputs": {
+            "ax": 0,
+            "ay": -1,
+            "az": 0,
+            "aw": 1,
+            "ad": 1,
+            "ah": 1,
+            "bx": 0,
+            "by": 0,
+            "bz": 0,
+            "bw": 1,
+            "bd": 1,
+            "bh": 1
+          },
+          "expected": true,
+          "compiled": false
+        },
+        "noSeparation": {
+          "status": "refuted",
+          "inputs": {
+            "ax": 0,
+            "ay": -1,
+            "az": 0,
+            "aw": 1,
+            "ad": 1,
+            "ah": 1,
+            "bx": 0,
+            "by": 0,
+            "bz": 0,
+            "bw": 1,
+            "bd": 1,
+            "bh": 1
+          },
+          "expected": true,
+          "compiled": false
+        },
+        "otherAxis": {
+          "status": "refuted",
+          "inputs": {
+            "ax": 0,
+            "ay": -1,
+            "az": 0,
+            "aw": 1,
+            "ad": 1,
+            "ah": 1,
+            "bx": 0,
+            "by": 0,
+            "bz": 0,
+            "bw": 1,
+            "bd": 1,
+            "bh": 1
+          },
+          "expected": true,
+          "compiled": false
+        }
+      }
+    }
+  }
+}
