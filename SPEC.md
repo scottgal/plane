@@ -277,3 +277,9 @@ Next, can the recipe distinguish a final-output requirement from a per-step prog
 [Contract replay](fetch/composition/README.md#which-observations-does-the-caller-depend-on) selected finalise for final output and direct for accurate per-copy progress under a fixed experimental preference. Z3 found a missing prefix case in the previous sweep. Reading six bytes before a 4,094-byte read makes catchUp withhold a complete result. The check covers one through eight overlapping reads for this eight-byte recipe.
 
 Next, can a parent recipe infer which progress guarantee it requires from how it consumes the child result?
+
+## Which child guarantees reach the parent result?
+
+[Parent projection replay](fetch/composition/README.md#can-the-parent-tell-us-which-contract-to-check) followed fields through compiled helper methods. Download discarded progress and selected finalise. History retained progress and selected direct. Forcing the same weaker reader into History preserved the payload but exposed incorrect counts. An unsupported transformation produced no selection.
+
+Next, can a parent depend on progress indirectly through a decision while returning only the bytes? Compare a caller that drops the history with one that uses it to decide whether to publish.

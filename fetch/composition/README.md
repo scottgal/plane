@@ -437,3 +437,19 @@ The [bounded check](contracts.py) uses the compiled counter expressions and the 
 For complete inputs with a matching digest, finalOutput asks whether the final counter could differ from eight. PerCopy asks whether any counter could differ from the cumulative overlap. Each queried counter uses the previous value and wraps at 32 bits. Selection rechecks the required obligation and declines unknown results. This argument assumes the reviewed stream and release rules. It covers the fixed interval and supported managed IL only. File operations, digest computation and the diagnostic observations have runtime evidence.
 
 Run `sh fetch/composition/run.sh --contracts` with Z3 on PATH. The [results](stream/contracts-observed.json) include both schedules against all three readers, with separate instrumented builds for intermediate observations.
+
+## Can the parent tell us which contract to check?
+
+The [parent fixture](stream/Parents.cs.txt) has two consumers of a completed read. Both call Forward, which carries the bytes and a history of the progress samples. Download passes that record through Payload, which discards the history. History returns both fields.
+
+The [analyser](parents.py) follows the two input fields through the compiled methods to the result constructor. It maps visible bytes alone to finalOutput and visible bytes plus counts to perCopy. Those field meanings are supplied by this experiment. No method name determines the contract. A third method reverses the samples using an unsupported operation. Plane leaves it unassigned.
+
+| Parent | Inferred requirement | Selected reader | Reported counts on reads of 4,094 then 6 |
+|---|---|---|---|
+| Download | finalOutput | finalise | Omitted |
+| History | perCopy | direct | 2, 8 |
+| History forced to use finalise | perCopy | Control only | 8, 8 |
+
+All three returned the same eight bytes. Removing direct from the candidates leaves Download working and History without a qualifying child.
+
+Run `sh fetch/composition/run.sh --parents` to rebuild the managed readers, replay the contract checks and run the compiled parents. The [record](stream/parents-observed.json) includes the methods, inferred requirements, selections and observed results. The harness passes the original reader's output and its diagnostic build's recorded counts into the parent after each run. This tests a history of observations. Live callbacks, side effects, arbitrary control flow and general C# inference are outside the fixture.

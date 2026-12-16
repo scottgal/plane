@@ -1,0 +1,29 @@
+// Local consumer of a completed read and the progress samples taken during it.
+if (args is not [var operation, var hex, var counts]) return 2;
+var reading = new Reading(Convert.FromHexString(hex), Array.ConvertAll(counts.Split(','), int.Parse));
+var receipt = operation switch
+{
+    "Download" => Parents.Download(reading),
+    "History" => Parents.History(reading),
+    "Unsupported" => Parents.Unsupported(reading),
+    _ => throw new ArgumentException(nameof(operation))
+};
+Console.WriteLine(Convert.ToHexStringLower(receipt.Data));
+Console.WriteLine(receipt.Counts == null ? "-" : string.Join(',', receipt.Counts));
+return 0;
+
+sealed class Reading(byte[] data, int[]? counts)
+{
+    public readonly byte[] Data = data;
+    public readonly int[]? Counts = counts;
+}
+
+static class Parents
+{
+    public static Reading Download(Reading input) => Payload(Forward(input));
+    public static Reading History(Reading input) => Forward(input);
+    public static Reading Unsupported(Reading input) => new(input.Data, input.Counts?.Reverse().ToArray());
+
+    static Reading Forward(Reading input) => new(input.Data, input.Counts);
+    static Reading Payload(Reading input) => new(input.Data, null);
+}

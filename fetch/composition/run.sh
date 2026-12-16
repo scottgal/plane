@@ -13,9 +13,9 @@ fi
 dotnet tool install DotNetProve --version 0.1.6 --tool-path "$tmp/tools" >&2
 core=$("$sdk" --list-runtimes | awk '/^Microsoft.NETCore.App 11[.]/ {v=$2; sub(/^.* \[/,""); sub(/]$/,""); print $0 "/" v "/System.Private.CoreLib.dll"}' | tail -1)
 test -f "$core"
-if [ "${1:-}" = "--contracts" ]; then
+if [ "${1:-}" = "--contracts" ] || [ "${1:-}" = "--parents" ]; then
     dotnet tool install ilspycmd --version 10.1.0.8386 --tool-path "$tmp/tools" >&2
-    python3 fetch/composition/contracts.py "$tmp" "$sdk" "$core"
+    python3 "fetch/composition/${1#--}.py" "$tmp" "$sdk" "$core"
     exit
 fi
 if [ "${1:-}" = "--stream" ] || [ "${1:-}" = "--stream-crossing" ]; then
