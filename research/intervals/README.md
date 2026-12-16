@@ -111,3 +111,32 @@ Z3 puts one unit cube at the origin and another at Z = -1. The [compiled results
 A fresh build distinguished the candidates without the first X example. That example still matters to the caller. Transferring answers to a report missing a requested input fails explicitly. Passing the earlier inputs to discover via the required argument retains them even with no saved proofs. The clean build with those inputs agrees with the update on all 81 combinations of 0, 1 and ?.
 
 The pair attached to a question records how it was discovered. It may stop distinguishing that pair after an edit. Compiled replay still covers all retained examples. This experiment changes a known variant while keeping the reviewed source file and its type definitions pinned.
+
+## What does a real test require of the predicate?
+
+[TwoCubesCanTouchButCannotOccupyTheSamePosition](https://github.com/scottgal/mostlylucid.packing/blob/f8e9ffd69bdd9392012ee71bb5e40112ba2f9544/tests/Mostlylucid.Packing.Tests/BoxPackingTests.cs#L12) puts two cubes of side two in a container four units long. Each can start at X = 0 or X = 2. The test expects two conflicts, an optimal selection of two boxes and a verified layout.
+
+Run the first two searches from research/intervals with Python alone. Regeneration requires the pinned packing commit in the sibling Git checkout, the Release build of Plane, .NET 10, Z3 and the packing project's test dependencies including OR-Tools.
+
+```sh
+python3 test_recipe.py
+python3 test_recipe.py --distinct-origins
+python3 verify_recipe.py
+```
+
+[The harness](test_recipe.py) exports a temporary copy of the pinned commit. It selects the test and the end of its first assertion by hand. The [probe](TestProbe.cs.txt) runs the setup and assertion, recording the inputs to [the collision decision](TestGeometry.cs.txt). It then substitutes all 16 possible sequences of four Boolean answers. It checks that the inputs and order stay fixed. The count assertion accepts six sequences.
+
+| X of A | X of B | Original | Inverted |
+|---:|---:|---:|---:|
+| 0 | 0 | 1 | 0 |
+| 0 | 2 | 0 | 1 |
+| 2 | 0 | 0 | 1 |
+| 2 | 2 | 1 | 0 |
+
+The original trace is 1001. Each of the four calls can be true or false in some passing sequence. Keeping four independent answers would lose the constraint. The [saved recipe](recipe.json) retains the six combinations, joins the index by concrete input and checks the combined answer in test order.
+
+The test inputs use side two. We add them as required observations to the earlier unit-cube index. An inverted control gets a separate solver prediction. Every indexed prediction must agree with the compiled calls. The original count admits strict, noSeparation, otherAxis and inverted. The narrowing edit passed the test but remains unindexed because the translator cannot model its addition.
+
+The probe also runs the entire test for each implementation. **Inverting the collision predicate still passes.** The packer selects both cubes at the same position. The final layout check calls the same inverted rule. We observed this by recording both input coordinates during that check.
+
+The optional distinct-origins filter adds our own requirement using those coordinates. It drops inverted. It cannot establish general non-overlap or distinguish the Y-axis edit. The six sequences describe only the first assertion. We ran the complete test on the seven concrete candidates, not all possible implementations.

@@ -1,0 +1,51 @@
+    [Fact]
+    public void PlaneProbe()
+    {
+        BoxGeometry.Reset("strict");
+        CheckCount();
+        var inputs = BoxGeometry.Calls.ToArray();
+        var observed = BoxGeometry.Bits;
+        Assert.InRange(inputs.Length, 1, 8);
+        var accepted = new List<string>();
+        for (int mask = 0; mask < 1 << inputs.Length; mask++)
+        {
+            var bits = Convert.ToString(mask, 2).PadLeft(inputs.Length, '0');
+            BoxGeometry.Reset(bits);
+            try
+            {
+                CheckCount();
+                accepted.Add(bits);
+            }
+            catch (Xunit.Sdk.EqualException) { }
+            Assert.Equal(inputs, BoxGeometry.Calls.ToArray());
+            Assert.Equal(bits, BoxGeometry.Bits);
+        }
+
+        var runs = new Dictionary<string,object>();
+        foreach (var name in new string[] { CANDIDATES })
+        {
+            BoxGeometry.Reset(name);
+            string outcome;
+            try
+            {
+                TwoCubesCanTouchButCannotOccupyTheSamePosition();
+                outcome = "passed";
+            }
+            catch (Xunit.Sdk.EqualException)
+            {
+                Assert.False(BoxGeometry.PastCount);
+                outcome = "countFailed";
+            }
+            Assert.Equal(inputs, BoxGeometry.Calls.Take(inputs.Length).ToArray());
+            bool? samePosition = null;
+            if (outcome == "passed")
+            {
+                Assert.Equal(inputs.Length + 1, BoxGeometry.Calls.Count);
+                var final = BoxGeometry.Calls.Last();
+                samePosition = final.Take(3).SequenceEqual(final.Skip(6).Take(3));
+            }
+            runs[name] = new { bits = BoxGeometry.Bits[..inputs.Length], outcome, samePosition };
+        }
+        File.WriteAllText(Environment.GetEnvironmentVariable("PLANE_OUTPUT")!,
+            System.Text.Json.JsonSerializer.Serialize(new { inputs, observed, accepted, runs }));
+    }

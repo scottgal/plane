@@ -433,3 +433,9 @@ Next, can we invalidate only the affected evidence when an existing predicate ch
 [Selective refresh](intervals/README.md#what-survives-a-change-to-an-existing-predicate) changed a Z comparison. All three old examples agreed, but the predicate fingerprint changed. Rechecking its prior equivalence produced a new distinguishing input. Twelve saved answers survived. A fresh build omitted one existing caller question, so the experiment also supports retaining required inputs independently of proof reuse.
 
 Next, can an application recipe supply those required inputs and expected answers directly from an executable test?
+
+## What can the recipe recover from an executable test?
+
+[The packing test probe](intervals/README.md#what-does-a-real-test-require-of-the-predicate) recovered four calls and six permitted joint answers from the first assertion. Recording only the original 1001 trace would have invented requirements. Even the complete test passed with an inverted predicate. Its final check reused the same calculation. An independent check on the two selected origins eliminated that candidate. We still choose the test, assertion boundary and observation site by hand.
+
+Next, can we identify which additional observation would distinguish the remaining candidates, and show a caller where the test is silent?

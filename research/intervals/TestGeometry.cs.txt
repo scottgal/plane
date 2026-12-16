@@ -1,0 +1,25 @@
+    private static string Mode = "strict";
+    public static readonly List<int[]> Calls = new();
+    public static string Bits = "";
+    public static bool PastCount;
+
+    public static void Reset(string mode)
+    {
+        Mode = mode;
+        Calls.Clear();
+        Bits = "";
+        PastCount = false;
+    }
+
+    private static bool Decide(PlacedBox a, PlacedBox b)
+    {
+        Calls.Add([a.Position.X,a.Position.Y,a.Position.Z,a.Size.Width,a.Size.Depth,a.Size.Height,
+                   b.Position.X,b.Position.Y,b.Position.Z,b.Size.Width,b.Size.Depth,b.Size.Height]);
+        var answer = Mode switch
+        {
+            CANDIDATES
+            _ => Mode[Bits.Length] == '1'
+        };
+        Bits += answer ? "1" : "0";
+        return answer;
+    }

@@ -1,0 +1,215 @@
+{
+  "recipe": {
+    "revision": "f8e9ffd69bdd9392012ee71bb5e40112ba2f9544",
+    "test": "tests/Mostlylucid.Packing.Tests/BoxPackingTests.cs",
+    "method": "TwoCubesCanTouchButCannotOccupyTheSamePosition",
+    "inputs": [
+      {
+        "ax": 0,
+        "ay": 0,
+        "az": 0,
+        "aw": 2,
+        "ad": 2,
+        "ah": 2,
+        "bx": 0,
+        "by": 0,
+        "bz": 0,
+        "bw": 2,
+        "bd": 2,
+        "bh": 2
+      },
+      {
+        "ax": 0,
+        "ay": 0,
+        "az": 0,
+        "aw": 2,
+        "ad": 2,
+        "ah": 2,
+        "bx": 2,
+        "by": 0,
+        "bz": 0,
+        "bw": 2,
+        "bd": 2,
+        "bh": 2
+      },
+      {
+        "ax": 2,
+        "ay": 0,
+        "az": 0,
+        "aw": 2,
+        "ad": 2,
+        "ah": 2,
+        "bx": 0,
+        "by": 0,
+        "bz": 0,
+        "bw": 2,
+        "bd": 2,
+        "bh": 2
+      },
+      {
+        "ax": 2,
+        "ay": 0,
+        "az": 0,
+        "aw": 2,
+        "ad": 2,
+        "ah": 2,
+        "bx": 2,
+        "by": 0,
+        "bz": 0,
+        "bw": 2,
+        "bd": 2,
+        "bh": 2
+      }
+    ],
+    "observed": "1001",
+    "accepted": [
+      "0011",
+      "0101",
+      "0110",
+      "1001",
+      "1010",
+      "1100"
+    ],
+    "runs": {
+      "strict": {
+        "bits": "1001",
+        "outcome": "passed",
+        "samePosition": false
+      },
+      "noSeparation": {
+        "bits": "1001",
+        "outcome": "passed",
+        "samePosition": false
+      },
+      "inclusive": {
+        "bits": "1111",
+        "outcome": "countFailed",
+        "samePosition": null
+      },
+      "oneSided": {
+        "bits": "1011",
+        "outcome": "countFailed",
+        "samePosition": null
+      },
+      "narrowAddition": {
+        "bits": "1001",
+        "outcome": "passed",
+        "samePosition": false
+      },
+      "otherAxis": {
+        "bits": "1001",
+        "outcome": "passed",
+        "samePosition": false
+      },
+      "inverted": {
+        "bits": "0110",
+        "outcome": "passed",
+        "samePosition": true
+      }
+    }
+  },
+  "index": {
+    "sourceHash": "E19218EBBC54F74AF6455C1DDF51440C60B3426C4DBA6074C639706EEF0D9201",
+    "unsupported": [
+      "narrowAddition"
+    ],
+    "questions": [
+      {
+        "inputs": {
+          "ax": 0,
+          "ay": 0,
+          "az": 0,
+          "aw": 2,
+          "ad": 2,
+          "ah": 2,
+          "bx": 0,
+          "by": 0,
+          "bz": 0,
+          "bw": 2,
+          "bd": 2,
+          "bh": 2
+        },
+        "answers": {
+          "strict": true,
+          "noSeparation": true,
+          "inclusive": true,
+          "oneSided": true,
+          "otherAxis": true,
+          "inverted": false
+        }
+      },
+      {
+        "inputs": {
+          "ax": 0,
+          "ay": 0,
+          "az": 0,
+          "aw": 2,
+          "ad": 2,
+          "ah": 2,
+          "bx": 2,
+          "by": 0,
+          "bz": 0,
+          "bw": 2,
+          "bd": 2,
+          "bh": 2
+        },
+        "answers": {
+          "strict": false,
+          "noSeparation": false,
+          "inclusive": true,
+          "oneSided": false,
+          "otherAxis": false,
+          "inverted": true
+        }
+      },
+      {
+        "inputs": {
+          "ax": 2,
+          "ay": 0,
+          "az": 0,
+          "aw": 2,
+          "ad": 2,
+          "ah": 2,
+          "bx": 0,
+          "by": 0,
+          "bz": 0,
+          "bw": 2,
+          "bd": 2,
+          "bh": 2
+        },
+        "answers": {
+          "strict": false,
+          "noSeparation": false,
+          "inclusive": true,
+          "oneSided": true,
+          "otherAxis": false,
+          "inverted": true
+        }
+      },
+      {
+        "inputs": {
+          "ax": 2,
+          "ay": 0,
+          "az": 0,
+          "aw": 2,
+          "ad": 2,
+          "ah": 2,
+          "bx": 2,
+          "by": 0,
+          "bz": 0,
+          "bw": 2,
+          "bd": 2,
+          "bh": 2
+        },
+        "answers": {
+          "strict": true,
+          "noSeparation": true,
+          "inclusive": true,
+          "oneSided": true,
+          "otherAxis": true,
+          "inverted": false
+        }
+      }
+    ]
+  }
+}
