@@ -1,0 +1,45 @@
+{
+  "gapSlots": 2016,
+  "baseWindow": 2016,
+  "baseProof": "1ead23623ccaabfc53c66f8b5d9f640e5e0a1563895e63e2739b049d5d5ae60c",
+  "offsets": [
+    0,
+    2015,
+    0,
+    2015
+  ],
+  "limit": 105120,
+  "verifiedThrough": {
+    "window": 2016,
+    "proofHash": "1ead23623ccaabfc53c66f8b5d9f640e5e0a1563895e63e2739b049d5d5ae60c",
+    "status": "proved"
+  },
+  "firstFailure": {
+    "window": 2017,
+    "proofHash": "011c33d6e0c38c1200b4ae4bee4c3fbff07c005e8e3800acbcf9de1ff20730b6",
+    "status": "refuted",
+    "replayed": [
+      0,
+      1,
+      2016,
+      2017
+    ],
+    "endpoints": [
+      0,
+      1,
+      2016,
+      2017
+    ]
+  },
+  "replacement": {
+    "window": 2017,
+    "offsets": [
+      0,
+      2016,
+      0,
+      2016
+    ],
+    "proofHash": "4a5d49947f325266f9cd174ed08ee891992c460695ff7bb18c10ae7e8ed1c565",
+    "clientHash": "6af67aa6ad786aaa3337b1c22229a9a02dcab599dda646945599c2b3474b9018"
+  }
+}

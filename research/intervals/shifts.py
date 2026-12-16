@@ -35,17 +35,27 @@ def fit(examples):
     return model('pqrv',rules,'(minimize (+ p q r v)) (minimize (+ p r))')
 
 
-def counterexample(shifts, gap):
+def counterexample(shifts, gap, window=2016, *, earliest=False):
     # Ask first for the widest separation the current proposal gets wrong.
     rules = f"""
-    (assert (and (<= 0 s) (< s e) (<= e 2016) (<= 0 t) (< t u) (<= u 2016)))
+    (assert (and (<= 0 s) (< s e) (<= e {window}) (<= 0 t) (< t u) (<= u {window})))
     (define-fun distance () Int (ite (> (- t e) (- s u)) (- t e) (- s u)))
     (assert (distinct {overlaps("setu",shifts)} (< distance {gap})))
     """
-    return model('setu',rules,'(maximize distance) (minimize (+ s e t u)) (minimize s)')
+    objective = '(minimize (ite (> e u) e u))' if earliest else '(maximize distance)'
+    return model('setu',rules,objective+' (minimize (+ s e t u)) (minimize s)')
 
 
-def derive(gap):
+MAX_WINDOW = 365 * 288
+
+
+def validate_window(window):
+    if type(window) is not int or not 2016 <= window <= MAX_WINDOW:
+        raise ValueError('Use a window of one week to 365 days in five-minute slots')
+
+
+def derive(gap, window=2016):
+    validate_window(window)
     if type(gap) is not int or not 0 <= gap <= 2016:
         raise ValueError('Expected 0 to 2016 five-minute slots')
     examples, trace = [], []
@@ -53,7 +63,7 @@ def derive(gap):
         candidate = fit(examples)
         if candidate is None:
             raise ValueError('No outward shifts fit the examples')
-        pair = counterexample(candidate,gap)
+        pair = counterexample(candidate,gap,window)
         if pair is None:
             return dict(outwardSlots=list(candidate), rejected=trace)
         s,e,t,u = pair

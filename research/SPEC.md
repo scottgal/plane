@@ -499,3 +499,9 @@ Next, can the search derive which endpoints to shift and by how much from the re
 [Counterexample-guided turnaround](intervals/README.md#can-plane-derive-the-turnaround-adapter) recovered the ten-minute adapter in two corrections. The search chooses four outward shifts and the compiled verifier checks the emitted decision independently. A week-long gap produced a smaller shift than requested because the two thresholds are indistinguishable within one week.
 
 Next, can we find the smallest change to the caller's window that invalidates a previously verified adapter and give the caller a concrete reason to recheck it?
+
+## When does a caller outgrow the proof?
+
+[Window expansion](intervals/README.md#how-far-can-we-widen-the-scheduling-window) found that five extra minutes invalidate the weekly adapter for a seven-day turnaround. Plane proved the preceding bound, replayed the first failure and derived a replacement. A ten-minute turnaround survived expansion to 365 days with the original shifts and a fresh proof.
+
+Next, can a catalogue use these verified ranges to select among existing adapters before spending time on another search?

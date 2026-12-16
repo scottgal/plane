@@ -5,19 +5,26 @@ from pathlib import Path
 import rooms as r
 
 
-def analyse(gap, prover='dotnet-prove', *, derive=False):
+def proof_inputs(gap, window, adapter):
+    proof = r.proof_files(r.load()['entry'])
+    proof['Turnaround.cs'] = adapter
+    spec = (r.ROOMS/'TurnaroundProof.cs.txt').read_text()
+    proof['TurnaroundProof.cs'] = spec.replace('REQUIRED',str(gap)).replace('WINDOW',str(window))
+    return proof
+
+
+def analyse(gap, prover='dotnet-prove', *, derive=False, window=2016):
+    import shifts
+    shifts.validate_window(window)
     if type(gap) is not int or not 0 <= gap <= 2016:
         raise ValueError('Expected 0 to 2016 five-minute slots')
-    decision, files = r.lookup(5, adapt=True)
-    proof = r.proof_files(r.load()['entry'])
+    decision, files = r._lookup_slots(r.load(),5,window,True,window//288 if window%288 == 0 else None)
     if derive:
-        import shifts
-        decision['search'] = shifts.derive(gap)
+        decision['search'] = shifts.derive(gap,window)
         adapter = shifts.render(decision['search']['outwardSlots'])
     else:
         adapter = (r.ROOMS/'Turnaround.cs.txt').read_text().replace('GAP',str(gap))
-    proof['Turnaround.cs'] = adapter
-    proof['TurnaroundProof.cs'] = (r.ROOMS/'TurnaroundProof.cs.txt').read_text().replace('REQUIRED',str(gap))
+    proof = proof_inputs(gap,window,adapter)
     report = r.compiled_report(proof,prover)
     checks = {row['method']:row for row in report['checks']}
     required = {'WithinBounds','SameDecision','ExtendBeforeRanking'}
@@ -50,9 +57,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--slots',type=int,default=2,help='required gap in five-minute slots')
     parser.add_argument('--derive',action='store_true',help='learn the shifts using Z3')
+    parser.add_argument('--window',type=int,default=2016,help='window length in five-minute slots')
     parser.add_argument('--emit',type=Path)
     args = parser.parse_args()
-    decision, files = analyse(args.slots,derive=args.derive)
+    decision, files = analyse(args.slots,derive=args.derive,window=args.window)
     if args.emit:
         args.emit.mkdir(parents=True,exist_ok=False)
         r.write_client(files,args.emit)

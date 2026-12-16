@@ -81,8 +81,14 @@ def lookup(minutes,days=7,adapt=False):
         raise ValueError('Use whole days up to 365 and a positive whole-minute divisor of a day')
     saved = load()
     slots = days * 1440 // minutes
+    return _lookup_slots(saved,minutes,slots,adapt,days)
+
+
+def _lookup_slots(saved,minutes,slots,adapt,days=None):
     limit = saved['entry']['contract']['maxEnd']
-    decision = dict(minutes=minutes,days=days,slots=slots,maxEnd=limit,parent=saved['digest'])
+    decision = dict(minutes=minutes,slots=slots,maxEnd=limit,parent=saved['digest'])
+    if days is not None:
+        decision['days'] = days
     if slots > limit and not adapt:
         return dict(**decision,status='outsideEvidence',firstUnsupported=[limit,limit+1]),None
     entry = saved['entry']

@@ -1,6 +1,6 @@
 static class TurnaroundSpecs
 {
-    static bool Valid(int s, int e) => 0 <= s && s < e && e <= 2016;
+    static bool Valid(int s, int e) => 0 <= s && s < e && e <= WINDOW;
 
     static bool Conflict(int s, int e, int t, int u) =>
         t - e < REQUIRED && s - u < REQUIRED;

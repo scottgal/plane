@@ -397,3 +397,29 @@ For ten minutes, the [recorded search](rooms/shifts.json) took two corrections.
 The next candidate passed. The generated call was `Rank.Clash(a, s, e + 2, b, t, u + 2)`. DotNetProve independently checks the compiled composition against the original gap rule before emission. A test deliberately drops one extension from the generated source and verifies that emission fails.
 
 The search depends on the window. For a requested gap of 2,016 slots it found shifts of 2,015. Two positive-length bookings in this week can leave at most 2,014 slots between them. Either threshold rejects every same-room pair. A longer window would need a fresh check.
+
+## How far can we widen the scheduling window?
+
+Suppose a room needs a full week between uses. The first booking ends on Monday at 00:05. Can the next booking start the following Monday at 00:00? It starts five minutes too soon.
+
+The seven-day client never faced that question. Its window closed at midnight, so the second booking couldn't fit. Allow just one more five-minute slot and the old adapter says free.
+
+| Same room, five-minute grid | Window | Result |
+| --- | --- | --- |
+| Original adapter | 2,016 slots | Proved for all valid pairs |
+| Same adapter with a wider caller | 2,017 slots | Refuted for [0,1) and [2016,2017) |
+| Newly derived adapter | 2,017 slots | Proved with both ends extended by 2,016 slots |
+
+[The audit](window.py) regenerates the weekly adapter and holds its shifts fixed. Z3 minimises the later end of any pair that gives a wrong answer. That end is the smallest window containing the pair. DotNetProve checks the compiled decision through the preceding slot and replays a failure at the proposed boundary. Because shorter windows admit a subset of the same inputs, the two checks establish minimality. Plane then searches again for the wider caller and checks the replacement.
+
+Run with Z3 and dotnet-prove on PATH. Both arguments use five-minute slots. The first two commands audit the seven-day and ten-minute rules respectively. The third emits the repaired client.
+
+```sh
+python3 window.py --slots 2016
+python3 window.py --slots 2
+folder=$(mktemp -d)
+python3 turnaround.py --slots 2016 --derive --window 2017 --emit "$folder/app"
+python3 -m unittest verify_window
+```
+
+The [saved audit](rooms/window.json) records the old shifts, proof hashes, failing pair and replacement. The ten-minute rule survives the full 365-day search limit. That conclusion needs fresh evidence for the larger domain even though the shifts stay the same. The proof covers integer decisions. Separate timestamp tests exercise the failing pair in both orders, a different room and an out-of-window booking.
