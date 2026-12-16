@@ -1,0 +1,12 @@
+[
+  "Build a booking problem for a pottery studio with two wheels and one shared kiln. Each lesson needs a wheel for the first hour and the kiln for the last twenty minutes. Show how to express those demands for three prospective students.",
+  "Catch mistakes when importing a service catalogue. If the cleanup stage refers to a role the service never declared, reject the definition before anyone can search for appointments.",
+  "Can a 6 by 4 by 2 carton fit in a 4 by 6 by 2 compartment at the origin? Allow a quarter turn around the vertical axis and show what happens if the carton must keep its original orientation.",
+  "One lucrative two-hour rental competes with two consecutive one-hour rentals of the same camera. Find a plan that serves the most customers, break ties by preference score, and tell me whether the solver proved the result optimal.",
+  "Our search sometimes runs out of candidates to check before it finds a room at noon. Give the booking screen a way to distinguish a conclusive failure from a search that stopped early.",
+  "Check whether a second client can use the same stylist while the first client's colour develops. The stylist must return for the rinse, so a second appointment that overlaps the rinse should fail.",
+  "Plug in our own asynchronous ranking service to pick the best three available appointments. Let it rule out individual options and flag a bad response if it silently skips any of the options we sent.",
+  "Page through a busy day of bookings for one treatment room. If someone cancels a booking in that room between pages, detect that the saved page token is stale so the display can reload.",
+  "Book a massage and a facial for two friends starting at the same time. If another customer takes the facial slot after the search, make sure the massage slot stays available when the joint hold fails.",
+  "A regular customer has asked never to be booked with a particular instructor. Exclude that instructor from this customer's suggestions even when they would rank first, and keep them available to everyone else."
+]

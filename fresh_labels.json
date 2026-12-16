@@ -1,0 +1,126 @@
+[
+  {
+    "status": "supported",
+    "symbols": [
+      "Mostlylucid.Packing.Calendar.CalendarDefinition.CalendarDefinition(string, Mostlylucid.Packing.Calendar.Period, System.TimeSpan, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Calendar.CalendarResource>, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Calendar.Client>, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Calendar.Service>, int)",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.Build(System.DateTimeOffset, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.BookingRequest>, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.Period>, System.Collections.Generic.IReadOnlyDictionary<(string Request, string Role), string>, long)",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.Consumption(Mostlylucid.Packing.Calendar.CalendarMatch)",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.Plan(System.DateTimeOffset, System.DateTimeOffset, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.BookingRequest>, System.TimeSpan, System.Threading.CancellationToken)",
+      "Mostlylucid.Packing.Planning.PackingProblem.PackingProblem(System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Planning.Capacity>, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Planning.Request>, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Planning.Candidate>, System.Collections.Generic.IReadOnlyList<long>?, Mostlylucid.Packing.Planning.PlanningSnapshot?, bool, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Planning.CandidateConflict>?)"
+    ],
+    "tests": [
+      "Mostlylucid.Packing.Tests.CalendarTests.StagesReleaseTheTechnicianDuringDryingAndRetainContinuity()",
+      "Mostlylucid.Packing.Tests.CalendarTests.BatchPlanCanSaveTheOnlyPedicureTechnicianForTheConstrainedRequest()",
+      "Mostlylucid.Packing.Tests.PackingSolverTests.ProblemCopiesAndCombinesDemands()"
+    ],
+    "reason": "CalendarDefinition accepts wheel capacity two and kiln capacity one. Build translates role stages into separate timed demands. Plan uses Consumption to turn these into slot demands for all three requests."
+  },
+  {
+    "status": "supported",
+    "symbols": [
+      "Mostlylucid.Packing.Calendar.CalendarDefinition.CalendarDefinition(string, Mostlylucid.Packing.Calendar.Period, System.TimeSpan, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Calendar.CalendarResource>, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Calendar.Client>, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Calendar.Service>, int)"
+    ],
+    "tests": [],
+    "reason": "CalendarDefinition throws ArgumentException for an unknown stage role while constructing the service map. No indexed test targets this rejection."
+  },
+  {
+    "status": "supported",
+    "symbols": [
+      "Mostlylucid.Packing.Spatial.BoxGeometry.Orientations(Mostlylucid.Packing.Spatial.Box3D)",
+      "Mostlylucid.Packing.Spatial.BoxGeometry.FitsInside(Mostlylucid.Packing.Spatial.Box3D, Mostlylucid.Packing.Spatial.PlacedBox)",
+      "Mostlylucid.Packing.Spatial.BoxPacking.Generate(Mostlylucid.Packing.Spatial.Box3D, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Spatial.BoxItem>, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Spatial.Point3D>, int)"
+    ],
+    "tests": [
+      "Mostlylucid.Packing.Tests.BoxPackingTests.RotationsAreGeneratedAndCandidateLimitsAreExplicit()",
+      "Mostlylucid.Packing.Tests.FacadeTests.SpatialFindBestChecksTheRotatedExtentAgainstTheRequestedRegion()"
+    ],
+    "reason": "Orientations includes the width-depth swap. FitsInside at the origin accepts 4 by 6 by 2 and rejects the original width of 6. Generate considers all axis permutations, so use FitsInside directly for fixed orientation."
+  },
+  {
+    "status": "supported",
+    "symbols": [
+      "Mostlylucid.Packing.OrTools.CpSatPackingSolver.Solve(Mostlylucid.Packing.Planning.PackingProblem, System.TimeSpan, System.Threading.CancellationToken)"
+    ],
+    "tests": [
+      "Mostlylucid.Packing.Tests.PackingSolverTests.EveryDimensionMustFitAndPreferencesOnlyBreakCountTies()",
+      "Mostlylucid.Packing.Tests.PackingSolverTests.SolverMatchesExhaustiveEnumeration()",
+      "Mostlylucid.Packing.Tests.CalendarTests.BatchPlanCanSaveTheOnlyPedicureTechnicianForTheConstrainedRequest()"
+    ],
+    "reason": "CP-SAT maximizes count and fixes the proven count before maximizing utility. Optimal proves both objectives over the supplied candidates. A feasible plan may have only the count proven."
+  },
+  {
+    "status": "supported",
+    "symbols": [
+      "Mostlylucid.Packing.Calendar.CalendarSpace.Search(System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.Period>, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.BookingRequest>, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.MatchCriterion>, int, Mostlylucid.Packing.Calendar.SearchCursor?, int)"
+    ],
+    "tests": [
+      "Mostlylucid.Packing.Tests.FacadeTests.ExhaustedCandidateBudgetReportsIncompleteInsteadOfNoAvailability()"
+    ],
+    "reason": "Search probes one candidate beyond the limit. With no feasible match it returns Incomplete for a truncated pool and NoMatch for an exhaustive pool."
+  },
+  {
+    "status": "supported",
+    "symbols": [
+      "Mostlylucid.Packing.Calendar.CalendarSpace.Build(System.DateTimeOffset, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.BookingRequest>, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.Period>, System.Collections.Generic.IReadOnlyDictionary<(string Request, string Role), string>, long)",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.Fits(System.DateTimeOffset, System.TimeSpan, Mostlylucid.Packing.Calendar.BookingRequirements)",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.CanFit"
+    ],
+    "tests": [
+      "Mostlylucid.Packing.Tests.CalendarTests.StagesReleaseTheTechnicianDuringDryingAndRetainContinuity()"
+    ],
+    "reason": "Build binds one resource per role and demands it only during the associated stages. CanFit checks existing usage slot by slot, leaving the gap available and protecting the rinse."
+  },
+  {
+    "status": "supported",
+    "symbols": [
+      "Mostlylucid.Packing.Relevance.RelevanceQuery.TopKAsync(int, System.Threading.CancellationToken)",
+      "Mostlylucid.Packing.Relevance.RelevanceExtensions.WithRelevance(Mostlylucid.Packing.Calendar.CalendarQuery, Mostlylucid.Packing.Relevance.RelevanceRanker)",
+      "Mostlylucid.Packing.Relevance.RelevanceRanker.ScoreAsync(System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.CalendarMatch>, System.Threading.CancellationToken)"
+    ],
+    "tests": [
+      "Mostlylucid.Packing.Tests.RelevanceBridgeTests.BridgeRejectsUnknownDuplicateMissingAndNonfiniteScores()",
+      "Mostlylucid.Packing.Tests.RelevanceBridgeTests.ExplicitRankingExclusionsArePreserved()",
+      "Mostlylucid.Packing.Tests.RelevanceBridgeTests.RankerSeesOnlyFeasibleChoicesAndRanksBeforeTopK()"
+    ],
+    "reason": "WithRelevance connects the ranker. TopKAsync awaits scoring of the feasible pool, preserves explicit exclusions and rejects missing IDs before taking three ranked matches."
+  },
+  {
+    "status": "supported",
+    "symbols": [
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.GetBlockPage(Mostlylucid.Packing.Calendar.Period, System.Collections.Generic.IReadOnlyList<string>, int, Mostlylucid.Packing.Calendar.BlockPageCursor?)",
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.View(Microsoft.Data.Sqlite.SqliteConnection, Microsoft.Data.Sqlite.SqliteTransaction, Mostlylucid.Packing.Calendar.Period, string[])",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.GetBlockPage(System.DateTimeOffset, System.DateTimeOffset, System.Collections.Generic.IReadOnlyList<string>, int, Mostlylucid.Packing.Calendar.BlockPageCursor?)"
+    ],
+    "tests": [
+      "Mostlylucid.Packing.Tests.ProjectionTests.ARelevantWriteRequiresRestartingPaginationButAnUnrelatedWriteDoesNot()",
+      "Mostlylucid.Packing.Tests.ProjectionTests.KeysetPagesReturnEveryBlockOnceAtOneRevision()"
+    ],
+    "reason": "The SQLite page reader compares the relevant viewport revision with the previous cursor and returns ResnapshotRequired after a matching change."
+  },
+  {
+    "status": "supported",
+    "symbols": [
+      "Mostlylucid.Packing.Calendar.CalendarSpace.FindTogether(System.DateTimeOffset, System.DateTimeOffset, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.BookingRequirements>, int)",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.TryHold(System.Guid, string, Mostlylucid.Packing.Calendar.CalendarMatch, System.TimeSpan)",
+      "Mostlylucid.Packing.Sqlite.SqliteCalendarStore.TryHold"
+    ],
+    "tests": [
+      "Mostlylucid.Packing.Tests.CalendarTests.AStaleGroupCannotPartiallyOccupyResources()",
+      "Mostlylucid.Packing.Tests.CalendarTests.FriendsHaveOneStartAndOneAtomicHold()",
+      "Mostlylucid.Packing.Tests.CalendarTests.SeparateConnectionsAllowOnlyOneCompetingGroupAndPersistOnReopen()"
+    ],
+    "reason": "FindTogether shares the start. TryHold rebuilds one bundle. SQLite checks every capacity addition within one transaction before inserting any hold."
+  },
+  {
+    "status": "supported",
+    "symbols": [
+      "Mostlylucid.Packing.Calendar.CalendarSpace.Generate(System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.Period>, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.BookingRequest>, Mostlylucid.Packing.Calendar.CalendarSnapshot)",
+      "Mostlylucid.Packing.Calendar.CalendarSpace.Build(System.DateTimeOffset, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.BookingRequest>, System.Collections.Generic.IReadOnlyList<Mostlylucid.Packing.Calendar.Period>, System.Collections.Generic.IReadOnlyDictionary<(string Request, string Role), string>, long)",
+      "Mostlylucid.Packing.Calendar.CalendarDefinition.CalendarDefinition(string, Mostlylucid.Packing.Calendar.Period, System.TimeSpan, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Calendar.CalendarResource>, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Calendar.Client>, System.Collections.Generic.IEnumerable<Mostlylucid.Packing.Calendar.Service>, int)"
+    ],
+    "tests": [
+      "Mostlylucid.Packing.Tests.CalendarTests.BlockedAndExcludedClientsRemainIneligible()"
+    ],
+    "reason": "CalendarDefinition stores exclusions per client. Generate filters them before ranking and Build checks eligibility before awarding preference points. Other clients retain their own eligibility."
+  }
+]
