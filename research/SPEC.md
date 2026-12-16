@@ -439,3 +439,9 @@ Next, can an application recipe supply those required inputs and expected answer
 [The packing test probe](intervals/README.md#what-does-a-real-test-require-of-the-predicate) recovered four calls and six permitted joint answers from the first assertion. Recording only the original 1001 trace would have invented requirements. Even the complete test passed with an inverted predicate. Its final check reused the same calculation. An independent check on the two selected origins eliminated that candidate. We still choose the test, assertion boundary and observation site by hand.
 
 Next, can we identify which additional observation would distinguish the remaining candidates, and show a caller where the test is silent?
+
+## Can the index identify a missing test case?
+
+[Follow-up selection](intervals/README.md#which-question-would-narrow-the-search) found an existing Y contact example that separates the three remaining candidates. No new solver work was needed. Either explicit caller answer can become an xUnit fact. Compiled replay confirmed both alternatives across all three candidates. A single remaining candidate can still be wrong outside the observed inputs.
+
+Next, can we turn the caller's general rule into the acceptance criterion and report when every remaining candidate fails it?

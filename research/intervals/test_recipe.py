@@ -44,19 +44,26 @@ def instrument(root):
                     source[end:source.rindex('}')]+prefix+probe+'}\n')
 
 
-def collect():
+def run_probe(method, extra=""):
     archive = subprocess.check_output(['git','archive','--format=zip',REVISION],cwd=PACKING)
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder).resolve()
         with zipfile.ZipFile(io.BytesIO(archive)) as files:
             files.extractall(root)
         instrument(root)
+        if extra:
+            test = root / TEST
+            test.write_text(test.read_text().rsplit('}',1)[0]+extra+'}\n')
         output = root/'observed.json'
         command = ['dotnet','test',str((root/TEST).parent),'-c','Release',
-                   '-p:NuGetAudit=false','--filter','FullyQualifiedName~BoxPackingTests.PlaneProbe']
+                   '-p:NuGetAudit=false','--filter',f'FullyQualifiedName~BoxPackingTests.{method}']
         subprocess.run(command,cwd=root,env=dict(os.environ,PLANE_OUTPUT=str(output)),
                        stdout=sys.stderr,check=True,timeout=120)
-        data = json.loads(output.read_text())
+        return json.loads(output.read_text())
+
+
+def collect():
+    data = run_probe('PlaneProbe')
     if any(len(row) != len(FIELDS) for row in data['inputs']):
         raise ValueError('Invalid box input')
     inputs = [dict(zip(FIELDS,row)) for row in data.pop('inputs')]
@@ -98,7 +105,8 @@ def index_test(recipe):
         bits = ''.join('1' if row['answers'][name] else '0' for row in rows)
         if bits != recipe['runs'][name]['bits']:
             raise ValueError(f'Compiled disagreement for {name}')
-    return dict(sourceHash=report['sourceHash'], unsupported=report['unsupported'], questions=rows)
+    return dict(sourceHash=report['sourceHash'], fingerprints=report['fingerprints'],
+                unsupported=report['unsupported'], questions=rows)
 
 
 if __name__ == '__main__':

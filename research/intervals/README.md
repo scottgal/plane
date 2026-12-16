@@ -140,3 +140,26 @@ The test inputs use side two. We add them as required observations to the earlie
 The probe also runs the entire test for each implementation. **Inverting the collision predicate still passes.** The packer selects both cubes at the same position. The final layout check calls the same inverted rule. We observed this by recording both input coordinates during that check.
 
 The optional distinct-origins filter adds our own requirement using those coordinates. It drops inverted. It cannot establish general non-overlap or distinguish the Y-axis edit. The six sequences describe only the first assertion. We ran the complete test on the seven concrete candidates, not all possible implementations.
+
+## Which question would narrow the search?
+
+Run from research/intervals. The first four commands use only Python and the saved evidence.
+
+```sh
+python3 followup.py
+python3 followup.py --answer allow
+python3 followup.py --answer collision
+python3 followup.py --answer allow --fact
+python3 verify_followup.py
+```
+
+[The selector](followup.py) starts with the conflict-count assertion and the additional requirement that the selected origins differ. It checks the source revision and candidate fingerprints before consulting the earlier [disagreement examples](extended.json). For each example it counts how many unresolved candidate pairs would give different answers. It picks the highest count, breaking ties by the twelve input values. If no example helps and equivalence is unproved, the result stays unresolved.
+
+The packing test moves two cubes along X. The next useful example puts a unit cube at (0, 0, 0) and another at (0, -1, 0). They touch along Y. The original trace gives no answer to this question.
+
+| Explicit caller answer | Candidates left | What we know |
+|---|---|---|
+| Allow this placement | strict, noSeparation | A separate proof establishes their equivalence within the extracted model. |
+| Count this placement as a collision | otherAxis | Only this candidate fits the observations. It could still violate a general rule about contact. |
+
+The caller supplies the answer. The optional --fact flag prints an xUnit method for the test class, without changing the packing checkout. [The replay](verify_followup.py) compiles both alternative methods in a temporary copy, runs each against all three candidates and checks the exact pattern of passes and assertion failures. The two expectations are alternatives. Only the chosen one belongs in a regression suite.
