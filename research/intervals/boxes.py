@@ -29,31 +29,40 @@ def extract(expression=None):
     return json.loads(output.stdout)
 
 
-def variants(original):
+def variants(original, extended=False):
     comparisons = original.split('&&')
     reversed_tests = []
     for comparison in comparisons:
         start, end = comparison.strip().split(' < ')
         reversed_tests.append(f'{end} <= {start}')
-    return {
+    edits = {
         'strict': original,
         'noSeparation': '!(' + ' || '.join(reversed_tests) + ')',
         'inclusive': original.replace(' < ', ' <= '),
         'oneSided': original.replace(' < ', ' <= ', 1),
         'narrowAddition': original.replace('(long)', '', 1)
     }
+    if extended:
+        edits['otherAxis'] = original.replace('a.Position.Y < ', 'a.Position.Y <= ', 1)
+    return edits
+
+
+def extract_models(extended=False):
+    source = extract()
+    models = {}
+    for name, code in variants(source['original'], extended).items():
+        model = source['model'] if name == 'strict' else extract(code)['model']
+        models[name] = model
+    return source['sourceHash'], models
 
 
 def build():
-    source = extract()
+    digest, models = extract_models()
     rows = {}
-    models = {}
-    for name, code in variants(source['original']).items():
-        model = source['model'] if name == 'strict' else extract(code)['model']
-        models[name] = model
+    for name, model in models.items():
         rows[name] = {case: characterise(model, predicate, DOMAIN) if model else 'unknown'
                       for case, predicate in CASES.items()}
-    return dict(sourceHash=source['sourceHash'], models=models, rows=rows,
+    return dict(sourceHash=digest, models=models, rows=rows,
                 allow=search(rows, False), reject=search(rows, True))
 
 

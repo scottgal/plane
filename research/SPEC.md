@@ -415,3 +415,9 @@ Next, can we keep that distinction when extracting the comparisons from source a
 [The three-axis spike](intervals/README.md) recovered all four earlier rows from the packing predicate and controlled C# variants. An unsupported narrowing edit stayed unknown. A compiled replay exposed a disagreement on identical unit cubes at the largest signed 32-bit X coordinate.
 
 Next, can a solver supply a concrete distinguishing placement for a mixed row and replay it against the compiled predicate without a preselected grid?
+
+## Can the implementations supply their own questions?
+
+[Pairwise discovery](intervals/README.md#can-the-candidates-supply-the-questions) derived two distinguishing inputs from four supported predicates using only integer input bounds. Compiled replay confirmed the predictions. A new Y-axis edit agreed with the original on both inputs. Rebuilding with that edit produced a third question which separated them. Saved answers are useful retrieval filters scoped to a report.
+
+Next, can we reuse the existing questions when adding a candidate, checking only unresolved neighbours and carrying previous answers forward by input identity?
