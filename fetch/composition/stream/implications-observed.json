@@ -1,0 +1,166 @@
+{
+  "bounds": [
+    4092,
+    4100
+  ],
+  "implications": {
+    "finalOutput": {
+      "firstComplete": {
+        "status": "counterexample",
+        "plan": [
+          4093,
+          7
+        ],
+        "counts": [
+          8,
+          8
+        ]
+      },
+      "perCopy": {
+        "status": "counterexample",
+        "plan": [
+          4093,
+          7
+        ],
+        "counts": [
+          0,
+          8
+        ]
+      }
+    },
+    "firstComplete": {
+      "finalOutput": {
+        "status": "proved",
+        "maxCopies": 8
+      },
+      "perCopy": {
+        "status": "counterexample",
+        "plan": [
+          4093,
+          7
+        ],
+        "counts": [
+          0,
+          8
+        ]
+      }
+    },
+    "perCopy": {
+      "finalOutput": {
+        "status": "proved",
+        "maxCopies": 8
+      },
+      "firstComplete": {
+        "status": "proved",
+        "maxCopies": 8
+      }
+    }
+  },
+  "reverseReplay": {
+    "plan": [
+      4093,
+      7
+    ],
+    "trace": [
+      [
+        0,
+        4093
+      ],
+      [
+        4093,
+        7
+      ],
+      [
+        4100,
+        252
+      ],
+      [
+        4352,
+        0
+      ]
+    ],
+    "expected": "fcfdfeff00010203",
+    "actual": "fcfdfeff00010203",
+    "steps": [
+      {
+        "length": 1,
+        "counter": 0,
+        "staged": "fc00000000000000"
+      },
+      {
+        "length": 7,
+        "counter": 8,
+        "staged": "fcfdfeff00010203"
+      }
+    ]
+  },
+  "missingDecision": {
+    "parents": {
+      "History": {
+        "calls": [
+          "History",
+          "Forward"
+        ],
+        "required": "perCopy"
+      },
+      "SingleCopy": {
+        "calls": [
+          "SingleCopy",
+          "Forward",
+          "Decide",
+          "Payload"
+        ],
+        "required": "firstComplete",
+        "condition": {
+          "methods": [
+            "Decide"
+          ],
+          "firstComplete": "bytes",
+          "firstIncomplete": "withheld"
+        }
+      }
+    },
+    "eligible": [
+      "direct"
+    ],
+    "selected": "direct",
+    "binary": "564b3e388620e63bebbfc403aa03f798ef9643de8d485abbfa671423add86f21",
+    "support": {
+      "direct": {
+        "firstComplete": "perCopy",
+        "perCopy": "perCopy"
+      }
+    }
+  },
+  "missingHistory": {
+    "parents": {
+      "History": {
+        "calls": [
+          "History",
+          "Forward"
+        ],
+        "required": "perCopy"
+      },
+      "SingleCopy": {
+        "calls": [
+          "SingleCopy",
+          "Forward",
+          "Decide",
+          "Payload"
+        ],
+        "required": "firstComplete",
+        "condition": {
+          "methods": [
+            "Decide"
+          ],
+          "firstComplete": "bytes",
+          "firstIncomplete": "withheld"
+        }
+      }
+    },
+    "eligible": [],
+    "selected": null,
+    "binary": null,
+    "support": {}
+  }
+}

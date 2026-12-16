@@ -301,3 +301,9 @@ Next, can two parents sharing one child combine their requirements and invalidat
 [Shared selection replay](fetch/composition/README.md#can-two-parents-share-a-reader) rebuilt Report four ways alongside an unchanged SingleCopy. A redundant branch kept completionOnly eligible. Exposing the history required direct. Replaying the old selection gave the right bytes and the wrong progress. An unknown projection stopped selection. Evidence split across two readers could satisfy each parent separately while leaving no shared choice.
 
 Next, can Plane establish a missing obligation by proving an implication between contracts for the same reader and assumptions? Try deriving firstComplete from perCopy and finding a counterexample in the reverse direction.
+
+## Can one proof serve both parents?
+
+[Contract implication](fetch/composition/README.md#can-one-proof-serve-both-parents) let SingleCopy reuse History's exact progress guarantee after removing the explicit firstComplete result. Z3 found a reverse counterexample that matched the saved completionOnly replay. A missing result can be derived within the same assumptions. An explicit disagreement still blocks selection.
+
+Next, can we separate proof of the implication from the fixed eight-byte schedule and establish which assumptions make it hold for arbitrary slice lengths?

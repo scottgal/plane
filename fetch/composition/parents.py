@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import sys
 
-from contracts import run as run_children, select_contract
+from contracts import implication, run as run_children, select_contract
 from streaming import FETCH, SOURCE, digest
 
 
@@ -115,19 +115,39 @@ def choose(methods, entry, recipe, rows):
     return dict(**inference,selected=selected)
 
 
-def choose_shared(methods, entries, recipe, rows):
+def choose_shared(methods, entries, recipe, rows, *, derive=False):
     parents = {entry:infer(methods,entry) for entry in entries}
     demands = {parent['required'] for parent in parents.values()}
     eligible = []
-    if demands and None not in demands:
+    support = {}
+    if demands and demands.issubset(recipe['contracts']) and None not in demands:
         for name in recipe['preference']:
             row = rows.get(name)
-            if row and row.get('binary') and all(
-                    select_contract(recipe,{name:row},key) == name for key in sorted(demands)):
+            if not row or not row.get('binary'):
+                continue
+            # Recheck each premise once per candidate. Only fill gaps, never
+            # override a recorded failure or an inconclusive result.
+            evidence = row.get('contracts',{})
+            keys = set(evidence) if derive else demands
+            valid = sorted(k for k in keys if select_contract(recipe,{name:row},k) == name)
+            sources = {}
+            for target in sorted(demands):
+                if target in valid:
+                    sources[target] = target
+                elif derive and target not in evidence:
+                    for premise in valid:
+                        if implication(recipe['range'],premise,target)['status'] == 'proved':
+                            sources[target] = premise
+                            break
+            if sources.keys() == demands:
                 eligible.append(name)
+                support[name] = sources
     selected = eligible[0] if eligible else None
-    return dict(parents=parents,eligible=eligible,selected=selected,
-                binary=rows[selected]['binary'] if selected else None)
+    result = dict(parents=parents,eligible=eligible,selected=selected,
+                  binary=rows[selected]['binary'] if selected else None)
+    if derive:
+        result['support'] = support
+    return result
 
 
 def compile_parents(root,sdk,role):

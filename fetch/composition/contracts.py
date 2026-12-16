@@ -39,16 +39,34 @@ def transition(site):
     return f'(ite (= {variable} {value}) {yes} {no})'
 
 
-def query(update, bounds, contract, count):
+CONTRACTS = ('finalOutput','firstComplete','perCopy')
+
+
+def violation(bounds,contract,count):
+    start,end = bounds
+    errors = []
+    for j in range(1,count+1):
+        last = end if j == count else f'p{j}'
+        if contract == 'firstComplete' and j == 1:
+            # The parent only tests equality. Compare that Boolean in both
+            # directions, while retaining the final release obligation below.
+            errors.append(f'(xor (= c1 {end-start}) (>= p1 {end}))')
+        if contract == 'perCopy' or j == count:
+            errors.append(f'(distinct c{j} (- {last} {start}))')
+    return '(or '+' '.join(errors)+')'
+
+
+def query(update, bounds, contract, count, premise=None):
     # Only overlapping reads can update copied. The initial prefix can end anywhere
     # up to start. Consecutive overlapping reads must abut, with no skipped bytes.
     start, end = bounds
     lines = ['(set-logic QF_LIA)',
-             '(define-fun step ((offset Int) (size Int) (first Int) (last Int) (copied Int)) Int '
-             f'(mod {update} 4294967296))',
              '(declare-const prefix Int)', f'(assert (and (<= 0 prefix) (<= prefix {start})))',
              '(define-fun p0 () Int prefix)', '(define-fun c0 () Int 0)']
-    errors = []
+
+    if premise is None:
+        lines.append('(define-fun step ((offset Int) (size Int) (first Int) (last Int) (copied Int)) Int '
+                     f'(mod {update} 4294967296))')
     for i in range(count):
         j = i+1
         first = start if i == 0 else f'p{i}'
@@ -57,40 +75,59 @@ def query(update, bounds, contract, count):
                       f'(define-fun p{j} () Int (+ p{i} n{i}))',
                       f'(assert (and (> p{j} {start}) (<= p{j} 10485760)))',
                       f'(assert ({"<" if j < count else ">="} p{j} {end}))',
-                      f'(define-fun c{j} () Int (step p{i} n{i} {first} {last} c{i}))'])
-        if contract == 'firstComplete' and j == 1:
-            # The parent only tests equality. Compare that Boolean in both
-            # directions, while retaining the final release obligation below.
-            errors.append(f'(xor (= c1 {end-start}) (>= p1 {end}))')
-        if contract == 'perCopy' or j == count:
-            errors.append(f'(distinct c{j} (- {last} {start}))')
-    lines.extend(['(assert (or '+' '.join(errors)+'))','(minimize prefix)','(check-sat)'])
-    return '\n'.join(lines)+'\n'
+                      (f'(define-fun c{j} () Int (step p{i} n{i} {first} {last} c{i}))'
+                       if premise is None else f'(declare-const c{j} Int)')])
+    if premise is not None:
+        # Quantify over all possible reported counters, independent of reader code.
+        for j in range(1,count+1):
+            lines.append(f'(assert (and (<= 0 c{j}) (< c{j} 4294967296)))')
+        lines.append(f'(assert (not {violation(bounds,premise,count)}))')
+    lines.extend([f'(assert {violation(bounds,contract,count)})','(minimize prefix)'])
+    if premise is not None:
+        lines.append('(minimize c1)')
+        lines.extend(f'(minimize n{i})' for i in range(count))
+    return '\n'.join(lines+['(check-sat)'])+'\n'
 
 
-def check(site, bounds, contract):
-    if bounds != [4092,4100] or contract not in ('finalOutput','firstComplete','perCopy'):
-        return {'status':'unknown'}
-    def solve(script):
-        return subprocess.check_output(['z3','-in'],input=script,text=True,timeout=5).strip()
+def solve(script):
+    return subprocess.check_output(['z3','-in'],input=script,text=True,timeout=5).strip()
+
+
+def implication(bounds,premise,target):
+    if premise not in CONTRACTS:
+        return dict(status='unknown')
+    return search(None,bounds,target,premise)
+
+
+def check(site,bounds,contract):
+    return search(site,bounds,contract,None)
+
+
+def search(site,bounds,target,premise):
+    if bounds != [4092,4100] or target not in CONTRACTS:
+        return dict(status='unknown')
     try:
-        update = transition(site)
+        update = transition(site) if premise is None else None
         for count in range(1,9):
-            script = query(update,bounds,contract,count)
+            script = query(update,bounds,target,count,premise)
             status = solve(script)
             if status == 'unsat':
                 continue
             if status != 'sat':
-                return {'status':'unknown'}
+                return dict(status='unknown')
             keys = ['prefix']+[f'n{i}' for i in range(count)]
+            if premise is not None:
+                keys += [f'c{i+1}' for i in range(count)]
             response = solve(script+'(get-value ('+' '.join(keys)+'))')
-            values = dict(re.findall(r'\((prefix|n\d+) (\d+)\)',response))
-            prefix, *sizes = [int(values[key]) for key in keys]
-            plan = ([prefix] if prefix else []) + sizes
-            return dict(status='counterexample',plan=plan)
+            values = dict(re.findall(r'\((prefix|[nc]\d+) (\d+)\)',response))
+            prefix, *rest = [int(values[key]) for key in keys]
+            result = dict(status='counterexample',plan=([prefix] if prefix else [])+rest[:count])
+            if premise is not None:
+                result['counts'] = rest[count:]
+            return result
         return dict(status='proved',maxCopies=8)
     except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError):
-        return {'status':'unknown'}
+        return dict(status='unknown')
 
 
 def select_contract(recipe, rows, contract):

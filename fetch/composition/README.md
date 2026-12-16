@@ -501,3 +501,19 @@ Run `sh fetch/composition/run.sh --parents` and inspect `shared` in the [replay]
 Changing Report to EitherWay adds a conditional without changing the selection. Changing it to History makes the old choice observably wrong. For reads of 4,094 and 6 bytes, the requested slice starts at offset 4,092. Two bytes are copied before the second read. The stale Report replay shows `0,8` while the replacement shows `2,8`. SingleCopy withholds the bytes in both cases.
 
 The parents run separately against the same recorded payload and diagnostic samples on three schedules. This tests a shared implementation choice for a fixed eight-byte slice. Concurrent access to a live reader and interference between callers remain open. The selector requires explicit evidence for each requested contract, even when a stronger property might imply another.
+
+## Can one proof serve both parents?
+
+Run `python3 fetch/composition/implications.py` to repeat the [implication experiment](stream/implications-observed.json) using the saved parent IL and reader evidence. The default selector above remains the control. With `derive=True`, the selector can fill a missing obligation after rechecking a premise on that same reader. A recorded failure or unknown result blocks substitution.
+
+For each possible number of overlapping copies (one through eight), Z3 looks for a schedule and unsigned 32-bit counter samples satisfying the premise while violating the target. The samples are free variables. No particular reader's update algorithm is assumed. Both checks use the same schedule constraints and contract predicates as the compiled-reader analysis.
+
+| Given | Can establish | Cannot establish |
+| --- | --- | --- |
+| Exact progress after each copy | First-copy decision and final count | |
+| Correct first-copy decision and final count | Final count | Exact progress |
+| Final count | | First-copy decision or exact progress |
+
+Remove the firstComplete result from direct. History and SingleCopy can still share it because perCopy implies firstComplete. Now remove the perCopy result from completionOnly. On reads of 4,093 and 7 bytes the slice overlaps by one and seven bytes. Counts of zero and eight yield the right decision about the first copy, yet the first count is wrong. The diagnostic replay independently recorded those counts.
+
+This implication covers the accounting predicates for [4092, 4100) under the existing contiguous-read model. Copy correctness, helper proofs, observed outcomes and allocation checks remain separate requirements. The experiment reruns Z3 and reads saved observations. It does not rebuild the readers or measure a speedup.
