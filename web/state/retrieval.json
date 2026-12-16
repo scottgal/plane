@@ -1,0 +1,221 @@
+{
+  "base": {
+    "selected": "assembled.py",
+    "eligible": [
+      "assembled.py",
+      "origin_site.py",
+      "bridged.py",
+      "origin_boundary.py"
+    ],
+    "reasons": {
+      "assembled.py": [],
+      "origin_site.py": [],
+      "origin_boundary.py": [],
+      "bridged.py": [],
+      "strict.py": [
+        "limit: mismatch"
+      ],
+      "direct.py": [
+        "rejected.bytes: mismatch",
+        "interrupted.bytes: mismatch",
+        "OSError.bytes: mismatch"
+      ]
+    }
+  },
+  "oneByteLess": {
+    "selected": "strict.py",
+    "eligible": [
+      "strict.py"
+    ],
+    "reasons": {
+      "assembled.py": [
+        "limit: mismatch"
+      ],
+      "origin_site.py": [
+        "limit: mismatch"
+      ],
+      "origin_boundary.py": [
+        "limit: mismatch"
+      ],
+      "bridged.py": [
+        "limit: mismatch"
+      ],
+      "strict.py": [],
+      "direct.py": [
+        "limit: mismatch",
+        "rejected.bytes: mismatch",
+        "interrupted.bytes: mismatch",
+        "OSError.bytes: mismatch"
+      ]
+    }
+  },
+  "largerChunks": {
+    "selected": null,
+    "eligible": [],
+    "reasons": {
+      "assembled.py": [
+        "maxChunk: mismatch"
+      ],
+      "origin_site.py": [
+        "maxChunk: mismatch"
+      ],
+      "origin_boundary.py": [
+        "maxChunk: mismatch"
+      ],
+      "bridged.py": [
+        "maxChunk: mismatch"
+      ],
+      "strict.py": [
+        "limit: mismatch",
+        "maxChunk: mismatch"
+      ],
+      "direct.py": [
+        "maxChunk: mismatch",
+        "rejected.bytes: mismatch",
+        "interrupted.bytes: mismatch",
+        "OSError.bytes: mismatch"
+      ]
+    }
+  },
+  "directOutput": {
+    "selected": "direct.py",
+    "eligible": [
+      "direct.py"
+    ],
+    "reasons": {
+      "assembled.py": [
+        "rejected.bytes: mismatch",
+        "interrupted.bytes: mismatch",
+        "OSError.bytes: mismatch"
+      ],
+      "origin_site.py": [
+        "rejected.bytes: mismatch",
+        "interrupted.bytes: mismatch",
+        "OSError.bytes: mismatch"
+      ],
+      "origin_boundary.py": [
+        "rejected.bytes: mismatch",
+        "interrupted.bytes: mismatch",
+        "OSError.bytes: mismatch"
+      ],
+      "bridged.py": [
+        "rejected.bytes: mismatch",
+        "interrupted.bytes: mismatch",
+        "OSError.bytes: mismatch"
+      ],
+      "strict.py": [
+        "limit: mismatch",
+        "rejected.bytes: mismatch",
+        "interrupted.bytes: mismatch",
+        "OSError.bytes: mismatch"
+      ],
+      "direct.py": []
+    }
+  },
+  "preserveReader": {
+    "selected": "origin_boundary.py",
+    "eligible": [
+      "origin_boundary.py"
+    ],
+    "reasons": {
+      "assembled.py": [
+        "readerSha256: mismatch"
+      ],
+      "origin_site.py": [
+        "readerSha256: mismatch"
+      ],
+      "origin_boundary.py": [],
+      "bridged.py": [
+        "readerSha256: mismatch"
+      ],
+      "strict.py": [
+        "limit: mismatch",
+        "readerSha256: mismatch"
+      ],
+      "direct.py": [
+        "rejected.bytes: mismatch",
+        "interrupted.bytes: mismatch",
+        "OSError.bytes: mismatch",
+        "readerSha256: mismatch"
+      ]
+    }
+  },
+  "extraError": {
+    "selected": "assembled.py",
+    "eligible": [
+      "assembled.py",
+      "origin_site.py",
+      "origin_boundary.py"
+    ],
+    "reasons": {
+      "assembled.py": [],
+      "origin_site.py": [],
+      "origin_boundary.py": [],
+      "bridged.py": [
+        "ValueError.identity: mismatch"
+      ],
+      "strict.py": [
+        "limit: mismatch"
+      ],
+      "direct.py": [
+        "rejected.bytes: mismatch",
+        "interrupted.bytes: mismatch",
+        "OSError.bytes: mismatch",
+        "ValueError.bytes: mismatch"
+      ]
+    }
+  },
+  "stalePinnedReader": {
+    "selected": null,
+    "eligible": [],
+    "reasons": {
+      "assembled.py": [
+        "readerSha256: mismatch"
+      ],
+      "origin_site.py": [
+        "readerSha256: mismatch"
+      ],
+      "origin_boundary.py": [
+        "source drift"
+      ],
+      "bridged.py": [
+        "readerSha256: mismatch"
+      ],
+      "strict.py": [
+        "limit: mismatch",
+        "readerSha256: mismatch"
+      ],
+      "direct.py": [
+        "rejected.bytes: mismatch",
+        "interrupted.bytes: mismatch",
+        "OSError.bytes: mismatch",
+        "readerSha256: mismatch"
+      ]
+    }
+  },
+  "missingEvidence": {
+    "selected": "origin_site.py",
+    "eligible": [
+      "origin_site.py",
+      "bridged.py"
+    ],
+    "reasons": {
+      "assembled.py": [
+        "rejected.signal: unknown"
+      ],
+      "origin_site.py": [],
+      "origin_boundary.py": [
+        "source drift"
+      ],
+      "bridged.py": [],
+      "strict.py": [
+        "limit: mismatch"
+      ],
+      "direct.py": [
+        "rejected.bytes: mismatch",
+        "interrupted.bytes: mismatch",
+        "OSError.bytes: mismatch"
+      ]
+    }
+  }
+}

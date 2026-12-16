@@ -1,6 +1,6 @@
 # Which bit of code did the test exercise?
 
-Living research spec · 16 December 2026 · Error origin and reuse spike complete
+Living research spec · 16 December 2026 · Offline reuse spike complete
 
 [Original question and frozen protocol](SPIKE-01.md) · [Results and counterexamples](RESULTS.md)
 
@@ -58,3 +58,10 @@ Can we recover the distinction at the point where the reader detects oversize? T
 [Rewriting the recognised size rejection](web/ORIGIN.md) preserved unrelated input errors. When the reader had to stay intact, observing the remaining budget worked within the recognised loop. Identifying iterator exceptions alone failed on an invalid chunk. Keep both counterexamples. All four local rewrites matched the earlier assembly after parsing. Prefer reusing that solution under the same recipe and recheck its obligations.
 
 The next question is whether we can make this decision before generating the alternatives. Mix the earlier assembly with close but incompatible neighbours. Change one requirement at a time, including chunk size, publication policy and provenance constraints. Can Plane retrieve the simplest admissible assembly or report that none qualifies? Record which obligation removed each candidate.
+
+
+## Offline lookup review
+
+[Eight controlled lookups](web/REUSE.md) selected existing implementations or abstained. Widening the iterator error set removed the earlier bridge. The selected assembly stayed the same. The lookup needs the rejected alternatives as evidence that the requirement mattered.
+
+The catalogue still trusts its own measurements. Can we invalidate just the obligations affected by a changed assumption? Change the checker, reader or sink independently and record which checks have to run again. Compare against a full rerun. Keep an unknown dependency conservative.

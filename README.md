@@ -1,5 +1,7 @@
 # plane - a very clean tree
 
+[Try the offline recipe lookup](web/REUSE.md) with `python3 web/retrieve.py web/publication.recipe.json`.
+
 [Distinguishing identical exceptions and reusing an earlier solution](web/ORIGIN.md)
 
 [Deriving reader outcomes and testing generated glue](web/EFFECTS.md)

@@ -1,0 +1,74 @@
+{
+  "assembled.py": {
+    "hash": "d95ccee235fa49b48fb4d2c7f3845de6040a96d70944fb7d2097468f6610b57b",
+    "facts": {
+      "readerSha256": "87bd1431f1c1c900a6156aae3f7edb09a98df6b08745c92c8ce620f3186506cc",
+      "limit": 10485760,
+      "maxChunk": 8192,
+      "success.signal": "return True",
+      "success.bytes": "visible",
+      "rejected.signal": "return False",
+      "rejected.bytes": "withheld",
+      "interrupted.signal": "raise OSError",
+      "interrupted.bytes": "withheld",
+      "OSError.identity": true,
+      "OSError.bytes": "withheld",
+      "ValueError.identity": true,
+      "ValueError.bytes": "withheld"
+    }
+  },
+  "origin_site.py": {
+    "hash": "5c61c41ffffaec93210a189e18969aceb9d8e19f25cc6dce2f071e8e941cca93",
+    "facts": {
+      "readerSha256": "dea262652d7d59fd11d6ff07e7bcb28a156570b3985038c2f4588c2995a92f4b",
+      "limit": 10485760,
+      "maxChunk": 8192,
+      "success.signal": "return True",
+      "success.bytes": "visible",
+      "rejected.signal": "return False",
+      "rejected.bytes": "withheld",
+      "interrupted.signal": "raise OSError",
+      "interrupted.bytes": "withheld",
+      "OSError.identity": true,
+      "OSError.bytes": "withheld",
+      "ValueError.identity": true,
+      "ValueError.bytes": "withheld"
+    }
+  },
+  "origin_boundary.py": {
+    "hash": "2a87be277d0486d3b0aa2650a63ed72418703eac27e0fafb0477861bef40f9bc",
+    "facts": {
+      "readerSha256": "99f4b14bc57b4df65cc72709e2bba006b843d53ae2916a0a59b39af799b1c4ac",
+      "limit": 10485760,
+      "maxChunk": 8192,
+      "success.signal": "return True",
+      "success.bytes": "visible",
+      "rejected.signal": "return False",
+      "rejected.bytes": "withheld",
+      "interrupted.signal": "raise OSError",
+      "interrupted.bytes": "withheld",
+      "OSError.identity": true,
+      "OSError.bytes": "withheld",
+      "ValueError.identity": true,
+      "ValueError.bytes": "withheld"
+    }
+  },
+  "bridged.py": {
+    "hash": "53769a1eb2d705694a733c1ef74d98f7f5fddeb04137922fa461d1fc36acc424",
+    "facts": {
+      "readerSha256": "7481fcf2a6818809b352a813f5f6d5294800f632de36a48a15abfa31fd4a4e6a",
+      "limit": 10485760,
+      "maxChunk": 8192,
+      "success.signal": "return True",
+      "success.bytes": "visible",
+      "rejected.signal": "return False",
+      "rejected.bytes": "withheld",
+      "interrupted.signal": "raise OSError",
+      "interrupted.bytes": "withheld",
+      "OSError.identity": true,
+      "OSError.bytes": "withheld",
+      "ValueError.identity": false,
+      "ValueError.bytes": "withheld"
+    }
+  }
+}
