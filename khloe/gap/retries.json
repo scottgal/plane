@@ -1,0 +1,27 @@
+{
+  "model": "qwen3.5:0.8b",
+  "digest": "f3817196d142eaf72ce79dfebe53dcb20bd21da87ce13e138a8f8e10a866b3a4",
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 180
+  },
+  "runs": {
+    "SmallPlainRetry": {
+      "promptSha256": "0ea0ae06f3d75d4778c8930d17784414b29b02a16a0612f110c72e0d49e4c107",
+      "answer": "=> !count >= 0 && !length >= 0 && !(count + length) <= limit"
+    },
+    "SmallPlainWitness": {
+      "promptSha256": "86fcef60d8fba7fa350e92296dcc6fdee83f2770279ad400e4f280365cd65074",
+      "answer": "=> count < 0 || length > limit || (count + length) <= limit"
+    },
+    "SmallEvidenceRetry": {
+      "promptSha256": "36ab30fdd0640e555f69847e254d153acf7f8f44af9c02676f910f2b1debe403",
+      "answer": "true && (count >= 0 || count + length <= limit)"
+    },
+    "SmallEvidenceWitness": {
+      "promptSha256": "decd56c5b26b26a0cff2b825317c13377901b4eda503ae51642171fc31c25f79",
+      "answer": "true && (count < 0 || count + length > limit)"
+    }
+  }
+}

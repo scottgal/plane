@@ -7,7 +7,11 @@ test -n "$rid"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cp fetch/Fetch.csproj fetch/Program.cs "$tmp/"
-python3 khloe/gap/reuse.py > "$tmp/Guard.cs"
+case "${1:-}" in
+    "") python3 khloe/gap/reuse.py > "$tmp/Guard.cs" ;;
+    --repair) DOTNET11="$sdk" python3 khloe/gap/check_repair.py --emit > "$tmp/Guard.cs" ;;
+    *) exit 2 ;;
+esac
 python3 - "$tmp" <<'PY'
 from pathlib import Path
 import sys

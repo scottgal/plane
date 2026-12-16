@@ -42,3 +42,38 @@ To sample again with local Ollama, run the following separately and review the r
 python3 khloe/gap/lookup.py --generate qwen2.5-coder:3b
 python3 khloe/gap/lookup.py --generate qwen3.5:0.8b
 ```
+
+## Can the smaller model repair its own code?
+
+For each failed 0.8B answer I replayed its original prompt and answer and told the model the answer was wrong. Only the guided arm received one extra line with its own confirmed failing input and the expected and actual results. The model digest, seed, temperature, output limit and thinking setting stayed fixed. Both arms saw the same historical context as their respective first attempt. The verifier and grid stayed hidden.
+
+| Starting point | Retry | Fixed original input? | Errors / 1,000 | IL |
+|---|---|---|---:|---|
+| Plain, 176 errors | Unguided | Could not compile | N/A | CS0023 before verification |
+| Plain, 176 errors | With witness | Yes | 264 | Refuted |
+| Historical evidence, 314 errors | Unguided | Yes | 202 | Refuted |
+| Historical evidence, 314 errors | With witness | No | 314 | Refuted |
+
+[One answer](retries.json) changed greater-than to less-than-or-equal. An overflowing sum now produced the desired answer on that input. Even an empty read at a zero limit would fail. The other guided retry repeated the original expression. Two pairs tell us little about models in general. Neither repair earned reuse.
+
+### Can the same evidence eliminate alternatives directly?
+
+I supplied a small family of 64 expressions. Each can check any subset of the three inputs for negativity, choose Int32 or widened addition, and use one of four comparisons. This deliberately includes a solution. It tests selection within a known family.
+
+The harness compiles and checks the family in one batch. It simulates a sequential search by exposing only the first remaining expression's proof result and replaying a refutation against all survivors. The hidden grid never ranks candidates. Each [recorded triple](repair-results.json) is count, length, limit.
+
+The first historical witness eliminated 32 candidates. The second eliminated none. Four further witnesses left 12 candidates. The first survivor then passed the proof and all 1,000 cases.
+
+```csharp
+count < 0 || length < 0 || (long)count + length > limit
+```
+
+The remaining 11 did not need to win or fail for selection to stop. A fresh NativeAOT macOS Arm64 build using the selected expression also passed the fetch suite. The experiment leaves the default client untouched.
+
+```sh
+python3 khloe/gap/test_repair.py
+sh khloe/gap/repair.sh
+sh khloe/gap/native.sh --repair
+```
+
+Replay uses the reviewed snapshots and the prerequisites above. To sample again, run `python3 khloe/gap/repair.py` separately with the original model in local Ollama. Review the resulting expressions before compiling them.

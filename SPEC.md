@@ -131,3 +131,9 @@ This establishes one working use of a recognised capability with a hand-written 
 [The variable-limit experiment](khloe/gap/README.md) recovered a reusable C# predicate from a hand-written requirement. Both 3B answers passed. Both smaller answers failed. Historical evidence did not improve either outcome. The accepted predicate also passed a NativeAOT client replay.
 
 Next, hold the model and contract fixed. Compare a second attempt with no guidance against one given a single failing input from its own first attempt. Keep the independent oracle hidden. Check whether the repair generalises beyond that input and preserve any new counterexample.
+
+## Does one counterexample repair a guard?
+
+[Two matched retries](khloe/gap/README.md#can-the-smaller-model-repair-its-own-code) produced no acceptable model repair. One fixed the supplied input and regressed on the wider grid. A bounded search used the same witnesses and four further refutations to select a proved expression. The second historical witness eliminated no extra candidates.
+
+Next, compare a solver's first witness with a witness chosen to separate the remaining candidates. Freeze the family and order. Count distinct candidates eliminated and solver calls to the first proved implementation. Repeat with both correct widened forms removed to check that selection can report exhaustion.

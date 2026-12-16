@@ -1,0 +1,105 @@
+{
+  "assemblySha256": "40673f7300a60a772cacae3e0317115aadad4858bef1b3ca416485b66d5433f6",
+  "corelib": "11.0.0",
+  "retries": {
+    "SmallPlainRetry": {
+      "status": "compile error",
+      "errors": [
+        "CS0023"
+      ]
+    },
+    "SmallPlainWitness": {
+      "status": "refuted",
+      "mismatches": 264,
+      "counterexample": [
+        1058684930,
+        -3,
+        -2
+      ],
+      "fixedOriginal": true
+    },
+    "SmallEvidenceRetry": {
+      "status": "refuted",
+      "mismatches": 202,
+      "counterexample": [
+        -2147483645,
+        2147418112,
+        -65534
+      ],
+      "fixedOriginal": true
+    },
+    "SmallEvidenceWitness": {
+      "status": "refuted",
+      "mismatches": 314,
+      "counterexample": [
+        1994449846,
+        2147418112,
+        -7243
+      ],
+      "fixedOriginal": false
+    }
+  },
+  "control": {
+    "initial": 64,
+    "trace": [
+      {
+        "origin": "SmallPlain",
+        "input": [
+          2102788096,
+          52004184,
+          73908340
+        ],
+        "left": 32
+      },
+      {
+        "origin": "SmallEvidence",
+        "input": [
+          1994449846,
+          2147418112,
+          -7243
+        ],
+        "left": 32
+      },
+      {
+        "origin": "Guard2",
+        "input": [
+          519,
+          -3,
+          -1
+        ],
+        "left": 28
+      },
+      {
+        "origin": "Guard4",
+        "input": [
+          637763729,
+          -134442135,
+          1040122875
+        ],
+        "left": 20
+      },
+      {
+        "origin": "Guard18",
+        "input": [
+          3,
+          2147418112,
+          -65534
+        ],
+        "left": 16
+      },
+      {
+        "origin": "Guard20",
+        "input": [
+          -29514800,
+          737105725,
+          2147483646
+        ],
+        "left": 12
+      }
+    ],
+    "selected": "Guard28",
+    "expression": "count < 0 || length < 0 || (long)count + length > limit",
+    "status": "proved",
+    "mismatches": 0
+  }
+}
