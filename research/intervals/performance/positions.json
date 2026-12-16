@@ -1,0 +1,70 @@
+{
+  "measurements": "6960b63c6ea04366953cd40c9a8523d9931e690df533b107058b6943c1c7d710",
+  "harnessHash": "ec1f4c228cc5b77a70c83ded81375e10fba75c8772858318e9a3aa74e7484e6f",
+  "size": 128,
+  "observedNs": {
+    "0,1": {
+      "cursor": 16.75,
+      "dictionary": 220.62,
+      "prefix1": 4.17,
+      "prefix4": 3.88,
+      "prefix16": 4.17
+    },
+    "0,2": {
+      "cursor": 20.79,
+      "dictionary": 293.38,
+      "prefix1": 210.42,
+      "prefix4": 9,
+      "prefix16": 6.62
+    },
+    "0,4": {
+      "cursor": 26.71,
+      "dictionary": 305.5,
+      "prefix1": 196.54,
+      "prefix4": 14.29,
+      "prefix16": 13.04
+    },
+    "0,5": {
+      "cursor": 28.08,
+      "dictionary": 275.83,
+      "prefix1": 184.38,
+      "prefix4": 240.25,
+      "prefix16": 15.33
+    },
+    "0,16": {
+      "cursor": 79.71,
+      "dictionary": 266.29,
+      "prefix1": 292.83,
+      "prefix4": 283.33,
+      "prefix16": 58.08
+    },
+    "0,17": {
+      "cursor": 80.88,
+      "dictionary": 372.88,
+      "prefix1": 314.75,
+      "prefix4": 328.08,
+      "prefix16": 324
+    },
+    "1,2": {
+      "cursor": 468.33,
+      "dictionary": 1332,
+      "prefix1": 1510.42,
+      "prefix4": 1368.58,
+      "prefix16": 1342.75
+    },
+    "126,127": {
+      "cursor": 29749.25,
+      "dictionary": 1275.71,
+      "prefix1": 1396,
+      "prefix4": 1380.83,
+      "prefix16": 1409.62
+    },
+    "unique": {
+      "cursor": 30039.42,
+      "dictionary": 1263.88,
+      "prefix1": 1750.62,
+      "prefix4": 1361.88,
+      "prefix16": 1398.71
+    }
+  }
+}

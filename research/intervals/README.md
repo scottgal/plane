@@ -476,7 +476,7 @@ The [prompt grammar](prompt.py) recognises booking requests and an exact-text du
 ```text
 request  ::= (intent clause+ | duplicates) ["."]
 duplicates ::= "find the first duplicate reference pair in input order using exact text" [budget]
-budget ::= "for" integer "references within" integer "microseconds and" integer "allocated bytes" [mix]
+budget ::= "for" integer "references within" integer "microseconds and" integer "allocated bytes" [mix] ["including hybrids"]
 mix ::= "with" percent "early," percent "late and" percent "unique"
 intent   ::= ("check" | "detect") ("room booking conflicts" | "room clashes")
            | "find the first conflicting room booking pair in input order"
@@ -678,3 +678,40 @@ The first estimate weights the three separately measured medians by their propor
 At 996 early duplicates in 1,000 imports of 128 references, weighting predicted 153 ns for the cursor and 141 ns for the dictionary. The measured order reversed. A second run gave 133 ns and 172 ns respectively. The winner repeated even though the size of the advantage varied.
 
 Plane uses `measuredBatch` for an exact size and mix match and labels an unseen mix `weightedEstimate`. An unseen size still gets no source. With no mix, the original worst-median ranking applies. Run `python3 mixed.py` to repeat the experiment. It disables batch lookup while predicting, so the saved answer cannot feed the prediction.
+
+## Can we combine the searches?
+
+Suppose most imports begin with the same reference twice. Why allocate a dictionary before comparing the first two entries?
+
+[The generator](hybrid.py) tries checking one, four or sixteen pairs before falling back to the full dictionary search. Each shortcut starts at (0,1), keeps the first index at zero and increases the second index. A match there is safe to return immediately. On a miss the dictionary starts again at zero so it can find duplicates across the boundary.
+
+Searching the first few **items** can give a different answer from searching the first few **pairs**. Searching all pairs in the first three items of A, B, B, A returns (1,2) and misses (0,3). That candidate failed before timing. All five remaining implementations passed 4,144 comparisons each, including duplicates on either side of each cutover.
+
+Try this offline from the intervals directory. The additional words at the end opt into the five-candidate experiment. Omit them to reproduce the two-candidate baseline.
+
+```sh
+folder=$(mktemp -d)
+request='Find the first duplicate reference pair in input order using exact text for 1024 references within 100 microseconds and 32768 allocated bytes'
+python3 compose.py "$request with 99% early, 0.5% late and 0.5% unique including hybrids" --emit "$folder/app"
+printf 'A\tB\tB\tA\nC\tD\tC\n' | dotnet run -c Release --project "$folder/app"
+```
+
+The selected one-pair shortcut returns (0,3) and (0,2). It allocates zero managed bytes on the immediate hit in this run. The fallback still allocated 31,016 bytes for 1,024 references, so a 128-byte limit rules it out. The emitted hybrid has test evidence. It implements its own short loop and cannot inherit the cursor's transition proof.
+
+### Where does the shortcut stop working?
+
+The [seven mixed workloads](performance/hybrid.json) all favoured a hybrid in this run. At 1,024 references with 990 immediate hits, five late duplicates and five unique lists per thousand, the one-pair shortcut took 119 ns per search against 740 ns for the dictionary and 19,637 ns for the cursor. The baseline candidates were timed again alongside the hybrids.
+
+Every early duplicate in this experiment was at (0,1). A [separate position experiment](performance/positions.json) moved the matching pair around in lists of 128 references. These are median batch times in nanoseconds per search.
+
+| Match | Cursor | Dictionary | First 1 | First 4 | First 16 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| (0,1) | 17 | 221 | 4 | 4 | 4 |
+| (0,16) | 80 | 266 | 293 | 283 | 58 |
+| (0,17) | 81 | 373 | 315 | 328 | 324 |
+| (1,2) | 468 | 1,332 | 1,510 | 1,369 | 1,343 |
+| Unique | 30,039 | 1,264 | 1,751 | 1,362 | 1,399 |
+
+One position beyond the shortcut, the cursor won. On unique lists the dictionary won. Small differences between prefix widths may be timing noise. The selector still interprets “early” as exactly (0,1). The position experiment is a separate challenge and does not feed the ranking.
+
+Run `python3 hybrid.py` to repeat the main experiment and `python3 positions.py` to repeat the position check against the recorded candidate hashes. Both use local .NET Release builds. The results describe these inputs and this machine.

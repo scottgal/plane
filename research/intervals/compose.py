@@ -6,6 +6,7 @@ from pathlib import Path
 import catalogue
 import booking_list
 import cost
+import hybrid
 import references
 import prompt
 import rooms
@@ -23,7 +24,7 @@ def children(goal):
 def visit(goal,path,build):
     if goal['capability'] == 'firstDuplicate':
         if 'budget' in goal:
-            return cost.select(goal)
+            return cost.select(goal,variants=hybrid if goal['budget'].get('includeHybrids') else None)
         return references.resolve(goal,path,build)
     if goal['capability'] == 'firstConflict':
         return booking_list.resolve(goal,path,build,visit)

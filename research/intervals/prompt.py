@@ -25,7 +25,7 @@ def parse(text):
     remaining = ' '.join(text.lower().split()).removesuffix('.')
     reference = re.fullmatch(REFERENCE_INTENT +
         r'(?: for ([1-9][0-9]{0,6}) references within ([0-9]{1,10}) microseconds and ([0-9]{1,10}) allocated bytes'
-        + r'(?:' + MIX + r')?)?',
+        + r'(?:' + MIX + r')?( including hybrids)?)?',
         remaining)
     if reference:
         goal = dict(capability='firstDuplicate',order='lexicographic',indexBase=0,
@@ -33,8 +33,10 @@ def parse(text):
         if reference[1]:
             size, micros, allocated = map(int,reference.groups()[:3])
             goal['budget'] = dict(size=size,maxMedianNs=micros*1000,maxAllocatedBytes=allocated)
+            if reference[7]:
+                goal['budget']['includeHybrids'] = True
             if reference[4]:
-                weights = [int(Decimal(v)*100) for v in reference.groups()[3:]]
+                weights = [int(Decimal(v)*100) for v in reference.groups()[3:6]]
                 if sum(weights) != 10000:
                     raise ValueError('Workload percentages must total 100%')
                 goal['budget']['mixBasisPoints'] = dict(zip(('early','late','unique'),weights))

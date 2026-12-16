@@ -551,3 +551,9 @@ Next, can the recipe express which workloads matter? With a duplicate in the fir
 [Mixed imports](intervals/README.md#can-one-unusual-import-change-the-choice) challenged the weighted estimate with seven shuffled batches. Six predictions matched the faster candidate. With 128 references and 996 immediate duplicates in 1,000 imports, the cursor won twice despite the dictionary's lower estimate. Exact batch evidence now takes precedence for ranking. Both hard budgets still apply before selection.
 
 Next, can we combine the two implementations? Check a short prefix of pairs in lexicographic order, then fall back to the dictionary. Keep the validation and first-pair obligations and measure whether that extra work buys anything on the same seven workloads.
+
+## Does a hybrid improve the duplicate search?
+
+[Prefix experiments](intervals/README.md#can-we-combine-the-searches) generated three short first-row scans ahead of the dictionary. A search over the first three items failed on A, B, B, A. The three pair prefixes and two baselines each passed 4,144 comparisons. Hybrids won all seven synthetic mixes, but moving the first match to (0,17) let the cursor beat all three. The extra speed depends on where the duplicate appears.
+
+Next, can Plane derive a useful cutover from observed first-match positions? Choose a width on one sample and evaluate it on a held-out sample, including unique lists and pairs outside the first row.

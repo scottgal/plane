@@ -1,0 +1,34 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+
+var results = new List<object>();
+foreach (var (i,j) in new[] { (0,1), (0,2), (0,4), (0,5), (0,16), (0,17), (1,2), (126,127), (-1,-1) })
+{
+    var imports = new string[1000][];
+    for (int k = 0; k < imports.Length; k++)
+    {
+        var values = Enumerable.Range(0,128).Select(x => $"INV-{k*128+x:D8}").ToArray();
+        if (i >= 0) values[j] = new string(values[i].ToCharArray());
+        (int, int)? expected = i < 0 ? null : (i,j);
+        if (Search.Find(values) != expected) throw new Exception("Position mismatch");
+        imports[k] = values;
+    }
+    for (int warm = 0; warm < 3; warm++) Batch(imports);
+    var samples = Enumerable.Range(0,9).Select(_ => Batch(imports)).Order().ToArray();
+    results.Add(new { i,j,medianBatchNsPerCall = samples[4] });
+}
+Console.WriteLine(JsonSerializer.Serialize(new { runtime = RuntimeInformation.FrameworkDescription,
+    os = RuntimeInformation.OSDescription, architecture = RuntimeInformation.ProcessArchitecture.ToString(),
+    results }));
+
+static double Batch(string[][] imports)
+{
+    int sum = 0;
+    long start = Stopwatch.GetTimestamp();
+    foreach (var values in imports)
+        sum ^= Search.Find(values)?.Item2 ?? -1;
+    long elapsed = Stopwatch.GetTimestamp()-start;
+    GC.KeepAlive(sum);
+    return Math.Round(elapsed * 1e9 / Stopwatch.Frequency / imports.Length, 2);
+}

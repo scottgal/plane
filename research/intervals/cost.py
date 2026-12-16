@@ -86,20 +86,32 @@ def measured_mix(size,mix,base,entries):
             or any(entries[name][k] != value for name in NAMES
                    for k,value in record['environment'].items())):
         raise ValueError('Stale mixed workload evidence')
-    for batch in record['batches']:
+    return find_batch(record['batches'],size,mix,digest,NAMES)
+
+
+def find_batch(batches,size,mix,digest,names):
+    for batch in batches:
         if batch['size'] == size and {k:v*10 for k,v in batch['counts'].items()} == mix:
+            if set(batch['observedNs']) != set(names):
+                raise ValueError('Incomplete batch measurements')
             return batch['observedNs'],digest
     return None,None
 
 
-def select(goal, *, use_batches=True):
+def select(goal, *, use_batches=True, variants=None):
     contract = dict(goal)
     budget = contract.pop('budget')
     if contract != prompt.parse(prompt.REFERENCE_INTENT):
         raise ValueError('Unsupported measured contract')
-    report = json.loads(RECORD.read_text())
+    if bool(variants) != budget.get('includeHybrids',False):
+        raise ValueError('Candidate set differs from the requested recipe')
+    names = variants.NAMES if variants else NAMES
+    create = variants.assemble if variants else assemble
+    report = json.loads((variants.RECORD if variants else RECORD).read_text())
     digest = report.pop('digest')
-    examples = list(references.cases())
+    examples = list(variants.cases() if variants else references.cases())
+    if variants and report['mixedHash'] != rooms.stamp(variants.mixed_harness()):
+        raise ValueError('Stale hybrid measurements')
     if (digest != rooms.stamp(report) or report['harnessHash'] != rooms.stamp(harness())
             or report['examplesHash'] != rooms.stamp(examples) or report['comparisons'] != len(examples)
             or report['cursorEvidence'] != cursor.resolve(goal,cursor.project())[1]):
@@ -111,12 +123,15 @@ def select(goal, *, use_batches=True):
         raise ValueError('Expected a complete workload in basis points')
     measured,receipt = None,None
     if mix and use_batches:
-        measured,receipt = measured_mix(budget['size'],mix,digest,report['candidates'])
+        if variants:
+            measured,receipt = find_batch(report['batches'],budget['size'],mix,digest,names)
+        else:
+            measured,receipt = measured_mix(budget['size'],mix,digest,report['candidates'])
     decisions = {}
     options = []
-    for name in NAMES:
+    for name in names:
         entry = report['candidates'][name]
-        files = assemble(name)
+        files = create(name)
         if entry['clientHash'] != rooms.stamp(files):
             raise ValueError('Changed measured client')
         rows = [row for row in entry['results'] if row['n'] == budget['size']]
