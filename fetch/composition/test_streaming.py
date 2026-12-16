@@ -1,4 +1,5 @@
 import json
+import re
 import unittest
 
 from copy_site import BASELINE, accepts, evidence
@@ -90,6 +91,38 @@ class CrossingTests(StreamingTests):
         # Hold runtime outcomes and all five proof results constant.
         row['copySite'] = bypass['copySite']
         self.assertIsNone(select(self.recipe, self.rows))
+
+    def test_all_paths_before_witness(self):
+        for variant, valid in [('branch',True),('badBranch',False)]:
+            with self.subTest(variant=variant):
+                row = self.report[variant]
+                site = row['copySite']
+                self.assertEqual(site['destinationCalls'],2)
+                self.assertEqual(site['paths'],{'size == 4094':valid,'size != 4094':True})
+                self.assertEqual(evidence(site['listing']),site)
+                self.assertEqual(row['proofs'],dict.fromkeys(OBLIGATIONS,'proved'))
+                self.assertEqual(row['outcomes'],EXPECTED)
+                self.assertLessEqual(max(row['allocatedBytes']),self.recipe['maxAllocatedBytes'])
+                before = dict(row)
+                witness = before.pop('witness')
+                self.assertEqual(select(self.recipe,{'Streamed':before}), 'Streamed' if valid else None)
+                self.assertEqual(witness['width'],4094)
+                self.assertNotIn('split-4094',EXPECTED)
+                self.assertEqual(witness['expected'],'fcfdfeff00010203')
+                self.assertEqual(witness['actual'],'fcfdfeff00010203' if valid else '00fcfeff00010203')
+
+    def test_branch_direction_and_unsupported_flow(self):
+        text = self.report['badBranch']['copySite']['listing']
+        reverse = evidence(text.replace('bne.un.s ', 'beq.s '))
+        self.assertEqual(reverse['paths'],{'size == 4094':True,'size != 4094':False})
+        self.assertFalse(accepts(reverse))
+        good = self.report['branch']['copySite']['listing']
+        for change in ('ble.s ', 'br.s '):
+            self.assertFalse(accepts(evidence(good.replace('bne.un.s ',change))))
+        start = re.search(r'(IL_[0-9a-f]+): ldc.i4 4094',good)[1]
+        for opcode in ('br.s','bne.un.s'):
+            backwards = re.sub(re.escape(opcode)+r' IL_[0-9a-f]+',opcode+' '+start,good)
+            self.assertFalse(accepts(evidence(backwards)))
 
     def test_equivalent_temporary(self):
         row = self.report['temporaryReader']

@@ -288,3 +288,18 @@ The [analyser](copy_site.py) follows the IL stack and locals inside the straight
 The overwrite uses `target = End - last - target + target`. It reads the verified value twice and cancels it out. Tracking whether a value was ever used would miss this. The analyser rejects the changed expression without needing to simplify the arithmetic. This also means it can reject harmless algebraic rewrites.
 
 The [crossing replay](stream/crossing-observed.json) retains the alternative listing so selection can recheck it. The temporary passed all 23 managed runtime cases. NativeAOT still exercises the original selected reader. This spike supports one extra integer local and the reviewed span operations. It leaves general control flow open.
+
+## What if only one branch changes the offset?
+
+Both managed readers call Destination on either side of a read-size comparison. One adds 1 to its result when a read returns exactly 4,094 bytes. The two paths rejoin before the same span copy. The original 23 cases and all five helper proofs passed for both readers.
+
+The [IL analyser](copy_site.py) follows both arms through the shared copy and compares each pair of span expressions with the reviewed pair. Selection requires agreement on every arm. The [replay](stream/crossing-observed.json) records the listings and per-path results before trying a new read schedule.
+
+| Variant | size != 4094 | size == 4094 | Selected in isolation | Targeted output |
+|---|---|---|---|---|
+| Both arms use Destination | Matches | Matches | Yes | `fcfdfeff00010203` |
+| Rare arm adds 1 | Matches | Differs | No | `00fcfeff00010203` |
+
+The harness takes the equality value from the compiled guard and uses it as the read cap on a local fixture. The first read contributes bytes fc and fd. The faulty path writes them one place late, leaving position zero empty. The next read starts at output position two and overwrites fd.
+
+Run `sh fetch/composition/run.sh --stream-crossing` to reproduce the comparison. Both variants run as managed code. This check recognises one forward equality or inequality comparison of read size with a constant, two arms and one join. Unsupported control flow is ineligible. It checks both arms even if a condition is unreachable. A different expression on its own does not prove a defect. Here the independent slice comparison demonstrates one.

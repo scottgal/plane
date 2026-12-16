@@ -37,7 +37,7 @@ def copy_expression(ops, span):
     if any(ops.count(call) != 1 for call in CALLS):
         raise ValueError('Expected each reviewed call exactly once')
     stack = []
-    locals_ = {1:'buffer', 2:'result', 3:'offset', 7:'first', 8:'last'}
+    locals_ = {1:'buffer', 2:'result', 3:'offset', 6:'size', 7:'first', 8:'last'}
     for op in ops:
         if op in CALLS:
             name, count = CALLS[op]
@@ -48,6 +48,8 @@ def copy_expression(ops, span):
             stack.append((op,stack.pop(),right))
         elif op == 'pop':
             stack.pop()
+        elif op == 'ldc.i4.1':
+            stack.append(1)
         elif op.startswith('ldc.i4 '):
             stack.append(int(op.split()[1]))
         elif m := re.fullmatch(r'ldloc(?:\.s |\.)(\d+)', op):
@@ -68,6 +70,34 @@ def copy_expression(ops, span):
     return locals_[span], stack[0][2]
 
 
+def copy_paths(block):
+    """Split one size comparison into both paths, including the common suffix."""
+    labels, ops = zip(*(line.split(': ',1) for line in block))
+    if len(set(labels)) != len(labels):
+        raise ValueError('Duplicate instruction')
+    if not any(op.startswith(('bne.un','beq')) for op in ops):
+        return {'direct': ops}
+    # This fixture starts the block with an empty stack. The comparison consumes
+    # exactly the two loads. No side effects or residual stack cross the guard.
+    if ops[0] != 'ldloc.s 6' or not re.fullmatch(r'ldc.i4 [0-9]+',ops[1]):
+        raise ValueError('Unknown guard operands')
+    guard = re.fullmatch(r'(bne.un|beq)(?:\.s)? (IL_[0-9a-f]+)',ops[2])
+    if not guard:
+        raise ValueError('Unknown condition')
+    alternate = labels.index(guard[2])
+    jump = re.fullmatch(r'br(?:\.s)? (IL_[0-9a-f]+)',ops[alternate-1])
+    if not jump:
+        raise ValueError('Missing join')
+    join = labels.index(jump[1])
+    if not 4 < alternate < join:
+        raise ValueError('Expected forward branches')
+    left, right = ops[3:alternate-1] + ops[join:], ops[alternate:]
+    if guard[1] == 'beq':
+        left, right = right, left
+    width = int(ops[1].split()[1])
+    return {f'size == {width}':left, f'size != {width}':right}
+
+
 def normalise(text):
     lines = text.splitlines()
     slot = lines.index('[9] uint8[],') + 1
@@ -82,25 +112,31 @@ def normalise(text):
     end, = [i+1 for i,line in enumerate(lines) if line.endswith(': '+COPY)]
     if end <= start:
         raise ValueError('Unexpected copy block')
-    ops = [line.split(': ',1)[1] for line in lines[start:end]]
-    expression = copy_expression(ops,span)
+    paths = copy_paths(lines[start:end])
+    expressions = {guard:copy_expression(ops,span) for guard,ops in paths.items()}
     # Renumber only surviving labels. Any branch into the replaced block fails closed.
     lines[start:end] = ['copy block']
     labels = {line.split(':')[0]:str(i) for i,line in enumerate(lines) if line.startswith('IL_')}
     outer = re.sub(r'IL_[0-9a-f]+', lambda m: labels[m[0]], '\n'.join(lines))
-    return outer, expression
+    # Longer blocks may require a long branch to the same EOF instruction.
+    return outer.replace(': brfalse.s ', ': brfalse '), expressions
 
 
 def evidence(actual):
     baseline = BASELINE.read_text()
     try:
-        equivalent = normalise(actual) == normalise(baseline)
+        reviewed, expected = normalise(baseline)
+        outer, paths = normalise(actual)
+        checks = {guard:expr == expected['direct'] for guard,expr in paths.items()}
+        equivalent = outer == reviewed and all(checks.values())
     except (ValueError, KeyError, IndexError, TypeError):
-        equivalent = False
+        equivalent, checks = False, {}
     result = dict(matches=actual == baseline, flowMatches=equivalent,
                   listingHash=hashlib.sha256(actual.encode()).hexdigest(),
                   destinationCalls=actual.count('Reader::Destination('))
-    if equivalent and actual != baseline:
+    if len(checks) > 1:
+        result['paths'] = checks
+    if (equivalent or len(checks) > 1) and actual != baseline:
         result['listing'] = actual
     return result
 

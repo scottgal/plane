@@ -38,10 +38,14 @@ def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, 
     shutil.copy(FETCH/'Fetch.csproj', work/'Fetch.csproj')
     shutil.copy(SOURCE/'Program.cs.txt', work/'Program.cs')
     code = render(source, recipe)
-    if mutation in ('temporary','overwrite'):
+    if mutation in ('temporary','overwrite','branch','badBranch'):
         marker = 'buffer.AsSpan(Source(first, offset), last - first)'
         code = code.replace('result.AsSpan(Destination(first, last))', 'result.AsSpan(target)')
         setup = 'var target = Destination(first, last);\n                '
+        if mutation in ('branch','badBranch'):
+            rare = 'Destination(first, last)' if mutation == 'branch' else 'Destination(first, last) + 1'
+            setup = (f'int target;\n                if (size == 4094) target = {rare};\n'
+                     '                else target = Destination(first, last);\n                ')
         if mutation == 'overwrite':
             setup += 'target = End - last - target + target;\n                '
         code = code.replace(marker, setup + marker)
@@ -168,6 +172,31 @@ def order_control(root, sdk, core, recipe, mutation):
     return dict(binary=binary, proofs=proofs, copySite=site, reference=reference.hex(), outputs=outputs)
 
 
+def branch_control(root,sdk,core,recipe,payload,mutation):
+    work = root/mutation
+    cmd, binary = compile_reader(work,sdk,'Streamed',recipe,mutation=mutation)
+    row = dict(binary=binary, proofs=prove(root,cmd[-1],core),
+               copySite=inspect_copy(root,cmd[-1]), **probe(work,cmd,payload,recipe))
+    good = mutation == 'branch'
+    paths = row['copySite']['paths']
+    if paths != {'size == 4094':good, 'size != 4094':True} or row['outcomes'] != EXPECTED:
+        raise ValueError(paths)
+    if (select(recipe,{'Streamed':row}) == 'Streamed') != good:
+        raise ValueError('Unexpected branch decision')
+    # Challenge the decision separately, after the original suite and selection.
+    guard, = [g for g in paths if '==' in g]
+    width = int(guard.split()[-1])
+    data = bytes(range(256)) * 17
+    path, output = work/'challenge', work/'witness'
+    path.write_bytes(data)
+    subprocess.run([*cmd,path,digest(data),f'split-{width}',output],check=True,timeout=20)
+    actual, reference = output.read_bytes(), requested(recipe,data)
+    if (actual == reference) != good:
+        raise ValueError('Unexpected witness')
+    row['witness'] = dict(width=width, expected=reference.hex(), actual=actual.hex())
+    return row
+
+
 def run(root,sdk,core,base,mode):
     filename = {'--stream':'recipe.json', '--stream-crossing':'crossing.json'}[mode]
     recipe = json.loads((SOURCE/filename).read_text())
@@ -213,6 +242,8 @@ def run(root,sdk,core,base,mode):
         if temp['copySite']['matches'] or select(recipe,{'Streamed':temp}) != 'Streamed':
             raise ValueError('Expected a distinct, eligible temporary-local implementation')
         report['temporaryReader'] = temp
+        for variant in ('branch','badBranch'):
+            report[variant] = branch_control(root,sdk,core,recipe,payload,variant)
     return report
 
 

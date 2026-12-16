@@ -229,3 +229,9 @@ Next, can we follow the offset through a temporary local and accept a harmless r
 [Local-variable replay](fetch/composition/README.md#can-a-verified-offset-travel-through-a-local) accepted the same copy expressions after a store and reload. Overwriting the offset with arithmetic that cancels the verified value kept all five helper proofs green but failed the caller check. The temporary passed all 23 managed cases.
 
 Next, what happens when two branches assign the offset? Require every path reaching the copy to supply the verified value, including paths missed by the runtime fixtures.
+
+## Can a bad branch survive every existing test?
+
+[The branch experiment](fetch/composition/README.md#what-if-only-one-branch-changes-the-offset) accepted the equivalent two-arm caller and rejected a one-byte adjustment on a single path. Both passed all five helper proofs and all 23 existing runtime checks. After selection, a read width taken from the IL condition reproduced the discrepancy.
+
+Next, can Plane distinguish an unreachable bad arm from a reachable one using the reader's size and overlap constraints? Keep unknown cases ineligible and produce a concrete read schedule for reachable differences.
