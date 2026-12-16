@@ -1,0 +1,6 @@
+{
+  "capability": "deliver ordered bytes [4,12) only after a whole-document SHA-256 match",
+  "range": [4,12],
+  "preference": ["Whole", "Streamed"],
+  "maxAllocatedBytes": 65536
+}

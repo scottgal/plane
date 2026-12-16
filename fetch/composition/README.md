@@ -212,3 +212,23 @@ A separate instrumented build called MemoryMarshal.TryGetArray just before the d
 The uninstrumented candidates ran the four existing challenges. An eight-byte budget selected CopyEight. A budget of 10 MiB admitted the preferred View. The selected copy also ran as a .NET 11 NativeAOT consumer against a fresh publication and delivered the requested bytes after the file changed.
 
 Run `sh fetch/composition/run.sh --views` to rebuild the experiment or `python3 fetch/composition/test_views.py` to check the records and additional source examples after a Release build of Plane. Recognition covers the explicit ReadOnlyMemory<byte> array constructor with fixed bounds, local aliases and ToArray. Unmodelled view constructors and bounds remain unknown.
+
+## Can we verify the whole document while keeping eight bytes?
+
+The caller wants bytes [4,12) in order. Its SHA-256 pin covers the entire 10 MiB document. If the very last byte changes, the reader must refuse delivery even though it found the requested bytes in the first read.
+
+The [recipe](stream/recipe.json) prefers Whole and allows 65,536 bytes of managed allocation per read. Whole loads the document into an array. Streamed hashes successive reads into a single digest, reusing a 4 KiB buffer and copying each overlap into a private eight-byte array. It releases the array after EOF only if the length, copied count and digest pass.
+
+| Build | Managed bytes per read, five warm samples | Runtime cases passed |
+|---|---:|---:|
+| Whole | 10,486,312 to 10,494,384 | 20/20 |
+| Streamed | 4,704 to 4,760 | 20/20 |
+| Streamed, .NET 11 NativeAOT | 4,704 | 20/20 |
+
+The budget rules out Whole. The [measurements](stream/observed.json) cover opening, reading, hashing, extracting and disposing on the calling thread after one warm-up. They exclude output, test fixture changes and unmanaged allocations. They do not measure process peak memory or the publisher.
+
+DotNetProve checked three managed IL obligations. For offsets from zero through 10 MiB and chunk sizes from 1 through 4,096, the intersection selects exactly the overlapping indices and the copy fits both buffers. The release predicate requires a matching digest, an allowed length and eight copied bytes. The proof treats digest equality as an input. Loop progression, hashing, file operations and native execution rely on runtime evidence.
+
+The probe forces short reads, interrupts the stream after 4 KiB and checks for premature output between reads. It also tries a corrupted final byte. In the integrated replay the native consumer delivered the requested slice even after replacement of the published file. Both candidates are hand-written for this one interval.
+
+Run `sh fetch/composition/run.sh --stream` to rebuild, prove and replay. Run `cd fetch/composition && python3 -m unittest test_streaming` to check selection against the saved evidence.

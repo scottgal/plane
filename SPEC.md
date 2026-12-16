@@ -199,3 +199,9 @@ Next, compare a copying array slice with a view over the original storage. Can a
 [The backing array experiment](fetch/composition/README.md#what-does-an-eight-byte-view-retain) measured an eight-byte segment of a 10 MiB array and an independent eight-byte copy. The view exposed an in-range change made through another reference. The copy survived it. Only the copy met the eight-byte retention limit. Both read the entire document first.
 
 Next, test a streaming implementation that hashes each chunk while copying only its overlap with the requested range. Require it to withhold output until the final digest matches. Change a byte far outside the requested interval and check that it refuses delivery.
+
+## Can we verify a 10 MiB document with a small working buffer?
+
+[Streaming replay](fetch/composition/README.md#can-we-verify-the-whole-document-while-keeping-eight-bytes) selected a 4 KiB streaming reader under a 64 KiB managed allocation budget. Both readers passed the behaviour checks. Only the streaming reader met the budget. Its NativeAOT build allocated 4,704 managed bytes per measured read and rejected a changed final byte outside the requested interval. The IL checks cover overlap, copy bounds and the release predicate.
+
+Next, can the recipe generate those checks for a different interval? Request eight bytes spanning the 4 KiB boundary and compare the result with a whole-document reference under different read schedules.

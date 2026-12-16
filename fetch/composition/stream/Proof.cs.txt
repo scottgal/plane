@@ -1,0 +1,33 @@
+[AttributeUsage(AttributeTargets.Method)]
+sealed class ProveAttribute : Attribute;
+static class Prove
+{
+    public static void Assume(bool condition) { }
+}
+static class Proof
+{
+    [Prove]
+    static bool Intersection(int offset, int size, int index)
+    {
+        Prove.Assume(offset >= 0 && offset <= 10485760 && size > 0 && size <= 4096);
+        var included = index >= Reader.First(offset) && index < Reader.Last(offset, size);
+        return included == (index >= 4 && index < 12 && index >= offset && index < (long)offset + size);
+    }
+
+    [Prove]
+    static bool CopyBounds(int offset, int size)
+    {
+        Prove.Assume(offset >= 0 && offset <= 10485760 && size > 0 && size <= 4096);
+        var first = Reader.First(offset);
+        var last = Reader.Last(offset, size);
+        if (first >= last) return true;
+        var count = last - first;
+        return first - offset >= 0 && first - offset + count <= size &&
+               first - 4 >= 0 && first - 4 + count <= 8;
+    }
+
+    [Prove]
+    static bool Release(int total, int copied, bool matches) =>
+        Reader.CanRelease(total, copied, matches) ==
+        (matches && total >= 12 && total <= 10485760 && copied == 8);
+}

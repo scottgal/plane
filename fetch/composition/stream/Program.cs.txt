@@ -1,0 +1,50 @@
+// Temporary probe. All candidates have the same publication boundary.
+if (args is not [var path, var pin, var schedule, var output]) return 2;
+
+byte[]? Read()
+{
+    using var source = new Probe(path, schedule, output);
+    return Reader.Read(source, pin);
+}
+
+if (schedule == "measure")
+{
+    if (Read() == null) return 2;
+    for (var i = 0; i < 5; i++)
+    {
+        var start = GC.GetAllocatedBytesForCurrentThread();
+        var result = Read();
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - start;
+        if (result == null) return 2;
+        Console.WriteLine(allocated);
+    }
+    return 0;
+}
+try
+{
+    var result = Read();
+    if (result == null) return 1;
+    if (schedule is "delay" or "beforeUse")
+        File.WriteAllBytes(path, new byte[new FileInfo(path).Length]);
+    File.WriteAllBytes(output, result);
+    return 0;
+}
+catch (EndOfStreamException) { return 1; }
+
+sealed class Probe(string path, string schedule, string output)
+    : FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1)
+{
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        if (schedule == "interrupt")
+        {
+            if (Position >= 4096) throw new EndOfStreamException();
+            count = Math.Min(4096, count);
+        }
+        if (schedule == "watch" && File.Exists(output))
+            throw new InvalidOperationException("Output visible before EOF");
+        if (schedule.StartsWith("split-", StringComparison.Ordinal))
+            count = Math.Min(count, int.Parse(schedule.AsSpan(6)));
+        return base.Read(buffer, offset, count);
+    }
+}

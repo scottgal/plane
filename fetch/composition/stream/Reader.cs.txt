@@ -1,0 +1,38 @@
+using System.Security.Cryptography;
+
+static class Reader
+{
+    public const int Start = 4, End = 12, Limit = 10 * 1024 * 1024, Width = 4096;
+
+    public static int First(int offset) => offset < Start ? Start : offset;
+    public static int Last(int offset, int size) => offset + size > End ? End : offset + size;
+
+    public static bool CanRelease(int total, int copied, bool matches) =>
+        matches && total >= End && total <= Limit && copied == End - Start;
+
+    public static byte[]? Read(Stream input, string expected)
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var buffer = new byte[Width];
+        var result = new byte[End - Start];
+        var offset = 0;
+        var copied = 0;
+        while (true)
+        {
+            var size = input.Read(buffer, 0, buffer.Length);
+            if (size == 0) break;
+            if (size > Limit - offset) return null;
+            hash.AppendData(buffer, 0, size);
+            var first = First(offset);
+            var last = Last(offset, size);
+            if (first < last)
+            {
+                buffer.AsSpan(first - offset, last - first).CopyTo(result.AsSpan(first - Start));
+                copied += last - first;
+            }
+            offset += size;
+        }
+        var actual = Convert.ToHexStringLower(hash.GetHashAndReset());
+        return CanRelease(offset, copied, actual == expected) ? result : null;
+    }
+}

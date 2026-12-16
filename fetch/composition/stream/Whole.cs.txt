@@ -1,0 +1,18 @@
+using System.Security.Cryptography;
+
+static class Reader
+{
+    public static byte[]? Read(Stream input, string expected)
+    {
+        if (input.Length is < 12 or > 10485760) return null;
+        var data = new byte[(int)input.Length];
+        var offset = 0;
+        while (offset < data.Length)
+        {
+            var n = input.Read(data, offset, data.Length - offset);
+            if (n == 0) return null;
+            offset += n;
+        }
+        return Convert.ToHexStringLower(SHA256.HashData(data)) == expected ? data[4..12] : null;
+    }
+}
