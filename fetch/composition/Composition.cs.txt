@@ -5,8 +5,26 @@ static class Connection
         /*CALL*/;
 }
 
+// The runner projects the recognised loop into these finite choices.
+static class Stage
+{
+    public const bool Eof = /*EOF*/;
+    public const bool Rejected = /*REJECTED*/;
+    public static int Next(int count, int size) => /*UPDATE*/;
+}
+
 static class Composition
 {
+    [Prove]
+    static bool StageExit(bool eof) => (eof ? Stage.Eof : Stage.Rejected) == eof;
+
+    [Prove]
+    static bool CompleteRelease(int count)
+    {
+        Prove.Assume(count >= 0 && count <= Download.Limit);
+        return Connection.Allow(Stage.Eof, count, count, true);
+    }
+
     [Prove]
     static bool ReaderDomain(int size)
     {
@@ -18,7 +36,9 @@ static class Composition
     static bool ReaderStep(int count, int size)
     {
         Prove.Assume(count >= 0 && count <= Download.Limit && size > 0 && size <= Download.Width);
-        return Download.Reject(count, size) || (count + size >= 0 && count + size <= Download.Limit);
+        var next = Stage.Next(count, size);
+        return Download.Reject(count, size) ||
+            (next == (long)count + size && next >= 0 && next <= Download.Limit);
     }
 
     [Prove]
@@ -51,6 +71,6 @@ static class Composition
         Prove.Assume(count >= 0 && count <= Download.Limit && size > 0 && size <= Download.Width);
         Prove.Assume(size > Download.Limit - count);
         // Unknown Content-Length and no digest pin. The staging result alone must veto release.
-        return Download.Reject(count, size) && !Connection.Allow(false, count, -1, true);
+        return Download.Reject(count, size) && !Connection.Allow(Stage.Rejected, count, -1, true);
     }
 }

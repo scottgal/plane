@@ -2,8 +2,23 @@
   "corelib": "11.0.0",
   "runs": {
     "original": {
-      "assembly": "0c3bf3618a488ead4ff615e043873dd43d408f1f21de2e3495323e71e86dec94",
+      "assembly": "d95cb9b2e52c96a37bb4972acfb3126cd4ce3caf01c15e0ef48fe37dd40b5d5f",
+      "stage": {
+        "status": "recognised",
+        "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
+        "capacity": 8192,
+        "eofComplete": true,
+        "rejectedComplete": false,
+        "update": "accumulate",
+        "lines": [
+          22,
+          23,
+          26
+        ]
+      },
       "checks": {
+        "StageExit": "proved",
+        "CompleteRelease": "proved",
         "ReaderDomain": "proved",
         "ReaderStep": "proved",
         "Publication": "proved",
@@ -36,8 +51,23 @@
       ]
     },
     "ignoreCompletion": {
-      "assembly": "b739903d8bdcd32fd87ef8391d3c2bf330977e31c0f9e1564ef87c4aec62fb07",
+      "assembly": "1bbee51e39630248af016d49bb33c747ba8fc32a8aa77ae8a11487f349ab7354",
+      "stage": {
+        "status": "recognised",
+        "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
+        "capacity": 8192,
+        "eofComplete": true,
+        "rejectedComplete": false,
+        "update": "accumulate",
+        "lines": [
+          22,
+          23,
+          26
+        ]
+      },
       "checks": {
+        "StageExit": "proved",
+        "CompleteRelease": "proved",
         "ReaderDomain": "proved",
         "ReaderStep": "proved",
         "Publication": "refuted",
@@ -73,8 +103,23 @@
       ]
     },
     "ignoreDigest": {
-      "assembly": "8272333f1570e857602bb0c2e48351635326656075d28131c981ddb41ab4570b",
+      "assembly": "b62d6a24dd423042720d42c59c23d76133c8462a94560087678f2e6903d253b0",
+      "stage": {
+        "status": "recognised",
+        "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
+        "capacity": 8192,
+        "eofComplete": true,
+        "rejectedComplete": false,
+        "update": "accumulate",
+        "lines": [
+          22,
+          23,
+          26
+        ]
+      },
       "checks": {
+        "StageExit": "proved",
+        "CompleteRelease": "proved",
         "ReaderDomain": "proved",
         "ReaderStep": "proved",
         "Publication": "refuted",
@@ -109,8 +154,23 @@
       ]
     },
     "denyAll": {
-      "assembly": "ffeeea7d55de85cbc2bb7bef31b81406e48d0244aa9fdd5fd3f190d94fb6a934",
+      "assembly": "905152df849f1a96cff2922fc5e20e79eb1e78c0e1dec7f672cb67103ee8c316",
+      "stage": {
+        "status": "recognised",
+        "sha256": "2db2dd678c9c75e46e3896929fb3a5564881df793fc48b23b9c9ab856f4612ce",
+        "capacity": 8192,
+        "eofComplete": true,
+        "rejectedComplete": false,
+        "update": "accumulate",
+        "lines": [
+          22,
+          23,
+          26
+        ]
+      },
       "checks": {
+        "StageExit": "proved",
+        "CompleteRelease": "refuted",
         "ReaderDomain": "proved",
         "ReaderStep": "proved",
         "Publication": "refuted",
@@ -127,6 +187,7 @@
         "fetchDecision": "refuted"
       },
       "witnesses": [
+        "returns false at Composition::CompleteRelease when count = 0 (0x0)",
         "returns false at Composition::Publication when complete = true, bytes = 0 (0x0), declared = -1 (0xFFFFFFFFFFFFFFFF), matches = true"
       ],
       "loopback": [
@@ -141,6 +202,161 @@
         {
           "status": "oversize",
           "targetBytes": 8
+        }
+      ]
+    },
+    "falseSuccess": {
+      "assembly": "3749a7dd528cd1f3cbe3fdc7c5c3b68767cbc1d871c7da6d46d80ee63fd0c603",
+      "stage": {
+        "status": "recognised",
+        "sha256": "c84373d69d6475f2fd590c2e31d6b45fb62aee58bf52a826f5696526af340140",
+        "capacity": 8192,
+        "eofComplete": true,
+        "rejectedComplete": true,
+        "update": "accumulate",
+        "lines": [
+          22,
+          23,
+          26
+        ]
+      },
+      "checks": {
+        "StageExit": "refuted",
+        "CompleteRelease": "proved",
+        "ReaderDomain": "proved",
+        "ReaderStep": "proved",
+        "Publication": "proved",
+        "FromContracts": "proved",
+        "Oversize": "refuted",
+        "Step": "proved",
+        "IncompleteNeverPublishes": "proved",
+        "CorruptionNeverPublishes": "proved",
+        "LengthAndLimit": "proved"
+      },
+      "groups": {
+        "reader": "refuted",
+        "release": "proved",
+        "fetchDecision": "refuted"
+      },
+      "witnesses": [
+        "returns false at Composition::StageExit when eof = false",
+        "returns false at Composition::Oversize when count = 10483874 (0x9FF8A2), size = 4505 (0x1199)"
+      ],
+      "loopback": [
+        {
+          "status": "published",
+          "targetBytes": 11
+        },
+        {
+          "status": "digest-mismatch",
+          "targetBytes": 8
+        },
+        {
+          "status": "published",
+          "targetBytes": 10485760
+        }
+      ]
+    },
+    "falseFailure": {
+      "assembly": "cfd2ab6487320483ad6bc9737c45bee53776d5676df4f601d01e0c091cebdda2",
+      "stage": {
+        "status": "recognised",
+        "sha256": "2324f63081bdbca29f40d002876c7e8dbc996ac30497be88b11b5a9cab5a1b8f",
+        "capacity": 8192,
+        "eofComplete": false,
+        "rejectedComplete": false,
+        "update": "accumulate",
+        "lines": [
+          22,
+          23,
+          26
+        ]
+      },
+      "checks": {
+        "StageExit": "refuted",
+        "CompleteRelease": "refuted",
+        "ReaderDomain": "proved",
+        "ReaderStep": "proved",
+        "Publication": "proved",
+        "FromContracts": "proved",
+        "Oversize": "proved",
+        "Step": "proved",
+        "IncompleteNeverPublishes": "proved",
+        "CorruptionNeverPublishes": "proved",
+        "LengthAndLimit": "proved"
+      },
+      "groups": {
+        "reader": "refuted",
+        "release": "proved",
+        "fetchDecision": "refuted"
+      },
+      "witnesses": [
+        "returns false at Composition::StageExit when eof = true",
+        "returns false at Composition::CompleteRelease when count = 0 (0x0)"
+      ],
+      "loopback": [
+        {
+          "status": "oversize",
+          "targetBytes": 8
+        },
+        {
+          "status": "oversize",
+          "targetBytes": 8
+        },
+        {
+          "status": "oversize",
+          "targetBytes": 8
+        }
+      ]
+    },
+    "resetCounter": {
+      "assembly": "e0f1eabe80e85e8bf8fd8e3205e08e30abc0133c54b783e37c61d4e00410ca07",
+      "stage": {
+        "status": "recognised",
+        "sha256": "79a161877cf6c07c91a4c582daa65d453b886968e903da5ec22d7b47d274b5b7",
+        "capacity": 8192,
+        "eofComplete": true,
+        "rejectedComplete": false,
+        "update": "replace",
+        "lines": [
+          22,
+          23,
+          26
+        ]
+      },
+      "checks": {
+        "StageExit": "proved",
+        "CompleteRelease": "proved",
+        "ReaderDomain": "proved",
+        "ReaderStep": "refuted",
+        "Publication": "proved",
+        "FromContracts": "proved",
+        "Oversize": "proved",
+        "Step": "proved",
+        "IncompleteNeverPublishes": "proved",
+        "CorruptionNeverPublishes": "proved",
+        "LengthAndLimit": "proved"
+      },
+      "groups": {
+        "reader": "refuted",
+        "release": "proved",
+        "fetchDecision": "refuted"
+      },
+      "witnesses": [
+        "returns false at Composition::ReaderStep when count = 8638768 (0x83D130), size = 2 (0x2)"
+      ],
+      "loopback": [
+        {
+          "status": "published",
+          "targetBytes": 11
+        },
+        {
+          "status": "digest-mismatch",
+          "targetBytes": 8
+        },
+        {
+          "status": "published",
+          "targetBytes": 10485761
         }
       ]
     }

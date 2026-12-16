@@ -7,9 +7,9 @@ This is a small application of [assume-guarantee reasoning](https://ntrs.nasa.go
 ## What gets checked?
 
 * The four [existing leaf proofs](../Proof.cs.txt) cover the bounded addition decision and the publication predicate.
-* ReaderDomain and ReaderStep check the buffer width against the guard's input domain and preservation of the count bound on an accepted step. The count starts at zero.
+* ReaderDomain checks the buffer width against the guard's input domain. ReaderStep checks that the next count equals the previous count plus the accepted chunk and stays within the limit. StageExit checks both normal return flags.
 * Publication checks the compiled adapter against the intended release rule in both directions. Accepting nothing would satisfy a safety-only check.
-* FromContracts considers the last positive read, followed by EOF on acceptance. It assumes the child summaries and proves the expected decision against a widened total. It sees no child implementation. Oversize independently exercises the guard and adapter together with unknown length and no digest pin.
+* FromContracts considers the last positive read, followed by EOF on acceptance. It assumes the child summaries and proves the expected decision against a widened total. It sees no child implementation. Oversize connects the guard and rejection flag to the adapter with unknown length and no digest pin. CompleteRelease checks the EOF flag on a valid response.
 
 The conditional theorem FromContracts still passes with broken callers. Its assumptions remain mathematical hypotheses until the other obligations establish them. The [runner](run.py) only reports a proved parent when every required check passed in that build. A missing or skipped obligation leaves the result unknown unless a counterexample already refutes a required property.
 
@@ -26,9 +26,23 @@ Each temporary build wraps the existing call in a small adapter. The same .NET 1
 
 The HTTP cases exercise the same classes of failure as the symbolic witnesses. They do not replay each exact symbolic input. The oversized prefix size can vary with network chunking.
 
+## Recover the reader summary from source
+
+Run `dotnet run -c Release -- stage fetch/Download.g.cs`. The [Roslyn reader](../../StageSummary.cs) uses symbol slots to recognise one loop shape across renamed locals and parameters. It checks the zero initial count, fixed buffer, order of reads, guard, writes and hash operations. The result gives the source digest, width, line numbers, completion flags and counter update. Unsupported changes such as swapping guard arguments or writing to the input stream return unknown. The runner stops if it cannot establish a summary.
+
+The runner projects those choices into the [proof fixture](Composition.cs.txt). For the following three builds we left the caller and both predicate implementations alone. Every leaf proof and the adapter proof still passed.
+
+| Change inside StageAsync | Failed obligation | Observed behaviour |
+|---|---|---|
+| Report success on rejection | StageExit and Oversize | Published 10,485,760 bytes of a 10,485,761-byte response in this run |
+| Report failure at EOF | StageExit and CompleteRelease | Rejected a valid 11-byte document |
+| Replace the running count with the latest chunk size | ReaderStep | Published all 10,485,761 bytes |
+
+The first fault produced the same visible symptom as a caller ignoring completion. The distinction is in the evidence. A failure in StageExit implicates the reader. A failure in Publication implicates the connection.
+
 ## Scope and replay
 
-The adapter, proof obligations and dependency graph are hand-written for the HTTP 200 path. This experiment assumes the stream honours the requested width, count reflects successful writes, rejection returns incomplete, and the caller passes truthful state to the adapter and follows its decision. The runtime probes exercise those assumptions on selected paths. We have no general proof of the async loop, digest computation, file replacement, exceptions, concurrency, cache or native executable.
+The adapter, proof obligations and dependency graph are hand-written for the HTTP 200 path. The proof checks a projection of the recognised source. Its correspondence to the compiled async state machine remains an assumption. It also assumes the stream honours the requested width, successful writes transfer the supplied bytes, and the caller passes truthful state to the adapter and follows its decision. The runtime probes exercise those assumptions on selected paths. We have no general proof of the async loop, digest computation, file replacement, exceptions, concurrency, cache or native executable.
 
 Run from Plane's root with the .NET 10 tool host, .NET 11 SDK, Python 3 and access to DotNetProve 0.1.6.
 
@@ -37,4 +51,4 @@ sh fetch/composition/run.sh
 python3 fetch/composition/test_composition.py
 ```
 
-The experiment expects the three negative controls to fail their specified obligations. Each build runs in a temporary directory. The checked-in client stays unchanged.
+The experiment expects the six negative controls to fail their specified obligations. Each build runs in a temporary directory. The checked-in client stays unchanged.

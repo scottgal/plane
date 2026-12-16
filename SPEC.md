@@ -141,3 +141,9 @@ Next, compare a solver's first witness with a witness chosen to separate the rem
 ## Can a parent rely on two checked children?
 
 [The composition spike](fetch/composition/README.md) adds explicit obligations for the reader's bounds, the release adapter and their joint decision. Three faulty callers passed every leaf check and failed at the parent. The next unresolved link is the staging summary itself. Can we extract it from the async reader and detect a wrong completion flag without hand-writing the assumption?
+
+## Can the parent detect a false staging summary?
+
+[The staging projection](fetch/composition/README.md#recover-the-reader-summary-from-source) reads completion flags and counter updates from one symbol-normalised loop shape. Three mutated readers passed the leaf proofs and release adapter checks. Each failed the reader contract and the combined decision. A false success flag produced the same partial file as a caller ignoring completion, with a different failed obligation.
+
+Next, check whether the caller actually consumes the decision before replacing the target. A correct release predicate can still be bypassed. Treat an unrecognised control path as unknown.

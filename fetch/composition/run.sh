@@ -2,6 +2,7 @@
 set -eu
 cd "$(dirname "$0")/../.."
 . fetch/sdk11.sh
+dotnet build Plane.csproj -c Release -warnaserror >&2
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 dotnet tool install DotNetProve --version 0.1.6 --tool-path "$tmp/tools" >&2

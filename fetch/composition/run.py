@@ -14,9 +14,9 @@ from check import Origin, ThreadingHTTPServer, OK
 
 LEAVES = ('Step','IncompleteNeverPublishes','CorruptionNeverPublishes','LengthAndLimit')
 GROUPS = {
-    'reader': ('Step','ReaderDomain','ReaderStep'),
+    'reader': ('Step','ReaderDomain','ReaderStep','StageExit'),
     'release': (*LEAVES[1:], 'Publication'),
-    'fetchDecision': ('reader','release','FromContracts','Oversize')
+    'fetchDecision': ('reader','release','FromContracts','Oversize','CompleteRelease')
 }
 # Keep both methods unchanged. Only change how the caller supplies their inputs.
 CASES = {
@@ -25,9 +25,27 @@ CASES = {
                          ['published','digest-mismatch','published']),
     'ignoreDigest': ((', matches)', ', true)'), {'Publication'},
                      ['published','published','oversize']),
-    'denyAll': ((', matches)', ', false)'), {'Publication'},
+    'denyAll': ((', matches)', ', false)'), {'Publication','CompleteRelease'},
                 ['truncated','digest-mismatch','oversize'])
 }
+
+
+READER_CASES = {
+    'falseSuccess': (('return (false, count, "")','return (true, count, "")'),
+                     {'StageExit','Oversize'}, ['published','digest-mismatch','published']),
+    'falseFailure': (('return (true, count, Convert','return (false, count, Convert'),
+                     {'StageExit','CompleteRelease'}, ['oversize','oversize','oversize']),
+    'resetCounter': (('count += size;', 'count = size;'),
+                     {'ReaderStep'}, ['published','digest-mismatch','published'])
+}
+
+
+def extract(path):
+    tool = FETCH.parent/'bin/Release/net10.0/Plane.dll'
+    row = json.loads(subprocess.check_output(['dotnet', tool, 'stage', path], timeout=30))
+    if row['sha256'] != hashlib.sha256(path.read_bytes()).hexdigest():
+        raise ValueError('Source changed during analysis')
+    return row
 
 
 def aggregate(status):
@@ -44,6 +62,16 @@ def prepare(work, change):
     for name in ['Fetch.csproj','Download.g.cs']:
         shutil.copy(FETCH/name, work/name)
     shutil.copy(FETCH/'Proof.cs.txt', work/'Proof.cs')
+    reader = work/'Download.g.cs'
+    if work.name in READER_CASES:
+        original = reader.read_text()
+        if original.count(change[0]) != 1:
+            raise ValueError('Reader mutation point changed')
+        reader.write_text(original.replace(*change))
+        change = None
+    stage = extract(reader)
+    if stage['status'] != 'recognised':
+        raise ValueError(stage)
     text = (FETCH/'Program.cs').read_text()
     call = 'Download.CanPublish(result.Complete, result.Bytes, length, job.Matches(result.Digest))'
     if text.count('if (!'+call+')') != 1:
@@ -56,7 +84,12 @@ def prepare(work, change):
         body = body.replace(*change)
     (work/'Program.cs').write_text(text.replace(call,call.replace('Download.CanPublish','Connection.Allow')))
     template = (HERE/'Composition.cs.txt').read_text()
-    (work/'Composition.cs').write_text(template.replace('/*CALL*/', body))
+    update = {'accumulate':'count + size', 'replace':'size'}[stage['update']]
+    (work/'Composition.cs').write_text(template.replace('/*CALL*/', body)
+        .replace('/*EOF*/', json.dumps(stage['eofComplete']))
+        .replace('/*REJECTED*/', json.dumps(stage['rejectedComplete']))
+        .replace('/*UPDATE*/', update))
+    return stage
 
 
 def probe(work, sdk, dll, base, expected):
@@ -75,17 +108,19 @@ def probe(work, sdk, dll, base, expected):
         if (status != expected[i] or proc.returncode != (0 if published else 1)
                 or list(out.glob('*.part')) or (not published and data != b'previous')
                 or (published and path == '/ok' and data != OK)
-                or (published and path == '/large' and not (0 < len(data) <= 10485760 and not any(data)))):
+                or (published and path == '/large' and not (0 < len(data) <= 10485761 and not any(data)))):
             raise ValueError((work.name, path, status, len(data), proc.stderr))
         results.append(dict(status=status, targetBytes=len(data)))
+    if work.name == 'resetCounter' and results[-1]['targetBytes'] != 10485761:
+        raise ValueError('Expected entire oversized payload')
     return results
 
 
 def run(root, sdk, core, base):
     results = {}
-    for name, (change, expected, outcomes) in CASES.items():
+    for name, (change, expected, outcomes) in {**CASES, **READER_CASES}.items():
         work = root/name
-        prepare(work, change)
+        stage = prepare(work, change)
         subprocess.run([sdk,'build',work/'Fetch.csproj','-c','Release','-p:NativeClient=true',
                         '-p:PublishAot=false','-warnaserror','-v','quiet'],check=True,stdout=sys.stderr)
         dll = work/'bin/Release/net11.0/plane-fetch.dll'
@@ -94,12 +129,12 @@ def run(root, sdk, core, base):
         report = json.loads(proc.stdout)
         rows = [r for r in report['checks'] if r['signature'].startswith(('Proof::','Composition::'))]
         states = {r['method']:r['status'] for r in rows}
-        methods = set(LEAVES) | {'ReaderDomain','ReaderStep','Publication','Oversize','FromContracts'}
+        methods = set(LEAVES) | {'ReaderDomain','ReaderStep','Publication','Oversize','FromContracts','StageExit','CompleteRelease'}
         wanted = {k:'refuted' if k in expected else 'proved' for k in methods}
         if report['error'] or proc.returncode != int(bool(expected)) or len(rows)!=len(methods) or states != wanted:
             raise ValueError((name, [(r['method'],r['message']) for r in rows]))
         results[name] = dict(assembly=hashlib.sha256(dll.read_bytes()).hexdigest(),
-                             checks=states, groups=aggregate(states),
+                             stage=stage, checks=states, groups=aggregate(states),
                              witnesses=[r['message'] for r in rows if r['method'] in expected],
                              loopback=probe(work,sdk,dll,base,outcomes))
     return results
