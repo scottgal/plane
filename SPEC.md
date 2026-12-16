@@ -265,3 +265,9 @@ Next, does the progress counter actually measure the bytes written? Derive a per
 [Counter replay](fetch/composition/README.md#did-the-counter-measure-the-copy) separated the required overlap from the bytes actually copied. A reader that staged eight correct bytes but counted seven withheld a valid result. A reader that copied seven and counted eight released a damaged result. Counting seven correctly still failed the requested length obligation.
 
 Next, can Plane propagate the actual counter state across multiple reads and predict release when two wrong increments cancel in the final total?
+
+## Can two bad updates cancel?
+
+[Stateful replay](fetch/composition/README.md#can-two-wrong-increments-produce-the-right-answer) predicted the next counter from the previous reported value and the compiled expression. All 128 chosen schedules delivered the right result, but 32 violated the intermediate progress obligation. The diagnostic build agreed with all 576 predicted copy steps.
+
+Next, can the recipe distinguish a final-output requirement from a per-step progress requirement and ask for the evidence appropriate to each?

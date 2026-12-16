@@ -396,3 +396,22 @@ The second comparison uses the captured span expression at CopyTo. Z3 checks dif
 All four managed readers passed the five helper proofs and 23 ordinary checks. The targeted 4,094-byte read exposed the differences. The last two readers have the same external outcome for different reasons. Only the equivalent rewrite satisfies both obligations.
 
 The selector uses the original assembly. A separate diagnostic build records the source span length, counter and staged bytes after each successful copy. Its read trace and publication must match the original replay. The [record](stream/crossing-observed.json) distinguishes those builds by hash. Run `sh fetch/composition/run.sh --stream-crossing` to reproduce.
+
+## Can two wrong increments produce the right answer?
+
+The catchUp reader undercounts by one on a 4,094-byte read. On other reads it derives progress from the position in the requested interval. Its next update silently compensates for the missing byte.
+
+| Copy | Bytes just copied | Reported increment | Actual total | Reported total |
+|---|---:|---:|---:|---:|
+| First | 2 | 1 | 2 | 1 |
+| Second | 6 | 7 | 8 | 8 |
+
+The result and final count are correct. A consumer reading progress between those steps would see the wrong value. Plane rejects this candidate under the existing per-copy contract. A requirement about final output alone would ask a different question.
+
+Before replay, the [predictor](copy_site.py) evaluates the length and counter expressions extracted from the managed caller. Each step receives the previous reported count. The predictor also sums the actual span lengths independently. For these complete matching-pin fixtures it predicts release from the final reported count. A separate diagnostic build records the intermediate values and the original build supplies the publication outcome.
+
+Run `sh fetch/composition/run.sh --progress` to reproduce the [partition experiment](stream/progress-observed.json). Each of the seven gaps between eight requested bytes can be a read boundary. For each of the 128 combinations, the harness merges the preceding 4,092 bytes into the first read if that fits in the buffer. Otherwise it reads the prefix separately. The remaining file drains after the requested bytes. Bit zero in the recorded mask means a split after the first byte.
+
+All 128 schedules returned the correct slice. The 32 that split after byte two without a split after byte one misreported progress. Predictions agreed with the observed span lengths and counters across 576 copy steps. This covers one schedule per partition on a 4,352-byte local file, with a reviewed caller and helper semantics. Other prefix schedules can produce different results for the same partition.
+
+Run `sh fetch/composition/run.sh --stream-crossing` for the full recipe selection and proof replay, including the [catchUp example](stream/crossing-observed.json).

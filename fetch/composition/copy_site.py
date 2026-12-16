@@ -172,19 +172,21 @@ ARGUMENTS = {
 }
 
 
-def scalar(term):
+def scalar(term, *, progress=False):
     # For unchecked add/sub the low 32 bits depend only on the low bits of
     # the operands. Reduce once at comparison, even when intermediates wrap.
     for name, reference in ARGUMENTS.items():
         if term == reference:
             return name
+    if term == 'first' and progress:
+        return 'first'
     if term in ('size','offset','copied'):
         return term
     if type(term) is int and 0 <= term <= 2147483647:
         return str(term)
     if isinstance(term, tuple) and len(term) == 3 and term[0] in ('add','sub'):
         op = '+' if term[0] == 'add' else '-'
-        return f'({op} {scalar(term[1])} {scalar(term[2])})'
+        return f'({op} {scalar(term[1],progress=progress)} {scalar(term[2],progress=progress)})'
     raise ValueError('Unsupported copy expression')
 
 
@@ -200,7 +202,7 @@ def solve_path(guard, bounds, *, exclude=(), differing=None, argument="destinati
     comparison = ''
     if differing is not None:
         try:
-            candidate = scalar(differing)
+            candidate = scalar(differing,progress=expected is not None)
             reference = argument if expected is None else scalar(expected)
         except ValueError:
             return {'status':'unknown'}
@@ -209,6 +211,7 @@ def solve_path(guard, bounds, *, exclude=(), differing=None, argument="destinati
         # Each original argument is a shared symbol. No relationship between
         # the three is assumed, so identities hold even for arbitrary values.
         declarations = [f'(declare-const {name} Int)' for name in (*ARGUMENTS,'copied')]
+        declarations.append(f'(define-fun first () Int (ite (> offset {start}) offset {start}))')
         comparison = '\n'.join(declarations + [
             f'(assert (distinct (mod (- {candidate} {reference}) 4294967296) 0))'])
     blocked = []
@@ -303,3 +306,61 @@ def eligible_copy(site, bounds, recorded, comparison=None):
         return False
     checks = differences(site,bounds,paths)
     return not checks or (comparison == checks and all(p['status']=='unsat' for p in checks.values()))
+
+
+def int32(value):
+    return (value + 2**31) % 2**32 - 2**31
+
+
+def evaluate(term, values):
+    """Evaluate the small unchecked arithmetic subset on a concrete read."""
+    if type(term) is int:
+        return term
+    if term in values:
+        return values[term]
+    if isinstance(term, tuple) and len(term) == 3 and term[0] in ('add','sub'):
+        left, right = (evaluate(arg,values) for arg in term[1:])
+        return int32(left + right if term[0] == 'add' else left - right)
+    raise ValueError('Unsupported state expression')
+
+
+def predict_progress(site, bounds, plan, length):
+    """Predict a complete, matching-pin fixture from the reviewed copy and release rules."""
+    text = site.get('listing',BASELINE.read_text())
+    if site != evidence(text) or not (site['flowMatches'] or site.get('paths')):
+        raise ValueError('Unreviewed caller')
+    _, paths = normalise(text)
+    start, end = bounds
+    if not 0 <= start < end <= length <= 10485760:
+        raise ValueError('Expected complete fixture')
+    offset = counter = total = 0
+    steps = []
+    widths = iter(plan)
+    while offset < length:
+        size = next(widths,min(4096,length-offset))
+        if type(size) != int or not 1 <= size <= min(4096,length-offset):
+            raise ValueError('Invalid read size')
+        first, last = max(start,offset), min(end,offset+size)
+        if first < last:
+            values = {'offset':offset, 'size':size, 'first':first, 'last':last,
+                      'copied':counter, ARGUMENTS['copyLength']:last-first}
+            def taken(guard):
+                if guard == 'direct':
+                    return True
+                name, op, constant = guard.split()
+                return (values[name] == int(constant)) == (op == '==')
+            (src,dst,store), = [expr for guard,expr in paths.items() if taken(guard)]
+            if src[:3] != ('slice','buffer',ARGUMENTS['sourceIndex']) or dst != ('tail','result',DESTINATION):
+                raise ValueError('Expected reviewed placement')
+            copied = evaluate(src[3],values)
+            if not 0 <= copied <= min(offset+size-first,end-first):
+                raise ValueError('Copy outside fixture')
+            previous = counter
+            counter = evaluate(store,values)
+            total += copied
+            steps.append(dict(length=copied,counter=counter,total=total,
+                              incrementMatches=counter == previous + copied))
+        offset += size
+    if list(widths):
+        raise ValueError('Unused read sizes')
+    return dict(steps=steps, release=counter == end-start)

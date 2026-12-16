@@ -5,6 +5,11 @@ cd "$(dirname "$0")/../.."
 dotnet build Plane.csproj -c Release -warnaserror >&2
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+if [ "${1:-}" = "--progress" ]; then
+    dotnet tool install ilspycmd --version 10.1.0.8386 --tool-path "$tmp/tools" >&2
+    python3 fetch/composition/progress.py "$sdk" "$tmp/tools/ilspycmd"
+    exit
+fi
 dotnet tool install DotNetProve --version 0.1.6 --tool-path "$tmp/tools" >&2
 core=$("$sdk" --list-runtimes | awk '/^Microsoft.NETCore.App 11[.]/ {v=$2; sub(/^.* \[/,""); sub(/]$/,""); print $0 "/" v "/System.Private.CoreLib.dll"}' | tail -1)
 test -f "$core"

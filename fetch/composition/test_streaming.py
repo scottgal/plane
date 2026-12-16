@@ -3,7 +3,8 @@ import re
 import unittest
 from unittest.mock import patch
 
-from copy_site import BASELINE, accepts, evidence, solve_path, eligible_copy, DESTINATION, ARGUMENTS
+from progress import schedules
+from copy_site import predict_progress, BASELINE, accepts, evidence, solve_path, eligible_copy, DESTINATION, ARGUMENTS
 from streaming import SOURCE, EXPECTED, OBLIGATIONS, select, render, digest, read_plan, check_trace
 
 
@@ -160,6 +161,38 @@ class CrossingTests(StreamingTests):
                 self.assertEqual(b['staged'],complete if first == 2 else hole)
                 self.assertEqual(select(self.recipe,{'Streamed':row}),
                                  'Streamed' if name == 'rewriteCount' else None)
+
+    def test_two_bad_increments_cancel(self):
+        row = self.report['catchUp']
+        self.assertEqual(row['outcomes'],EXPECTED)
+        self.assertEqual(row['proofs'],dict.fromkeys(OBLIGATIONS,'proved'))
+        self.assertEqual(row['witness']['actual'],row['witness']['expected'])
+        self.assertIsNone(select(self.recipe,{'Streamed':row}))
+        predicted = predict_progress(row['copySite'],self.recipe['range'],[4094],4352)
+        self.assertEqual(predicted,row['prediction'])
+        self.assertTrue(predicted['release'])
+        self.assertEqual([s['total'] for s in predicted['steps']],[2,8])
+        self.assertEqual([s['counter'] for s in predicted['steps']],[1,8])
+        self.assertEqual([s['incrementMatches'] for s in predicted['steps']],[False,False])
+        self.assertEqual([s['counter'] for s in row['probe']['steps']],[1,8])
+        self.assertEqual(row['probe']['steps'][-1]['staged'],row['witness']['expected'])
+
+    def test_prediction_sweep(self):
+        saved = json.loads((SOURCE/'progress-observed.json').read_text())
+        site = self.report['catchUp']['copySite']
+        self.assertEqual(saved['listingHash'],site['listingHash'])
+        self.assertEqual(saved['correctOutputs'],128)
+        partitions = set()
+        for mask,plan in enumerate(schedules()):
+            prediction = predict_progress(site,self.recipe['range'],plan,4352)
+            self.assertTrue(prediction['release'])
+            steps = prediction['steps']
+            partitions.add(tuple(s['length'] for s in steps))
+            self.assertEqual(any(not s['incrementMatches'] for s in steps),
+                             mask in saved['incorrectProgressMasks'])
+        self.assertEqual(len(partitions),128)
+        self.assertEqual(sum(map(len,partitions)),saved['observedSteps'])
+        self.assertEqual(saved['incorrectProgressMasks'],list(range(2,128,4)))
 
     def test_replay_requires_counter_evidence(self):
         row = self.report['rewriteCount']

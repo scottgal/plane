@@ -16,7 +16,7 @@
     "Proof": "d73c73f22c7d1595b2c71d45b62e774790e90ea0c449b01443ce962b85975b2e",
     "Whole": "dc3e847e43705b474cd281b6219b700bf8ac9bb3530bc49ff21291d9d27bc33d"
   },
-  "publisher": "adadd65ffb832e9af0a78882a9e41dd67f060917be8b8f300cff464eef095dbe",
+  "publisher": "688815f808ac9402ab0a4b680bad7192a8eac879add1b7c0a299f10584639ad4",
   "payloadBytes": 10485760,
   "candidates": {
     "Whole": {
@@ -29,7 +29,7 @@
         10486480,
         10494400,
         10486480,
-        10486448
+        10486256
       ],
       "outcomes": {
         "stable": "correct",
@@ -56,7 +56,7 @@
         "watch": "correct",
         "lastByteChanged": "rejected"
       },
-      "binary": "ff42ebbe0c0c950f21e84e6b0185bbf31b4b47ee4b8cb72cb1e86c20f3e0b055"
+      "binary": "b1985be7a833a8cf5cb670f71d9e9adb8622e7db2c5367880731d3ce93f6ce37"
     },
     "Streamed": {
       "interval": [
@@ -95,7 +95,7 @@
         "watch": "correct",
         "lastByteChanged": "rejected"
       },
-      "binary": "54d92e722b1d2a5be270da18b1b8b27ecd588addc1e0ea8d1535a9f5398c0fba",
+      "binary": "224a6df4b4c3744f2a5c5f9b63dffce17f8b83f9ea7eb3ae4bd3d55b7b875541",
       "proofs": {
         "ByteOrder": "proved",
         "CopyBounds": "proved",
@@ -149,7 +149,7 @@
       "watch": "correct",
       "lastByteChanged": "rejected"
     },
-    "binary": "257315eec91114fd667f13cefd6c941a2af29ce02150b01f652aecfaeee8ad34"
+    "binary": "247face24ae2c93d1f7608d721d63df49d2114204d5e3622f89340350be1f29e"
   },
   "integration": {
     "published": "aecf3c2ab8aca74852bca07b54136cecb3fdafdc35540068ed952c0b89538e0d",
@@ -162,7 +162,7 @@
       4,
       12
     ],
-    "binary": "4f5384e54636a3705e785dfe410c0be92e0e811ad3eb0ef2060e0b083cbe064b",
+    "binary": "3c8351a7c29c84e5d4719bd5d306bd40fee83e1038990a540882cfbd3f37cbad",
     "proofs": {
       "ByteOrder": "refuted",
       "CopyBounds": "proved",
@@ -172,7 +172,7 @@
     }
   },
   "mirroredReader": {
-    "binary": "0d2a6f5060b6cac65b044e67502eccbcedc48e358610da22a0e1a809ab980eb1",
+    "binary": "50ebcc5051cb45a4eb20c95cf92bded430bf5cb476b9e786aaa95ad0a237a4f0",
     "proofs": {
       "ByteOrder": "refuted",
       "CopyBounds": "proved",
@@ -194,7 +194,7 @@
     }
   },
   "bypassReader": {
-    "binary": "cbfe3862196b47bf94a1b09192a39b14fa6806f4b84306fdd155b43573e0e6bb",
+    "binary": "8f7deb00b5d8e2fcd36b490bf239b85b60bb49a982003614f245b3c48d5387f9",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -216,7 +216,7 @@
     }
   },
   "overwriteReader": {
-    "binary": "27c535a7ba435e7290b31155f2ee4bf611a49d0d2741d98a53601a527ba02963",
+    "binary": "25e7231d917a60c0280fd2b20a6849366acbd7c4fdc2e9d33b711ecbe05a560d",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -238,7 +238,7 @@
     }
   },
   "temporaryReader": {
-    "binary": "1bad8a401b8fb106e2c2c844ef699c7fde0a2144d9fc68b940956a9254fb12f9",
+    "binary": "f736b9dabd0fde6e7e6234abcc50edab4e6e2edac109c989a270fe01ee84f110",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -290,8 +290,176 @@
       "lastByteChanged": "rejected"
     }
   },
+  "catchUp": {
+    "binary": "bb141aaccd6dabd8c741a80961898eece63dcb4e4edc55d9e9d36bf93424891f",
+    "proofs": {
+      "ByteOrder": "proved",
+      "CopyBounds": "proved",
+      "Intersection": "proved",
+      "Progress": "proved",
+      "Release": "proved"
+    },
+    "copySite": {
+      "matches": false,
+      "flowMatches": false,
+      "listingHash": "c861a9fab148cfa23e44ebfbd5c99eae88969b2359dff70c656dcdb474471688",
+      "destinationCalls": 1,
+      "paths": {
+        "size == 4094": false,
+        "size != 4094": false
+      },
+      "listing": ".method public hidebysig static\nuint8[] Read (\nclass [System.Runtime]System.IO.Stream input,\nstring expected\n) cil managed\n{\n.custom instance void [System.Runtime]System.Runtime.CompilerServices.NullableContextAttribute::.ctor(uint8) = (\n01 00 01 00 00\n)\n.param [0]\n.custom instance void [System.Runtime]System.Runtime.CompilerServices.NullableAttribute::.ctor(uint8) = (\n01 00 02 00 00\n)\n.maxstack 4\n.locals init (\n[0] class [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash,\n[1] uint8[],\n[2] uint8[],\n[3] int32,\n[4] int32,\n[5] string,\n[6] int32,\n[7] int32,\n[8] int32,\n[9] uint8[],\n[10] int32,\n[11] valuetype [System.Runtime]System.Span`1<uint8>\n)\nIL_0000: call valuetype [System.Security.Cryptography]System.Security.Cryptography.HashAlgorithmName [System.Security.Cryptography]System.Security.Cryptography.HashAlgorithmName::get_SHA256()\nIL_0005: call class [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash::CreateHash(valuetype [System.Security.Cryptography]System.Security.Cryptography.HashAlgorithmName)\nIL_000a: stloc.0\n.try\n{\nIL_000b: ldc.i4 4096\nIL_0010: newarr [System.Runtime]System.Byte\nIL_0015: stloc.1\nIL_0016: ldc.i4.8\nIL_0017: newarr [System.Runtime]System.Byte\nIL_001c: stloc.2\nIL_001d: ldc.i4.0\nIL_001e: stloc.3\nIL_001f: ldc.i4.0\nIL_0020: stloc.s 4\nIL_0022: ldarg.0\nIL_0023: ldloc.1\nIL_0024: ldc.i4.0\nIL_0025: ldloc.1\nIL_0026: ldlen\nIL_0027: conv.i4\nIL_0028: callvirt instance int32 [System.Runtime]System.IO.Stream::Read(uint8[], int32, int32)\nIL_002d: stloc.s 6\nIL_002f: ldloc.s 6\nIL_0031: brfalse IL_00cf\nIL_0036: ldloc.s 6\nIL_0038: ldc.i4 10485760\nIL_003d: ldloc.3\nIL_003e: sub\nIL_003f: ble.s IL_0049\nIL_0041: ldnull\nIL_0042: stloc.s 9\nIL_0044: leave IL_0100\nIL_0049: ldloc.0\nIL_004a: ldloc.1\nIL_004b: ldc.i4.0\nIL_004c: ldloc.s 6\nIL_004e: callvirt instance void [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash::AppendData(uint8[], int32, int32)\nIL_0053: ldloc.3\nIL_0054: call int32 Reader::First(int32)\nIL_0059: stloc.s 7\nIL_005b: ldloc.3\nIL_005c: ldloc.s 6\nIL_005e: call int32 Reader::Last(int32, int32)\nIL_0063: stloc.s 8\nIL_0065: ldloc.s 7\nIL_0067: ldloc.s 8\nIL_0069: bge.s IL_00c5\nIL_006b: ldloc.s 6\nIL_006d: ldc.i4 4094\nIL_0072: bne.un.s IL_0080\nIL_0074: ldloc.s 6\nIL_0076: ldc.i4 4095\nIL_007b: sub\nIL_007c: stloc.s 10\nIL_007e: br.s IL_008d\nIL_0080: ldloc.s 7\nIL_0082: ldc.i4 4092\nIL_0087: sub\nIL_0088: ldloc.s 4\nIL_008a: sub\nIL_008b: stloc.s 10\nIL_008d: ldloc.1\nIL_008e: ldloc.s 7\nIL_0090: ldloc.3\nIL_0091: call int32 Reader::Source(int32, int32)\nIL_0096: ldloc.s 8\nIL_0098: ldloc.s 7\nIL_009a: sub\nIL_009b: call valuetype [System.Runtime]System.Span`1<!!0> [System.Memory]System.MemoryExtensions::AsSpan<uint8>(!!0[], int32, int32)\nIL_00a0: stloc.s 11\nIL_00a2: ldloca.s 11\nIL_00a4: ldloc.2\nIL_00a5: ldloc.s 7\nIL_00a7: ldloc.s 8\nIL_00a9: call int32 Reader::Destination(int32, int32)\nIL_00ae: call valuetype [System.Runtime]System.Span`1<!!0> [System.Memory]System.MemoryExtensions::AsSpan<uint8>(!!0[], int32)\nIL_00b3: call instance void valuetype [System.Runtime]System.Span`1<uint8>::CopyTo(valuetype [System.Runtime]System.Span`1<!0>)\nIL_00b8: ldloc.s 4\nIL_00ba: ldloc.s 8\nIL_00bc: ldloc.s 7\nIL_00be: sub\nIL_00bf: ldloc.s 10\nIL_00c1: add\nIL_00c2: add\nIL_00c3: stloc.s 4\nIL_00c5: ldloc.3\nIL_00c6: ldloc.s 6\nIL_00c8: add\nIL_00c9: stloc.3\nIL_00ca: br IL_0022\nIL_00cf: ldloc.0\nIL_00d0: callvirt instance uint8[] [System.Security.Cryptography]System.Security.Cryptography.IncrementalHash::GetHashAndReset()\nIL_00d5: call string [System.Runtime]System.Convert::ToHexStringLower(uint8[])\nIL_00da: stloc.s 5\nIL_00dc: ldloc.3\nIL_00dd: ldloc.s 4\nIL_00df: ldloc.s 5\nIL_00e1: ldarg.1\nIL_00e2: call bool [System.Runtime]System.String::op_Equality(string, string)\nIL_00e7: call bool Reader::CanRelease(int32, int32, bool)\nIL_00ec: brtrue.s IL_00f1\nIL_00ee: ldnull\nIL_00ef: br.s IL_00f2\nIL_00f1: ldloc.2\nIL_00f2: stloc.s 9\nIL_00f4: leave.s IL_0100\n} // end .try\nfinally\n{\nIL_00f6: ldloc.0\nIL_00f7: brfalse.s IL_00ff\nIL_00f9: ldloc.0\nIL_00fa: callvirt instance void [System.Runtime]System.IDisposable::Dispose()\nIL_00ff: endfinally\n} // end handler\nIL_0100: ldloc.s 9\nIL_0102: ret\n} // end of method Reader::Read\n"
+    },
+    "interval": [
+      4092,
+      4100
+    ],
+    "allocatedBytes": [
+      4720,
+      4720,
+      4720,
+      4776,
+      4720
+    ],
+    "outcomes": {
+      "stable": "correct",
+      "wrongPin": "rejected",
+      "delay": "correct",
+      "beforeUse": "correct",
+      "split-1": "correct",
+      "split-3": "correct",
+      "split-4": "correct",
+      "split-5": "correct",
+      "split-7": "correct",
+      "split-8": "correct",
+      "split-11": "correct",
+      "split-12": "correct",
+      "split-13": "correct",
+      "split-4093": "correct",
+      "split-4095": "correct",
+      "split-4096": "correct",
+      "exact": "correct",
+      "short": "rejected",
+      "empty": "rejected",
+      "interrupted": "rejected",
+      "oversize": "rejected",
+      "watch": "correct",
+      "lastByteChanged": "rejected"
+    },
+    "reachability": {
+      "size == 4094": {
+        "status": "sat",
+        "offset": 0,
+        "size": 4094
+      },
+      "size != 4094": {
+        "status": "sat",
+        "offset": 0,
+        "size": 4093
+      }
+    },
+    "differences": {
+      "size == 4094": {
+        "status": "sat",
+        "offset": 0,
+        "size": 4094,
+        "arguments": {
+          "sourceIndex": {
+            "status": "identical"
+          },
+          "destination": {
+            "status": "identical"
+          },
+          "copyLength": {
+            "status": "identical"
+          }
+        },
+        "progress": {
+          "status": "sat",
+          "offset": 0,
+          "size": 4094
+        }
+      },
+      "size != 4094": {
+        "status": "sat",
+        "offset": 0,
+        "size": 4093,
+        "arguments": {
+          "sourceIndex": {
+            "status": "identical"
+          },
+          "destination": {
+            "status": "identical"
+          },
+          "copyLength": {
+            "status": "identical"
+          }
+        },
+        "progress": {
+          "status": "sat",
+          "offset": 0,
+          "size": 4093
+        }
+      }
+    },
+    "witness": {
+      "offset": 0,
+      "width": 4094,
+      "plan": [
+        4094
+      ],
+      "trace": [
+        [
+          0,
+          4094
+        ],
+        [
+          4094,
+          258
+        ],
+        [
+          4352,
+          0
+        ]
+      ],
+      "expected": "fcfdfeff00010203",
+      "actual": "fcfdfeff00010203"
+    },
+    "prediction": {
+      "steps": [
+        {
+          "length": 2,
+          "counter": 1,
+          "total": 2,
+          "incrementMatches": false
+        },
+        {
+          "length": 6,
+          "counter": 8,
+          "total": 8,
+          "incrementMatches": false
+        }
+      ],
+      "release": true
+    },
+    "probe": {
+      "binary": "d06a50be958b4c92a7276091a18b59d8ccdefe2690a3af35b40af8c8d5728fe9",
+      "steps": [
+        {
+          "length": 2,
+          "counter": 1,
+          "staged": "fcfd000000000000"
+        },
+        {
+          "length": 6,
+          "counter": 8,
+          "staged": "fcfdfeff00010203"
+        }
+      ]
+    }
+  },
   "matchedShort": {
-    "binary": "d755dafeeb2eff5a866b43813ec93aab655cbd96321e71aa7a3959a91933c48c",
+    "binary": "3440179f10c8b76203f00d6d7fa204d4f76a4785d358f566777d98f4cd5fcb9d",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -421,8 +589,25 @@
       "expected": "fcfdfeff00010203",
       "actual": null
     },
+    "prediction": {
+      "steps": [
+        {
+          "length": 1,
+          "counter": 1,
+          "total": 1,
+          "incrementMatches": true
+        },
+        {
+          "length": 6,
+          "counter": 7,
+          "total": 7,
+          "incrementMatches": true
+        }
+      ],
+      "release": false
+    },
     "probe": {
-      "binary": "29cd6b6342dba91334669a925529927fa0b33f3cf316c470ff5338a2625742e3",
+      "binary": "02aa71b49ea0bae4e63453d30c5b92bc01d9535365b6e36927c698be56eb8114",
       "steps": [
         {
           "length": 1,
@@ -438,7 +623,7 @@
     }
   },
   "rewriteCopy": {
-    "binary": "f00f9905e3b851a8652451287e51bb7fb0cb069c4c0881f43ca3bc7db6325867",
+    "binary": "9e455a06803aecbc6a4cfcf178c34ddfe8b80ed92e676bdc0f5a87c3077d0a6e",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -566,7 +751,7 @@
     }
   },
   "rewriteCount": {
-    "binary": "452e39af24dfbbfb6c4cf8d146dae8f81437829d9d078c6a1ad205aa8d174816",
+    "binary": "5ee5cf4d3e84dc6a2f261086ed68a1b327bed15db6b69ceaf40286ac2ce06624",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -692,8 +877,25 @@
       "expected": "fcfdfeff00010203",
       "actual": "fcfdfeff00010203"
     },
+    "prediction": {
+      "steps": [
+        {
+          "length": 2,
+          "counter": 2,
+          "total": 2,
+          "incrementMatches": true
+        },
+        {
+          "length": 6,
+          "counter": 8,
+          "total": 8,
+          "incrementMatches": true
+        }
+      ],
+      "release": true
+    },
     "probe": {
-      "binary": "d531d50a297aa111194f2415dde647970bbba9d722da901c3b7da6e9ead86545",
+      "binary": "e25fe3d263461b3567f835e91c60781c083f52376746ad4dd31d4186ecd6a921",
       "steps": [
         {
           "length": 2,
@@ -709,7 +911,7 @@
     }
   },
   "shiftSource": {
-    "binary": "b390f8d677e6124306868ab02c1bdf4b7070533dc1b01e7d37f7453877e6a92a",
+    "binary": "b8ed1241056a581979d1af44543fbd03e6a5a5615c0fd5aef844035ac9138667",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -841,7 +1043,7 @@
     }
   },
   "shortCopy": {
-    "binary": "b9634dc0424acf94aa2394847943074df0b99fb5f11a5ff4fd113be19dcceebd",
+    "binary": "e9d8004a8c3e4159a2ca9532005e0a0d3ed2981c753a76e9decde506fc619f0c",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -973,8 +1175,25 @@
       "expected": "fcfdfeff00010203",
       "actual": "fc00feff00010203"
     },
+    "prediction": {
+      "steps": [
+        {
+          "length": 1,
+          "counter": 2,
+          "total": 1,
+          "incrementMatches": false
+        },
+        {
+          "length": 6,
+          "counter": 8,
+          "total": 7,
+          "incrementMatches": true
+        }
+      ],
+      "release": true
+    },
     "probe": {
-      "binary": "a76625201846c297b35d24e756558760f567d2a434c98b0d22fb94838fa6a9f8",
+      "binary": "ea46aade4768c2abdb7925f97b5705bb47526d728eaad989e6ce3e3adf94a718",
       "steps": [
         {
           "length": 1,
@@ -990,7 +1209,7 @@
     }
   },
   "underCount": {
-    "binary": "8598aeaa4b9e5828f0e70d746f94536bf2cdaa92d3dbcf98a8d500ab16982041",
+    "binary": "eff3ebad3a0c9a0ce22d4ba34c9f1f9695b155859ca178b384cb70c02de9b5eb",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -1120,8 +1339,25 @@
       "expected": "fcfdfeff00010203",
       "actual": null
     },
+    "prediction": {
+      "steps": [
+        {
+          "length": 2,
+          "counter": 1,
+          "total": 2,
+          "incrementMatches": false
+        },
+        {
+          "length": 6,
+          "counter": 7,
+          "total": 8,
+          "incrementMatches": true
+        }
+      ],
+      "release": false
+    },
     "probe": {
-      "binary": "2b7e84fb117da3845b9305d1fc707a08fb59e5210d7b84ce7cb9988033d317ad",
+      "binary": "2b6da371c4811732c5fdeae41636d5e55bfef54e9b7f7c67fd9bbe9f735d0e90",
       "steps": [
         {
           "length": 2,
@@ -1137,7 +1373,7 @@
     }
   },
   "branch": {
-    "binary": "53ab0142d0d75bf3c0c17364b2d31cefcbd9e3330067c3ee38a9ab09716c2153",
+    "binary": "409739aa7ec5bac4ff7d6857182a24433443a1878aa35d8f74d242d8a004cebb",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -1217,7 +1453,7 @@
     }
   },
   "badBranch": {
-    "binary": "4cee0c834aecefc9830e3a728b9b15b4920a08499e6212bb1e885e27116fa7b6",
+    "binary": "db8919c8400d0aa424122f9455cfceb4105f03976420fce9e7be184df3355cfd",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -1327,7 +1563,7 @@
     }
   },
   "rewrite": {
-    "binary": "04d9dfb37736960d7d91dc748b55aa9e4ad5f8d2c782c4bd83b9a194f5da8062",
+    "binary": "f685c861288d7efdbbdc993ca2623dbc582542d2f363abd7b9703f752f511dd1",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -1443,7 +1679,7 @@
     }
   },
   "lateBranch": {
-    "binary": "c91a7470f12a3d172abeae4eb747e72f59cc12b69c1402aa78f3fddcbb98f516",
+    "binary": "8edf9686e6c4fd407a52e65f725f74858c573621c3af5946a20d0da13cb0061c",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -1596,7 +1832,7 @@
     }
   },
   "overWidth": {
-    "binary": "88a85fe2f91fd6b69830cbc725a892c824d3e6b52531530abc0c6243917d5ab3",
+    "binary": "caef79c74650418edb06a0cd911ac94ea240af68106ed60c703ae3901aa2ceaf",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",
@@ -1658,7 +1894,7 @@
     }
   },
   "afterRange": {
-    "binary": "c5b47204f5357d58340b2924979eabf498d63b37e7c3acd77dd7bf5b8b4be559",
+    "binary": "8e0cdc1960b6ee3a87802466ef37f322010f2192ad420306701a650d4fe94241",
     "proofs": {
       "ByteOrder": "proved",
       "CopyBounds": "proved",

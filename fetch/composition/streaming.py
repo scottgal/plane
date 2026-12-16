@@ -8,7 +8,7 @@ import subprocess
 import sys
 from threading import Thread
 
-from copy_site import accepts, inspect_copy, eligible_copy, reachability, solve_path, differences
+from copy_site import accepts, inspect_copy, eligible_copy, reachability, solve_path, differences, predict_progress
 from assumptions import digest, experiment
 from recompose import challenge, handoff, requested
 from run import FETCH, HERE, OriginWithPattern, ThreadingHTTPServer
@@ -32,7 +32,7 @@ def render(stem, recipe):
     return template.substitute(start=start, end=end, length=end-start)
 
 
-COUNT_VARIANTS = {'underCount','matchedShort','rewriteCount'}
+COUNT_VARIANTS = {'catchUp','underCount','matchedShort','rewriteCount'}
 COPY_VARIANTS = {'shiftSource','shortCopy','rewriteCopy',*COUNT_VARIANTS}
 GUARDS = {**dict.fromkeys(sorted(COPY_VARIANTS),'size == 4094'),
           'branch':'size == 4094', 'badBranch':'size == 4094',
@@ -52,6 +52,8 @@ def compile_reader(work, sdk, name, recipe, native=False, *, proof_recipe=None, 
         limit = 4094 if mutation in ('rewriteCopy','rewriteCount') else 4095
         setup = (f'int delta;\n                if ({GUARDS[mutation]}) delta = size - {limit};\n'
                  '                else delta = 0;\n                ')
+        if mutation == 'catchUp':
+            setup = setup.replace('else delta = 0;', 'else delta = first - Start - copied;')
         if mutation in ('shiftSource','rewriteCopy'):
             source += ' + delta'
         if mutation in ('shortCopy','matchedShort','rewriteCopy'):
@@ -223,7 +225,7 @@ def branch_control(root,sdk,core,recipe,payload,mutation):
     checks = differences(site,interval(recipe),paths)
     if checks:
         row['differences'] = checks
-    good = mutation not in ('badBranch','lateBranch','shiftSource','shortCopy','underCount','matchedShort')
+    good = mutation not in ('badBranch','lateBranch','shiftSource','shortCopy','underCount','matchedShort','catchUp')
     if (select(recipe,{'Streamed':row}) == 'Streamed') != good:
         raise ValueError('Unexpected branch decision')
     if paths and paths[guard]['status'] == 'unsat':
@@ -237,16 +239,25 @@ def branch_control(root,sdk,core,recipe,payload,mutation):
     for attempt in range(4):
         if model['status'] != 'sat':
             break
+        accounting = mutation in COUNT_VARIANTS or mutation == 'shortCopy'
+        if accounting:
+            prediction = predict_progress(site,interval(recipe),read_plan(model),FIXTURE_LENGTH)
         trial = replay_model(work,cmd,recipe,model,attempt)
-        if (trial['actual'] == trial['expected']) == good:
+        expected_output = good or mutation == 'catchUp'
+        if (trial['actual'] == trial['expected']) == expected_output:
             row['witness'] = trial
-            if mutation in COUNT_VARIANTS or mutation == 'shortCopy':
+            if accounting:
                 twin, twin_hash = compile_reader(root/(mutation+'Probe'),sdk,'Streamed',recipe,
                                                  mutation=mutation,observe=True)
                 replay = replay_model(work,twin,recipe,model,'instrumented',observe=True)
                 steps = replay.pop('steps')
                 if replay != trial or len(steps) != 2:
                     raise ValueError('Unexpected diagnostic replay')
+                observed = [(s['length'],s['counter']) for s in steps]
+                predicted = [(s['length'],s['counter']) for s in prediction['steps']]
+                if observed != predicted or prediction['release'] != (trial['actual'] is not None):
+                    raise ValueError('Progress prediction disagrees with execution')
+                row['prediction'] = prediction
                 row['probe'] = dict(binary=twin_hash,steps=steps)
             if not good and (model['offset'], model['size']) != (paths[guard]['offset'], paths[guard]['size']):
                 row['reachabilityTrial'] = replay_model(work,cmd,recipe,paths[guard],'baseline')
@@ -279,9 +290,16 @@ def check_trace(plan, trace, length):
         raise ValueError('Incomplete read trace')
 
 
+FIXTURE_LENGTH = 256 * 17
+
+
 def replay_model(work,cmd,recipe,model,attempt,observe=False):
-    plan = read_plan(model)
-    data = bytes(range(256)) * 17
+    trial = replay_plan(work,cmd,recipe,read_plan(model),attempt,observe)
+    return dict(offset=model['offset'],width=model['size'],**trial)
+
+
+def replay_plan(work,cmd,recipe,plan,attempt,observe=False):
+    data = bytes(range(256)) * (FIXTURE_LENGTH // 256)
     if sum(plan) > len(data) or interval(recipe)[1] > len(data):
         raise ValueError('Model exceeds replay fixture')
     path, output = work/'challenge', work/f'witness-{attempt}'
@@ -293,7 +311,7 @@ def replay_model(work,cmd,recipe,model,attempt,observe=False):
         raise ValueError('Unexpected witness process or publication state')
     trace = [list(map(int,line.split())) for line in proc.stdout.splitlines()]
     check_trace(plan,trace,len(data))
-    trial = dict(offset=model['offset'],width=model['size'],plan=plan,trace=trace,
+    trial = dict(plan=plan,trace=trace,
                 expected=requested(recipe,data).hex(),actual=output.read_bytes().hex() if output.exists() else None)
     if observe:
         trial['steps'] = [dict(length=int(n),counter=int(counter),staged=staged)
