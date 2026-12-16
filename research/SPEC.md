@@ -463,3 +463,9 @@ Next, can a different recipe reuse this implementation when its assumptions fall
 [The salon client](intervals/README.md#can-a-salon-reuse-the-packing-result) reused the stored expression and checked the new caller's projection against the earlier contract. Adjacent technician IDs produced a false collision. Spacing them two units apart worked for IDs up to 1023 but overflowed for unrestricted non-negative Int32 IDs. Both failures replayed. The accepted client passed 11,670 compiled comparisons and ran independently.
 
 Next, can we derive the projection from the two contracts instead of supplying the axes and candidate spacings by hand?
+
+## Can the contract choose the adapter?
+
+[Counterexample-guided projection search](intervals/README.md#can-plane-derive-the-appointment-mapping) chooses an axis permutation and positive spacing. Holding Y constant and assigning technician IDs to Z removed the previous overflow while preserving the packing expression. The derived client worked for the largest non-negative Int32 IDs. The same search recovered spacing two when forced to use the old axes on the smaller domain.
+
+Next, can we eliminate the record allocations and redundant constant-axis comparisons in the emitted client while independently checking that specialisation preserves the recipe?

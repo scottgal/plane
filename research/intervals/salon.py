@@ -13,6 +13,7 @@ from test_recipe import HERE, REVISION
 
 TEMPLATES = HERE/'salon'
 MAX = 2147483647
+BASE = ("time", "technician", "constant")
 
 
 def recipe(stride, maximum):
@@ -20,6 +21,25 @@ def recipe(stride, maximum):
         raise ValueError('Expected non-negative Int32 parameters')
     return dict(operation='same technician and intersecting half-open appointments',
                 dayMinutes=1440, stride=stride, maximumTechnician=maximum)
+
+
+def projection(layout, start, duration, technician):
+    if sorted(layout) != sorted(BASE):
+        raise ValueError('Each projection role must occur once')
+    roles = {'time': (start,duration), 'technician': (technician,'1'), 'constant': ('0','1')}
+    return tuple(zip(*(roles[r] for r in layout)))
+
+
+def bindings(layout, stride, case=None):
+    # A symbolic spacing is used only for fixed inputs. Verification fixes
+    # the spacing and leaves both appointments symbolic instead.
+    terms = []
+    for i,k in enumerate('ab'):
+        tech,start,duration = (case[3*i:3*i+3] if case is not None
+                               else (k+'y', k+'x', k+'w'))
+        origins, sizes = projection(layout,start,duration,f'(* {stride} {tech})')
+        terms.extend(f'({k}{f} {v})' for f,v in zip('xyzwdh',origins+sizes))
+    return '('+' '.join(terms)+')'
 
 
 def obligation(rule, request):
@@ -33,8 +53,8 @@ def obligation(rule, request):
     domain = f'(and {valid})'
     if solve(f'(assert {domain})(check-sat)') != 'sat':
         raise ValueError('Empty or unresolved appointment domain')
-    projected = f'((ay (* {stride} ay)) (by (* {stride} by)))'
-    fits = f'(let {projected} (and (<= ay {MAX}) (<= by {MAX})))'
+    projected = bindings(request.get('layout',BASE),stride)
+    fits = f'(and (<= (* {stride} ay) {MAX}) (<= (* {stride} by) {MAX}))'
     clash = '(and (= ay by) (< ax (+ bx bw)) (< bx (+ ax aw)))'
     candidate = f'(let {projected} {contract(rule)})'
     for question, failure in [('projection',f'(not {fits})'),
@@ -72,6 +92,9 @@ def client(code, request):
     # Compile the same pinned records with the new adapter and predicate.
     records = SOURCE.read_text().split('// Axis-aligned geometry only:')[0]
     adapter = (TEMPLATES/'Calendar.cs.txt').read_text().replace('STRIDE',str(request['stride']))
+    origins, sizes = projection(request.get('layout',BASE),'item.Start','item.Duration',
+                                'checked(Stride * item.Technician)')
+    adapter = adapter.replace('SIZES',', '.join(sizes)).replace('ORIGINS',', '.join(origins))
     adapter = adapter.replace('MAXIMUM',str(request['maximumTechnician'])).replace('PREDICATE',code)
     return {'Salon.csproj': """<Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType>
@@ -107,7 +130,10 @@ def assess(record, request):
     model = extract(entry['source'])['model']
     if not model or fingerprint(model) != entry['modelHash']:
         raise ValueError('Source no longer yields the verified model')
-    if request != recipe(request['stride'],request['maximumTechnician']):
+    declared = recipe(request['stride'],request['maximumTechnician'])
+    if 'layout' in request:
+        declared['layout'] = request['layout']
+    if request != declared:
         raise ValueError('Unsupported request')
     files = client(entry['source'],request)
     result = obligation(rule, request)
@@ -129,6 +155,16 @@ def assess(record, request):
                 parentRecipe=entry['recipeHash'], clientHash=stamp(files), **result)
 
 
+def emit_checked(record, row, target):
+    if row['status'] != 'reused':
+        raise ValueError('No verified client')
+    files = client(record['entry']['source'],row['request'])
+    if stamp(files) != row['clientHash']:
+        raise ValueError('Client changed after verification')
+    target.mkdir(parents=True,exist_ok=False)
+    write_client(files,target)
+
+
 def search(maximum, directory, strides=(1,2), emit=None):
     records = [json.loads(p.read_text()) for p in sorted(directory.glob('*.json'))]
     attempts = []
@@ -139,11 +175,7 @@ def search(maximum, directory, strides=(1,2), emit=None):
             attempts.append(row)
             if row['status'] == 'reused':
                 if emit is not None:
-                    files = client(record['entry']['source'],request)
-                    if stamp(files) != row['clientHash']:
-                        raise ValueError('Client changed after verification')
-                    emit.mkdir(parents=True,exist_ok=False)
-                    write_client(files,emit)
+                    emit_checked(record,row,emit)
                 return dict(status='reused',attempts=attempts)
     status = 'unresolved' if not attempts or any(r['status']=='unknown' for r in attempts) else 'noMatch'
     return dict(status=status,attempts=attempts)

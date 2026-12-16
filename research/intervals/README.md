@@ -249,3 +249,24 @@ The earlier result establishes that the extracted expression implements the pack
 The harness compiles the new application with the original three records and licence. It compares 11,664 ordered pairs of appointments over eight minutes and three technicians, plus six boundary and invalid cases, with a separate minute-range calculation. Emission requires both the symbolic checks and the compiled comparisons. The client hash covers the source files, project and licence.
 
 The projection and its mathematical model were supplied by hand. The compiled tests help detect discrepancies between them. This is a trusted local corpus, with no independent certificate checker. A direct appointment comparison would be simpler in production. This experiment asks whether evidence can transfer across recipes.
+
+## Can Plane derive the appointment mapping?
+
+[The adapter search](derive.py) keeps the same salon and packing contracts. Instead of naming the axes, give it three roles. One represents an interval in minutes, one represents the technician as a unit interval at a scaled ID, and one stays at zero with unit length. It may permute those roles and choose any positive Int32 spacing whose product with the largest ID fits in Int32.
+
+Run from research/intervals with the prerequisites above.
+
+```sh
+folder=$(mktemp -d)
+python3 derive.py --emit "$folder/app"
+printf '2147483647,0,1,2147483647,0,1\n2147483647,0,1,2147483646,0,1\n' | dotnet run --project "$folder/app" -c Release
+python3 -m unittest verify_derive verify_salon
+```
+
+The client returns clash then free. [The recorded search](salon/derived.json) starts with no examples. Z3 chooses the smallest spacing, breaking ties by permutation order. With the mapping fixed, Plane asks for any valid pair of appointments violating the caller's requirements. A counterexample becomes a new constraint on the choice of mapping. This alternation keeps the arithmetic linear. The ID or the spacing is always known when multiplying them.
+
+The first proposal puts technician numbers on Y. The first two technicians collide at the same minute. The next mapping keeps Y constant, puts time on X and technician IDs on Z. Unit intervals on Z can touch without colliding. This works across the full non-negative Int32 ID range, including the case where the original adapter overflowed. Plane compiles the chosen projection with the same retrieved predicate and checks 11,670 cases before emission.
+
+With the original axes fixed and IDs through 1023, the solver recovers spacing two. With contact counting on every axis, it finds no mapping in this family because back-to-back appointments would collide. Exhausting the iteration budget or getting an unknown answer leaves the search unresolved.
+
+The transformation family and both contracts are still supplied. The search cannot invent a new representation. The symbolic check covers the model. Compiled examples separately exercise the emitted adapter.

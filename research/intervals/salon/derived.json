@@ -1,0 +1,67 @@
+{
+  "status": "reused",
+  "attempts": [
+    {
+      "status": "proved",
+      "request": {
+        "operation": "same technician and intersecting half-open appointments",
+        "dayMinutes": 1440,
+        "stride": 1,
+        "maximumTechnician": 2147483647,
+        "layout": [
+          "time",
+          "constant",
+          "technician"
+        ]
+      },
+      "history": [
+        {
+          "layout": [
+            "time",
+            "technician",
+            "constant"
+          ],
+          "stride": 1,
+          "status": "refuted",
+          "obligation": "behaviour",
+          "case": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "layout": [
+            "time",
+            "constant",
+            "technician"
+          ],
+          "stride": 1,
+          "status": "proved"
+        }
+      ]
+    }
+  ],
+  "checked": {
+    "request": {
+      "operation": "same technician and intersecting half-open appointments",
+      "dayMinutes": 1440,
+      "stride": 1,
+      "maximumTechnician": 2147483647,
+      "layout": [
+        "time",
+        "constant",
+        "technician"
+      ]
+    },
+    "requestHash": "751ac5e6d11db3fcd896e853285a83e1ed8fd69b36224b0053a4de9b05ba2762",
+    "parent": "b444230f1bbf5203b17a8e9613ba5503b23576bb114200160edf077914d172b9",
+    "parentRecipe": "6f8fdea484a7693f5b0959c77a080e6b8abcb81d76af14cd9a70a7f7ec060ac9",
+    "clientHash": "86a078fc837f18aef0b8b4058e2a0991fbb9dcb62cb1a56b8657e57f5ed12d95",
+    "status": "reused",
+    "compiledCases": 11670
+  }
+}

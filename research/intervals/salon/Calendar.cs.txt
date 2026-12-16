@@ -13,7 +13,7 @@ public static class Calendar
             || item.Technician < 0 || item.Technician > MaximumTechnician)
             throw new ArgumentOutOfRangeException(nameof(item));
 
-        return new(new(item.Duration, 1, 1), new(item.Start, checked(Stride * item.Technician), 0));
+        return new(new(SIZES), new(ORIGINS));
     }
 
     public static bool Clash(Appointment first, Appointment second)
