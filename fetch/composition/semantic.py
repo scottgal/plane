@@ -31,10 +31,14 @@ def project(bits,columns):
     return ''.join(bits[i] for i in columns)
 
 
-def reduce_relation(pairs,states):
+def accepted_patterns(pairs,states):
     keys,rows = canonical(pairs,states)
     source = [PAIRS.index(key) for key in keys]
-    accepted = {bits for bits in PATTERNS if project(bits,source) in rows}
+    return {bits for bits in PATTERNS if project(bits,source) in rows}
+
+
+def reduce_relation(pairs,states):
+    accepted = accepted_patterns(pairs,states)
     # A projection is lossless iff no accepted and rejected assignments
     # collapse onto the same row. Use stable tie-breaking across vocabularies.
     for width in range(len(PAIRS)+1):

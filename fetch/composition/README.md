@@ -723,3 +723,22 @@ Three integers have five possible equality patterns. They may all agree, all dif
 The two completion relations became identical. The exact reader retained its count comparison. All five readers preserved their discovered states and guarantees. This experiment runs invariant discovery with fixed vocabularies, so its totals are separate from the four-reader refinement experiment above.
 
 The tests ask Z3 to compare all 316 truth tables over the seven nonempty subsets of these comparisons, with three unconstrained integers. They reduce to 32 distinct relations. The reduction is specific to equality over three terms. It runs in the experiment and leaves the default selector unchanged. Counts exclude the Python reduction work and the separate equivalence tests.
+
+## Can the consumer retrieve stronger guarantees?
+
+Run `python3 fetch/composition/retrieve.py SingleCopy` for one consumer or `python3 fetch/composition/retrieve.py SingleCopy History` for a shared reader. With no arguments the script reproduces the [index and comparison](stream/retrieval-observed.json).
+
+Each of the five possible equality patterns occupies one bit. A reader's mask includes every pattern its inductive relation allows. A consumer's mask includes the patterns its accounting requirement permits. A reader qualifies if all its allowed patterns fall inside the consumer's mask. A stronger guarantee rules out more patterns, so the smaller set can satisfy the larger request. Empty evidence never qualifies.
+
+| Consumer | Accounting requirement | Matches out of eight |
+| --- | --- | ---: |
+| Download | Correct final count | 7 |
+| SingleCopy | Correct completion decision and final count | 6 |
+| History | Exact progress | 3 |
+| SingleCopy and History | Intersection of their requirements | 3 |
+
+For instance, SingleCopy admits the three exact readers as well as completionOnly, pendingOne and remaining. History rules out those last three. An unsupported consumer returns unknown, which is distinct from a recognised requirement with no matches.
+
+The index builder checks the saved IL updates and uses the full three-comparison vocabulary for every reader. It groups the eight readers into four classes without consulting saved contract verdicts. The comparison then checks the matches against the independently bounded results. For the earlier transfer fixtures the interval comes from the shared recipe. Rebuilding the index invokes Z3. Once built, queries use the compiled parent projections and set inclusion alone.
+
+The tests compare all 1,024 ordered class pairs with Z3, including the logical empty-set case that retrieval excludes. These are sufficient accounting guarantees for the eight-byte model. The first-copy query uses the stronger all-step completion invariant, so a reader could be missed if it reports the first copy correctly but later reports completion early. Candidate selection still needs the other recipe checks, including resources and runtime behaviour.

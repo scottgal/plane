@@ -379,3 +379,9 @@ Next, can Plane recognise equivalent relations when one vocabulary adds a redund
 [Equality-pattern normalisation](fetch/composition/README.md#when-does-an-extra-equality-add-information) gave the two- and three-predicate completion relations the same representation. The five-reader comparison dropped from 74 to 69 solver calls, preserving exact history and the early and late counterexamples. Z3 checked all 316 truth tables in this grammar.
 
 Next, can a consumer query the corpus by the weakest guarantee it needs and retrieve stronger compatible relations? Test inclusion over these 32 classes against the existing contract checks.
+
+## Can consumers retrieve stronger compatible implementations?
+
+[Capability retrieval](fetch/composition/README.md#can-the-consumer-retrieve-stronger-guarantees) grouped eight readers into four classes using the inductive relations. The compiled consumers retrieved seven, six and three candidates for progressively stricter guarantees. The results matched the independent bounded checks. No solver calls were needed after indexing.
+
+Next, can a reader satisfy the first-copy decision while violating the stronger all-step invariant? Construct a later false completion, then test whether separating the first observation from later progress recovers a missed candidate.

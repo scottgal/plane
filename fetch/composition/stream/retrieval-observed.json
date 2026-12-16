@@ -1,0 +1,93 @@
+{
+  "bounds": [
+    4092,
+    4100
+  ],
+  "patterns": [
+    "000",
+    "001",
+    "010",
+    "100",
+    "111"
+  ],
+  "classes": {
+    "31": [
+      "catchUp"
+    ],
+    "28": [
+      "finalise"
+    ],
+    "25": [
+      "completionOnly",
+      "pendingOne",
+      "remaining"
+    ],
+    "24": [
+      "accumulate",
+      "direct",
+      "position"
+    ]
+  },
+  "queries": {
+    "Download": {
+      "status": "resolved",
+      "required": 29,
+      "matches": [
+        "accumulate",
+        "completionOnly",
+        "direct",
+        "finalise",
+        "pendingOne",
+        "position",
+        "remaining"
+      ]
+    },
+    "SingleCopy": {
+      "status": "resolved",
+      "required": 25,
+      "matches": [
+        "accumulate",
+        "completionOnly",
+        "direct",
+        "pendingOne",
+        "position",
+        "remaining"
+      ]
+    },
+    "History": {
+      "status": "resolved",
+      "required": 24,
+      "matches": [
+        "accumulate",
+        "direct",
+        "position"
+      ]
+    },
+    "EitherWay": {
+      "status": "resolved",
+      "required": 29,
+      "matches": [
+        "accumulate",
+        "completionOnly",
+        "direct",
+        "finalise",
+        "pendingOne",
+        "position",
+        "remaining"
+      ]
+    },
+    "Unsupported": {
+      "status": "unknown",
+      "matches": []
+    },
+    "SingleCopy+History": {
+      "status": "resolved",
+      "required": 24,
+      "matches": [
+        "accumulate",
+        "direct",
+        "position"
+      ]
+    }
+  }
+}
