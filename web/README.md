@@ -1,5 +1,7 @@
 # Can we derive part of a web fetch from LucidRAG?
 
+[Following the response limit across chunks](STATE.md)
+
 Run `sh web/run.sh ../lucidrag` from Plane with .NET 10, Python 3 and Z3. It uses a local Git archive of [LucidRAG f4e4894](https://github.com/scottgal/lucidrag/tree/f4e48947db66dd5611c5053e2f1441435335d85b), restores the test project, runs the WebFetcher tests, builds a Plane index and retains the experiment in a temporary directory. Use trusted projects only. The Python fixture requests only its own loopback server.
 
 ## Where the machine needed help

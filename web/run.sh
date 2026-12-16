@@ -26,3 +26,4 @@ cat > "$work/replay/Replay.csproj" <<'PROJECT'
 PROJECT
 dotnet run --project "$work/replay" -c Release -p:NuGetAudit=false -- 0 10485759 10485760 10485761 > "$work/replay.txt"
 python3 web/fixture.py "$work/derived" "$work/replay.txt"
+python3 web/state.py "$work"

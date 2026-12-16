@@ -1,0 +1,124 @@
+{
+  "original": {
+    "rule": {
+      "status": "recognised",
+      "contract": {
+        "version": 1,
+        "input": "bytes-read",
+        "maxChunk": 8192,
+        "initial": 0,
+        "update": "accumulate",
+        "rejectAbove": 10485760,
+        "order": [
+          "update",
+          "check",
+          "write"
+        ]
+      },
+      "evidence": {
+        "init": 754,
+        "read": 757,
+        "update": 759,
+        "guard": 761,
+        "write": 768,
+        "otherGuards": 1
+      }
+    },
+    "id": "85c4288b68f0e51e564bd7ae53c4bc7ac5106dfca7b7cd8593db037501aea6d5",
+    "sha256": "712e565196b0133512ffefcf42752fff00f67eb26e9ae593ef5603c40b2c30aa",
+    "solver": [
+      "unsat",
+      "unsat"
+    ],
+    "oversized": [
+      {
+        "chunking": [
+          8192
+        ],
+        "reads": 1281,
+        "outcome": "reject",
+        "pythonBytesWritten": 10485760
+      },
+      {
+        "chunking": [
+          4093
+        ],
+        "reads": 2562,
+        "outcome": "reject",
+        "pythonBytesWritten": 10482173
+      },
+      {
+        "chunking": [
+          1,
+          8192,
+          500,
+          7171
+        ],
+        "reads": 2644,
+        "outcome": "reject",
+        "pythonBytesWritten": 10478933
+      }
+    ]
+  },
+  "control": {
+    "rule": {
+      "status": "recognised",
+      "contract": {
+        "version": 1,
+        "input": "bytes-read",
+        "maxChunk": 8192,
+        "initial": 0,
+        "update": "replace",
+        "rejectAbove": 10485760,
+        "order": [
+          "update",
+          "check",
+          "write"
+        ]
+      },
+      "evidence": {
+        "init": 754,
+        "read": 757,
+        "update": 759,
+        "guard": 761,
+        "write": 768,
+        "otherGuards": 1
+      }
+    },
+    "id": "a8ce0d0ec58b2c78ae1a8ca9df38e922f925de2924a9aafd5d4c6de79b1c3c19",
+    "sha256": "1e8a575bfb5f424727d7a86faebb03e0194a23a7e26c8e4113934f44ae6a1816",
+    "solver": [
+      "sat",
+      "sat"
+    ],
+    "oversized": [
+      {
+        "chunking": [
+          8192
+        ],
+        "reads": 1281,
+        "outcome": "accept",
+        "pythonBytesWritten": 10485761
+      },
+      {
+        "chunking": [
+          4093
+        ],
+        "reads": 2562,
+        "outcome": "accept",
+        "pythonBytesWritten": 10485761
+      },
+      {
+        "chunking": [
+          1,
+          8192,
+          500,
+          7171
+        ],
+        "reads": 2644,
+        "outcome": "accept",
+        "pythonBytesWritten": 10485761
+      }
+    ]
+  }
+}

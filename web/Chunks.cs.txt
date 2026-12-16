@@ -1,0 +1,51 @@
+using System.Reflection;
+using Mostlylucid.DocSummarizer.Config;
+using Mostlylucid.DocSummarizer.Services;
+
+var instance = new WebFetcher(new WebFetchConfig());
+var read = typeof(WebFetcher).GetMethod("ReadContentWithLimitAsync", BindingFlags.NonPublic | BindingFlags.Instance)!;
+const int limit = 10 * 1024 * 1024;
+var payload = new byte[limit + 1];
+new Random(42).NextBytes(payload);
+foreach (var size in new[]{0,limit-1,limit,limit+1})
+foreach (var pattern in new[]{new[]{8192},new[]{4093},new[]{1,8192,500,7171}})
+{
+    using var stream = new Fragmented(payload,size,pattern);
+    using var response = new HttpResponseMessage {Content = new StreamContent(stream)};
+    string outcome;
+    try
+    {
+        var bytes = await (Task<byte[]>)read.Invoke(instance,[response])!;
+        if (!bytes.AsSpan().SequenceEqual(payload.AsSpan(0,size))) throw new Exception("content mismatch");
+        outcome="accept";
+    }
+    catch (Mostlylucid.DocSummarizer.Services.SecurityException ex) when (ex.Message.StartsWith("Response exceeded size limit"))
+    {
+        outcome="reject";
+    }
+    Console.WriteLine($"chunk {size} {string.Join(',',pattern)} {stream.Reads} {outcome}");
+}
+
+sealed class Fragmented(byte[] bytes,int size,int[] pattern) : Stream
+{
+    public int Reads { get; private set; }
+    private int offset;
+    public override ValueTask<int> ReadAsync(Memory<byte> buffer,CancellationToken token=default)
+    {
+        if (offset==size) return ValueTask.FromResult(0);
+        var count=Math.Min(size-offset,Math.Min(buffer.Length,pattern[Reads++%pattern.Length]));
+        bytes.AsMemory(offset,count).CopyTo(buffer);
+        offset+=count;
+        return ValueTask.FromResult(count);
+    }
+    public override bool CanRead=>true;
+    public override bool CanSeek=>false;
+    public override bool CanWrite=>false;
+    public override long Length=>throw new NotSupportedException();
+    public override long Position { get=>throw new NotSupportedException(); set=>throw new NotSupportedException(); }
+    public override int Read(byte[] b,int o,int n)=>throw new NotSupportedException();
+    public override void Flush()=>throw new NotSupportedException();
+    public override long Seek(long n,SeekOrigin origin)=>throw new NotSupportedException();
+    public override void Write(byte[] b,int o,int n)=>throw new NotSupportedException();
+    public override void SetLength(long n)=>throw new NotSupportedException();
+}

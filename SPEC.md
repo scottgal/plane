@@ -1,6 +1,6 @@
 # Which bit of code did the test exercise?
 
-Living research spec · 16 December 2026 · Attribution and first cross-language probe complete
+Living research spec · 16 December 2026 · Response size and state probe complete
 
 [Original question and frozen protocol](SPIKE-01.md) · [Results and counterexamples](RESULTS.md)
 
@@ -26,3 +26,10 @@ No model changes, HNSW adoption or source assembly in this experiment. If the ra
 [Attribution tied at five hits each](SPIKE-02.md). Keep paths as explanations. Local identifier slots helped one implementation search overall while losing a test hit. Keep the original name channel too. [The web experiment](web/README.md) derived a Python predicate for a C# guard. I had to identify the counter, domain and meaning of rejection.
 
 Can Plane distinguish a limit on the whole response from a limit on one chunk? Both can contain exactly the same comparison. A recipe asking for a cumulative limit needs the initialization, update and effect order. Start with the compiled reader and a control which resets the counter each iteration. Replay the same payload under several chunkings. Require a counterexample for the reset version and preserve unknown when the update can't be established. Keep this a local research spike.
+
+
+## Review of the stream experiment
+
+[The two counters](web/STATE.md) produced identical scalar comparisons and different state contracts. All 24 compiled/derived replay pairs agreed. The replaced counter admitted the oversized response for all three chunkings. Unknown updates stayed unclassified. Retain the state transition alongside the comparison.
+
+The next question is who can see the output when the reader fails. The loopback adapter withheld a partially filled buffer. The generated reader alone would expose earlier chunks to any supplied sink. Try two compositions using the same reader, one writing directly and the other publishing only after success. Check the externally visible bytes after a late size rejection and a mid-stream read failure. Can a recipe distinguish those compositions without changing the identity of the shared reader?
