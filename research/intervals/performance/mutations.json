@@ -1,0 +1,169 @@
+{
+  "baseline": 4144,
+  "invoice": 1,
+  "generated": 3357,
+  "examplesHash": "ad18e2d7c1e6ec1d48b9b6939043ef635b9257322709266d78b3421582daae03",
+  "variants": {
+    "original": {
+      "sourceHash": "4af06bf7151b5b28123ead1f1df2473fc8a380517cd5968a6988f62ccf270f2f",
+      "baseline": 0,
+      "invoice": 0,
+      "generated": 0
+    },
+    "ignoreCase": {
+      "sourceHash": "320ab1be591f79027ca3e647144fa897f1f8e080833fccd8f2218ee5c44bfc3e",
+      "baseline": 943,
+      "invoice": 0,
+      "generated": 0,
+      "firstDifference": {
+        "index": 0,
+        "expected": "unique",
+        "actual": "0,1"
+      }
+    },
+    "trimStart": {
+      "sourceHash": "6fe486fb3091f8e12c3906b941b3851952d3bec80ec92aab3b4a46960e35376e",
+      "baseline": 0,
+      "invoice": 0,
+      "generated": 6,
+      "firstDifference": {
+        "index": 4153,
+        "expected": "unique",
+        "actual": "0,1"
+      }
+    },
+    "trimEnd": {
+      "sourceHash": "93fd4bf5951a7ac1aea4011d11d46290fcf4a7e757cfa14b08eafe0d8c8c4f5b",
+      "baseline": 943,
+      "invoice": 0,
+      "generated": 0,
+      "firstDifference": {
+        "index": 1,
+        "expected": "unique",
+        "actual": "0,1"
+      }
+    },
+    "normalize": {
+      "sourceHash": "e81701b1a4e0f574662d0916df09c55dac87558af449694bc68dde6b317be977",
+      "baseline": 1,
+      "invoice": 0,
+      "generated": 1,
+      "firstDifference": {
+        "index": 2,
+        "expected": "unique",
+        "actual": "0,1"
+      }
+    },
+    "firstRepeat": {
+      "sourceHash": "0662515a94d58d4db6cf3e7a9dabc201a26b03536ca3a9e3e7cdd7106965a67f",
+      "baseline": 384,
+      "invoice": 0,
+      "generated": 906,
+      "firstDifference": {
+        "index": 4,
+        "expected": "0,3",
+        "actual": "1,2"
+      }
+    },
+    "lastTie": {
+      "sourceHash": "89cc494b7d6437a90e7ec170dc99c6b18624d3069681d5d95cc1cc9b9431b6c7",
+      "baseline": 280,
+      "invoice": 0,
+      "generated": 270,
+      "firstDifference": {
+        "index": 194,
+        "expected": "1,2",
+        "actual": "1,3"
+      }
+    },
+    "onlyFirst20": {
+      "sourceHash": "ec1d440f6bedfce0f2b41501b102aefd650664f5df2e8a4318dd2137ee6a5357",
+      "baseline": 0,
+      "invoice": 1,
+      "generated": 30,
+      "firstDifference": {
+        "index": 4144,
+        "expected": "0,20",
+        "actual": "unique"
+      }
+    },
+    "byteIndex": {
+      "sourceHash": "2ec1819ef8803e13679e83f77fcedb075326d270434520cb152e357ab0576602",
+      "baseline": 0,
+      "invoice": 0,
+      "generated": 1,
+      "firstDifference": {
+        "index": 7501,
+        "expected": "256,257",
+        "actual": "0,257"
+      }
+    },
+    "noPreallocation": {
+      "sourceHash": "7ca7bcf8baea26ed52ae0029beda0bf66369860733d94bd41d1ae6efb6570614",
+      "baseline": 0,
+      "invoice": 0,
+      "generated": 0
+    },
+    "key3": {
+      "sourceHash": "1bea355e03e9203d0932f9c641637d693ba8076562a2b13acea2bb55e7e3e280",
+      "baseline": 0,
+      "invoice": 1,
+      "generated": 11,
+      "firstDifference": {
+        "index": 4144,
+        "expected": "0,20",
+        "actual": "0,1"
+      }
+    },
+    "key8": {
+      "sourceHash": "4e03f68c9be9b60308e1fc5ebfd970fda2029a0ba463cb402e8c19e7c41be417",
+      "baseline": 0,
+      "invoice": 0,
+      "generated": 8,
+      "firstDifference": {
+        "index": 7458,
+        "expected": "unique",
+        "actual": "0,1"
+      }
+    },
+    "key16": {
+      "sourceHash": "256a9fc95ad84b5e07127aa3f60f6ba502179898f3977606814070566db1a716",
+      "baseline": 0,
+      "invoice": 0,
+      "generated": 5,
+      "firstDifference": {
+        "index": 7461,
+        "expected": "unique",
+        "actual": "0,1"
+      }
+    }
+  },
+  "selected": [
+    {
+      "line": "xxxxxxxxxxxxxxxx0\txxxxxxxxxxxxxxxx1",
+      "expected": "unique",
+      "detected": [
+        "key16",
+        "key8"
+      ]
+    },
+    {
+      "line": " A\tA",
+      "expected": "unique",
+      "detected": [
+        "trimStart"
+      ]
+    },
+    {
+      "line": "0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23\t24\t25\t26\t27\t28\t29\t30\t31\t32\t33\t34\t35\t36\t37\t38\t39\t40\t41\t42\t43\t44\t45\t46\t47\t48\t49\t50\t51\t52\t53\t54\t55\t56\t57\t58\t59\t60\t61\t62\t63\t64\t65\t66\t67\t68\t69\t70\t71\t72\t73\t74\t75\t76\t77\t78\t79\t80\t81\t82\t83\t84\t85\t86\t87\t88\t89\t90\t91\t92\t93\t94\t95\t96\t97\t98\t99\t100\t101\t102\t103\t104\t105\t106\t107\t108\t109\t110\t111\t112\t113\t114\t115\t116\t117\t118\t119\t120\t121\t122\t123\t124\t125\t126\t127\t128\t129\t130\t131\t132\t133\t134\t135\t136\t137\t138\t139\t140\t141\t142\t143\t144\t145\t146\t147\t148\t149\t150\t151\t152\t153\t154\t155\t156\t157\t158\t159\t160\t161\t162\t163\t164\t165\t166\t167\t168\t169\t170\t171\t172\t173\t174\t175\t176\t177\t178\t179\t180\t181\t182\t183\t184\t185\t186\t187\t188\t189\t190\t191\t192\t193\t194\t195\t196\t197\t198\t199\t200\t201\t202\t203\t204\t205\t206\t207\t208\t209\t210\t211\t212\t213\t214\t215\t216\t217\t218\t219\t220\t221\t222\t223\t224\t225\t226\t227\t228\t229\t230\t231\t232\t233\t234\t235\t236\t237\t238\t239\t240\t241\t242\t243\t244\t245\t246\t247\t248\t249\t250\t251\t252\t253\t254\t255\t256\t256",
+      "expected": "256,257",
+      "detected": [
+        "byteIndex"
+      ]
+    }
+  ],
+  "undistinguished": [
+    "noPreallocation"
+  ],
+  "digest": "9c5d5c69207dbdffecd88e93e5de9773a41093032654d15babfc90dbc4150dbc"
+}

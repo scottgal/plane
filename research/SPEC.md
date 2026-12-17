@@ -623,3 +623,9 @@ Next, can we localise changes to the examples themselves? Add a new counterexamp
 [Incremental example checks](intervals/README.md#what-happens-when-someone-finds-a-missing-test) exposed a three-character key truncation that passed the original import suite. For unchanged correct clients, six new comparisons produced the same record as 20,920 comparisons from scratch. This result assumes independent lines and does not measure elapsed speedup.
 
 Next, can a new example also reveal a blind spot before we introduce a defect? Compare the distinguishing power of generated inputs against small, controlled changes in reference equality and pair ordering.
+
+## Which behaviours can the tests distinguish?
+
+[Mutation testing](intervals/README.md#which-faults-can-the-examples-actually-detect) found four of 11 deliberate faults still passed the existing import and invoice tests. Three generated inputs exposed all four. They added 16 comparisons and produced the same evidence as a full run of 20,936. The allocation control remained indistinguishable on the tested inputs. This measures sensitivity to the selected changes only.
+
+Next, can the distinguishing examples help retrieval? Query candidates with the small probe set before replaying the full contract. Measure how many incorrect candidates survive and whether the filter discards a valid alternative.

@@ -1024,3 +1024,33 @@ python3 -m unittest verify_examples
 The examples file maps TSV input lines to compact expected answers for either output format. The record retains additions for later runs. The checker reconstructs the previous cases using today's source, harness and dependencies. If their hashes still match, it compares only new input and expected-answer pairs. Correcting an added answer triggers a fresh check. Changing source requires the full affected suite. The original baseline answers cannot be overridden by additions.
 
 This optimisation assumes each input line is independent. Stateful policies that learn across imports would need evidence for the sequence and initial state. The standard resolver still uses its original fixtures. Use the extended record with `recheck.py --prior` to retain the invoice example.
+
+## Which faults can the examples actually detect?
+
+Suppose someone saves memory by storing a field position in a byte. All 4,145 existing examples still pass. A byte holds positions 0 through 255. Give the client 257 distinct fields followed by a repeat of field 256. The modified client reports `0,257` instead of `256,257`.
+
+[The experiment](mutations.py) makes 11 deliberate faults in separate copies of the dictionary search. It also runs the original and a control that drops the initial dictionary capacity. Each C# client processes the baseline, the invoice case and 3,357 generated lines. A Python oracle enumerates index pairs in order and chooses the first exact match. It checks the existing expected answers too.
+
+| Examples | Newly exposed changes |
+| --- | --- |
+| Original 4,144 | Ignore case, trim trailing spaces, normalise Unicode, take the first repeat, take the last tied match |
+| Invoice line | Stop after 20 fields, truncate keys to three characters |
+| Two strings with the same first 16 characters and different endings | Truncate keys to eight or 16 characters |
+| `" A"` and `"A"` | Trim leading spaces |
+| 258 fields with the final two equal | Store the first index in a byte |
+
+The [saved results](performance/mutations.json) include disagreement counts and the first discrepancy for each variant. A greedy search picks the input that exposes the most remaining changes, preferring shorter inputs on ties. Three generated lines exposed the four surviving faults. The allocation control agreed with the original on all 7,502 inputs. Agreement on these examples cannot establish equivalence or predict coverage of other faults.
+
+Applying the three lines to the [invoice record](performance/invoice-checks.json) ran 16 new comparisons. Only one formatter answer was new. A fresh run of 20,936 comparisons gave the same [extended record](performance/mutation-checks.json). The extra cases are opt-in. No mutated source is eligible for recipe selection.
+
+```sh
+folder=$(mktemp -d)
+python3 mutations.py > "$folder/run.json"
+diff performance/mutations.json "$folder/run.json"
+python3 mutations.py --examples > "$folder/cases.json"
+python3 recheck.py jsonl --prior performance/invoice-checks.json --examples "$folder/cases.json" --check > "$folder/checks.json"
+diff performance/mutation-checks.json "$folder/checks.json"
+python3 -m unittest verify_mutations
+```
+
+The export command reads the checked-in experiment and checks the source and examples against their saved hashes. Repeating the experiment compiles each variant locally.

@@ -50,7 +50,7 @@ def resolve(goal,project):
     return load(project)
 
 
-def compare(files, examples, *args):
+def responses(files, examples, *args):
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder).resolve()
         rooms.write_client(files,root)
@@ -63,6 +63,11 @@ def compare(files, examples, *args):
     answers = run.stdout.splitlines()
     if len(answers) != len(examples):
         raise ValueError('Unexpected list response count')
+    return answers
+
+
+def compare(files, examples, *args):
+    answers = responses(files,examples,*args)
     for index, ((_,expected),actual) in enumerate(zip(examples,answers)):
         if actual != expected:
             return dict(case=index,expected=expected,actual=actual)
