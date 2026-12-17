@@ -978,4 +978,27 @@ printf 'A\tB\tB\tA\nA\tB\nA\tA\t\n' | dotnet run -c Release --project "$folder/a
 python3 -m unittest verify_recheck
 ```
 
-The recipe resolver also accepts `--output-format compact` or `--output-format jsonl` for the unbudgeted exact-text request. It checks the saved records before emission and defaults to the dictionary. The split clients have no timings of their own. The spike trusts locally produced test records and requires an existing search qualification. It cannot regenerate changed search evidence itself.
+The recipe resolver also accepts `--output-format compact` or `--output-format jsonl` for the unbudgeted exact-text request. It checks the saved records before emission and defaults to the dictionary. The split clients have no timings of their own. The spike trusts locally produced test records. The checker can now rerun the search checks independently as described below.
+
+## Does a change to one search affect its sibling?
+
+Both import clients use the dictionary. Only one first checks whether the first field matches any of the next nine. Previously both clients depended on a single qualification covering both searches. A change to the nine comparisons also invalidated the client that never made them.
+
+The [checker](recheck.py) now records each search separately. A parent references its own search, the parser and the formatter. Its qualification is the hash of that parent entry. The outer record still has a digest for detecting accidental changes to the file.
+
+[The experiment](verify_siblings.py) changes C# source in memory, then builds and runs the affected clients against the JSON Lines baseline.
+
+| Source edit | Search checks rerun | Assembled clients rerun |
+| --- | --- | --- |
+| Use instance string equality for the prefix comparisons | Prefix only | Prefix only |
+| Remove the dictionary's initial capacity argument | Both | Both |
+| Return reversed indices on a prefix hit | Prefix fails | None |
+
+The first change ran 8,288 comparisons across the search and its caller. The shared change ran 16,576. Both reused parsing and formatting. Replaying the accepted prefix change required no further builds.
+
+While a revision is pending, an unchanged sibling can still be emitted from its existing evidence. A dry run with outstanding work cannot produce a new complete record. The separate performance experiments retain their original records. These results cover the two split import clients and their examples, with no claim of exhaustive correctness.
+
+```sh
+python3 -m unittest verify_siblings verify_recheck
+python3 recheck.py jsonl --prior performance/jsonl-checks.json
+```

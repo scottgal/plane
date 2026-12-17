@@ -15,15 +15,48 @@
         "format": "compact"
       }
     },
+    "search:dictionary": {
+      "sourceHash": "4af06bf7151b5b28123ead1f1df2473fc8a380517cd5968a6988f62ccf270f2f",
+      "casesHash": "18c8a068238425116ef407667cd6f85f735f7a2a8b8909a54eaef012e80e008e",
+      "comparisons": 4144,
+      "dependencies": {
+        "contract": {
+          "capability": "firstDuplicate",
+          "order": "lexicographic",
+          "indexBase": 0,
+          "invalid": "rejectEmptyField",
+          "pair": {
+            "capability": "equalText",
+            "comparison": "ordinal"
+          }
+        }
+      }
+    },
+    "search:prefix9": {
+      "sourceHash": "9db436a02842d517b26cf0209b2d41e1e18c064b8bd8829d7f54cc6915900d1e",
+      "casesHash": "18c8a068238425116ef407667cd6f85f735f7a2a8b8909a54eaef012e80e008e",
+      "comparisons": 4144,
+      "dependencies": {
+        "contract": {
+          "capability": "firstDuplicate",
+          "order": "lexicographic",
+          "indexBase": 0,
+          "invalid": "rejectEmptyField",
+          "pair": {
+            "capability": "equalText",
+            "comparison": "ordinal"
+          }
+        }
+      }
+    },
     "prefix9": {
       "sourceHash": "c2a6f826e831490e8e4a8f1673bd619e74d08d35635855140323d885373007ef",
       "casesHash": "18c8a068238425116ef407667cd6f85f735f7a2a8b8909a54eaef012e80e008e",
       "comparisons": 4144,
       "dependencies": {
-        "searchQualification": "2b6535875009b1de1654c0dc39db900116a4cb97d4a29e2bd67f46b29c637274",
-        "searchClient": "9db436a02842d517b26cf0209b2d41e1e18c064b8bd8829d7f54cc6915900d1e",
         "parse": "93ecc5faebdf94e56e08accae26d2350d78279cc4aed35527bb5ffcf3d6a9f44",
-        "format": "35aa11952cef6751711ad2712423db09ed497a17c18f560362e7e20eef94faad"
+        "format": "35aa11952cef6751711ad2712423db09ed497a17c18f560362e7e20eef94faad",
+        "search:prefix9": "545dafe751f088378255250649056fe824db03a4395670fcaccfe8b739530d79"
       }
     },
     "dictionary": {
@@ -31,12 +64,11 @@
       "casesHash": "18c8a068238425116ef407667cd6f85f735f7a2a8b8909a54eaef012e80e008e",
       "comparisons": 4144,
       "dependencies": {
-        "searchQualification": "2b6535875009b1de1654c0dc39db900116a4cb97d4a29e2bd67f46b29c637274",
-        "searchClient": "4af06bf7151b5b28123ead1f1df2473fc8a380517cd5968a6988f62ccf270f2f",
         "parse": "93ecc5faebdf94e56e08accae26d2350d78279cc4aed35527bb5ffcf3d6a9f44",
-        "format": "35aa11952cef6751711ad2712423db09ed497a17c18f560362e7e20eef94faad"
+        "format": "35aa11952cef6751711ad2712423db09ed497a17c18f560362e7e20eef94faad",
+        "search:dictionary": "824cf6befa2d11724c86e19acb27f6d175810466fc863b508d34b6356fc997cb"
       }
     }
   },
-  "digest": "21765b064d9c791ddc12546cede40b9e46ac042c0693a0ebbd490a89388c6eca"
+  "digest": "9df52ed7f24cb9706d2ca312431095d2da2994c95f62bf131317746784476415"
 }

@@ -611,3 +611,9 @@ Next, can we localise rechecking after an edit? Change the required output forma
 [Selective reverification](intervals/README.md#what-needs-checking-when-only-the-output-changes) establishes a separate parser check, then changes compact text to JSON Lines. The existing parser and search evidence carried over. The formatter required 194 checks and each of its two callers required 4,144. An unchanged second request reused every check. Neither split client inherited the previous import timings.
 
 Next, can a change to just one search implementation leave its sibling's evidence intact? The two searches still share a qualification digest, so a single change can currently invalidate both.
+
+## Can an unchanged sibling keep its qualification?
+
+[Independent search evidence](intervals/README.md#does-a-change-to-one-search-affect-its-sibling) lets the dictionary client keep its qualification when only prefix equality changes. The checker reran 8,288 comparisons for that revision and 16,576 when both clients' shared dictionary changed. A reversed pair failed the prefix check before composition. A pending sibling cannot prevent offline emission of an unchanged, qualified client.
+
+Next, can we localise changes to the examples themselves? Add a new counterexample and check whether existing evidence for unchanged examples can be retained without missing a regression.
