@@ -635,3 +635,9 @@ Next, can the distinguishing examples help retrieval? Query candidates with the 
 [Nine frozen probes](intervals/README.md#can-nine-examples-shortlist-a-search-implementation) rejected five of seven failing clients across ten held-out source variants. The five survivors included two that mishandled leading zeroes or empty fields. Full verification found both, leaving the same three passing sources as the independent audit. This counts comparisons only. The experiment still builds each client at index time.
 
 Next, can the index learn from collisions without repeating every observation? Add the two missed examples, reuse the other nine answers for unchanged sources and evaluate the extended fingerprint on fresh candidates.
+
+## Can retrieval learn from verification failures?
+
+[Extending the fingerprint](intervals/README.md#can-the-fingerprint-learn-from-a-failed-shortlist) reused 90 answers across ten unchanged clients. Adding two probes and seven clients took 97 new observations. All 187 answers matched a clean rebuild. The new probes cut the fresh shortlist from five to three and kept both passing clients. One candidate still mishandled leading empty fields.
+
+Next, can a single counterexample suggest a family of probes? Compare moving an empty field to different positions with simply replaying the observed failure. Keep a fresh set of implementations out of probe selection.

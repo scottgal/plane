@@ -1,0 +1,116 @@
+{
+  "index": "7861c6619372158b448dde1c4b1f2340196321751f8db27a7aa0a62ccd80a864",
+  "suiteHash": "ad18e2d7c1e6ec1d48b9b6939043ef635b9257322709266d78b3421582daae03",
+  "examples": 7502,
+  "failures": {
+    "slice": {
+      "case": 4,
+      "expected": "0,3",
+      "actual": "1,2",
+      "line": "A\tB\tB\tA"
+    },
+    "foldCase": {
+      "case": 0,
+      "expected": "unique",
+      "actual": "0,1",
+      "line": "A\ta"
+    },
+    "culture": {
+      "case": 2,
+      "expected": "unique",
+      "actual": "0,1",
+      "line": "\u00e9\te\u0301"
+    },
+    "trim": {
+      "case": 1,
+      "expected": "unique",
+      "actual": "0,1",
+      "line": "A\tA "
+    },
+    "stripZeros": {
+      "case": 3,
+      "expected": "unique",
+      "actual": "0,1",
+      "line": "001\t1"
+    },
+    "shortKey": {
+      "case": 7460,
+      "expected": "unique",
+      "actual": "0,1",
+      "line": "xxxxxxxxxxxxxxx0\txxxxxxxxxxxxxxx1"
+    },
+    "skipEmpty": {
+      "case": 5,
+      "expected": "invalid",
+      "actual": "0,1",
+      "line": "A\tA\t"
+    },
+    "cursorZeros": {
+      "case": 3,
+      "expected": "unique",
+      "actual": "0,1",
+      "line": "001\t1"
+    },
+    "cursorSpaces": {
+      "case": 1,
+      "expected": "unique",
+      "actual": "0,1",
+      "line": "A\tA "
+    },
+    "dropTrailing": {
+      "case": 5,
+      "expected": "invalid",
+      "actual": "0,1",
+      "line": "A\tA\t"
+    },
+    "dropLeading": {
+      "case": 6,
+      "expected": "invalid",
+      "actual": "unique",
+      "line": "\tB"
+    },
+    "foldPrefix": {
+      "case": 0,
+      "expected": "unique",
+      "actual": "0,1",
+      "line": "A\ta"
+    }
+  },
+  "previous": {
+    "candidates": 10,
+    "before": [
+      "cursor",
+      "prefix1",
+      "prefix9",
+      "skipEmpty",
+      "stripZeros"
+    ],
+    "after": [
+      "cursor",
+      "prefix1",
+      "prefix9"
+    ],
+    "missed": [],
+    "falseRejections": []
+  },
+  "fresh": {
+    "candidates": 7,
+    "before": [
+      "cursorZeros",
+      "dropLeading",
+      "dropTrailing",
+      "prefix16",
+      "prefix4"
+    ],
+    "after": [
+      "dropLeading",
+      "prefix16",
+      "prefix4"
+    ],
+    "missed": [
+      "dropLeading"
+    ],
+    "falseRejections": []
+  },
+  "digest": "17e4329a3ff12f8d466f78e93ab9e87c0fb6c760364c32d2cb327de3faed6626"
+}

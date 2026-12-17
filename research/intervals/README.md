@@ -1082,3 +1082,30 @@ python3 -m unittest verify_fingerprint
 ```
 
 The experiment uses local source variants. It leaves the ordinary recipe selector and its behavioural qualifications unchanged.
+
+## Can the fingerprint learn from a failed shortlist?
+
+Two clients matched the original fingerprint and failed verification. One treated `001` and `1` as equal. Another accepted a trailing empty field. [The extension](evolve.py) checks the previous audit against the saved index and full suite, then appends the two failing examples in suite order. Expected answers come from the suite. The failures tell us which questions to ask.
+
+The ten unchanged source trees each reused nine answers and ran two more probes. Seven new clients ran all eleven. The [extended index](performance/evolved.json) took 97 new observations plus 90 cached ones. A clean rebuild made 187 observations and produced a byte-identical file. A source hash change forces all eleven observations for that client. Both approaches still build each client.
+
+| Clients | Shortlisted by nine probes | Shortlisted by eleven | Passed all 7,502 examples |
+| --- | ---: | ---: | ---: |
+| Original ten | 5 | 3 | 3 |
+| Seven new source variants | 5 | 3 | 2 |
+
+The seven new variants include related mistakes, so this tests whether the examples transfer across implementations of this particular contract. The new probes exposed a cursor that strips leading zeroes and a client that trims trailing tabs. Every client that passed the suite survived both filters.
+
+The [full audit](performance/evolved-audit.json) also gives a counterexample to the revised fingerprint. A client that removes **leading** tabs answers `unique` for `<TAB>B`. The first field is empty, so the answer should be `invalid`. Testing the trailing field alone missed that distinction. We left this case out of the eleven probes to keep the evaluation separate from training.
+
+```sh
+folder=$(mktemp -d)
+python3 evolve.py --extend > "$folder/extended.json"
+python3 evolve.py --clean > "$folder/clean.json"
+diff "$folder/extended.json" "$folder/clean.json"
+python3 evolve.py                 # Offline lookup using the saved extension
+python3 evolve.py --audit > "$folder/audit.json"
+python3 -m unittest verify_evolve
+```
+
+This is one learning step for independent input lines. It leaves the original index and normal recipe resolution untouched.

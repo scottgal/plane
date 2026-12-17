@@ -68,6 +68,10 @@ def index():
 
 def shortlist(record):
     _,probes,_,metadata = inputs()
+    return match(record,probes,metadata)
+
+
+def match(record,probes,metadata):
     data = dict(record)
     digest = data.pop('digest')
     outputs = data.pop('outputs')
