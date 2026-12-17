@@ -1,0 +1,77 @@
+{
+  "format": "jsonl",
+  "checks": {
+    "parse": {
+      "sourceHash": "1f1f669837ea30af4a27b2a22dd6943a0b25d2378008a939a39adfd7d5ff2d14",
+      "casesHash": "e507a9ac920e579f95c123b2be73895c597ea001a20f21b3af22d11818e5a6d4",
+      "comparisons": 4145,
+      "dependencies": {}
+    },
+    "format": {
+      "sourceHash": "0fe956c01b463b17930dbae32a3edabeec1fc877793f6d124028f80b72560d2c",
+      "casesHash": "962ba8339257399c49629e583839f98a1c2e08a6647677bc5dc75d4ed6063c52",
+      "comparisons": 195,
+      "dependencies": {
+        "format": "jsonl"
+      }
+    },
+    "search:dictionary": {
+      "sourceHash": "4af06bf7151b5b28123ead1f1df2473fc8a380517cd5968a6988f62ccf270f2f",
+      "casesHash": "164dffbd5d61acccb81653baddc2a94b3d4cc04aeb38753df7d860f3e8fd694d",
+      "comparisons": 4145,
+      "dependencies": {
+        "contract": {
+          "capability": "firstDuplicate",
+          "order": "lexicographic",
+          "indexBase": 0,
+          "invalid": "rejectEmptyField",
+          "pair": {
+            "capability": "equalText",
+            "comparison": "ordinal"
+          }
+        }
+      }
+    },
+    "search:prefix9": {
+      "sourceHash": "9db436a02842d517b26cf0209b2d41e1e18c064b8bd8829d7f54cc6915900d1e",
+      "casesHash": "164dffbd5d61acccb81653baddc2a94b3d4cc04aeb38753df7d860f3e8fd694d",
+      "comparisons": 4145,
+      "dependencies": {
+        "contract": {
+          "capability": "firstDuplicate",
+          "order": "lexicographic",
+          "indexBase": 0,
+          "invalid": "rejectEmptyField",
+          "pair": {
+            "capability": "equalText",
+            "comparison": "ordinal"
+          }
+        }
+      }
+    },
+    "prefix9": {
+      "sourceHash": "98733001692caaa0b7fe8be04423de809147389fbc0c627169330f7f64f31943",
+      "casesHash": "ba83bc0c47b2199f4861511fd037b8bfbbb646868681da3dd5b8be4ff3c3012d",
+      "comparisons": 4145,
+      "dependencies": {
+        "parse": "b0e707a22fa901e74cd80558575be531d81bb75d6e88543c59d6a2b7ec6ff749",
+        "format": "56ff146a3b4b54e8559d0f94d8232d0cefbcf468b28c48c50c5e421a09b78519",
+        "search:prefix9": "364d1b28b60280608ee8c21c324ef87adadbedce0b163028edda785b8baece13"
+      }
+    },
+    "dictionary": {
+      "sourceHash": "e6e9585b83b365f1e142c8d8ffbb5756f7fae9d8565db81b0c7ed3d443ac4108",
+      "casesHash": "ba83bc0c47b2199f4861511fd037b8bfbbb646868681da3dd5b8be4ff3c3012d",
+      "comparisons": 4145,
+      "dependencies": {
+        "parse": "b0e707a22fa901e74cd80558575be531d81bb75d6e88543c59d6a2b7ec6ff749",
+        "format": "56ff146a3b4b54e8559d0f94d8232d0cefbcf468b28c48c50c5e421a09b78519",
+        "search:dictionary": "186fdd3216ecb542b64726e2d422e0ffe5dd053afff74a9f9b9a6e24d8b22c0f"
+      }
+    }
+  },
+  "extra": {
+    "INV-001\tINV-002\tINV-003\tINV-004\tINV-005\tINV-006\tINV-007\tINV-008\tINV-009\tINV-010\tINV-011\tINV-012\tINV-013\tINV-014\tINV-015\tINV-016\tINV-017\tINV-018\tINV-019\tINV-020\tINV-001": "0,20"
+  },
+  "digest": "2fe06daa2c07ab578e8d7db3af92352f94dcdc0f44071d93a18f3e6442dd9c7e"
+}

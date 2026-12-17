@@ -617,3 +617,9 @@ Next, can a change to just one search implementation leave its sibling's evidenc
 [Independent search evidence](intervals/README.md#does-a-change-to-one-search-affect-its-sibling) lets the dictionary client keep its qualification when only prefix equality changes. The checker reran 8,288 comparisons for that revision and 16,576 when both clients' shared dictionary changed. A reversed pair failed the prefix check before composition. A pending sibling cannot prevent offline emission of an unchanged, qualified client.
 
 Next, can we localise changes to the examples themselves? Add a new counterexample and check whether existing evidence for unchanged examples can be retained without missing a regression.
+
+## Can new counterexamples extend existing evidence?
+
+[Incremental example checks](intervals/README.md#what-happens-when-someone-finds-a-missing-test) exposed a three-character key truncation that passed the original import suite. For unchanged correct clients, six new comparisons produced the same record as 20,920 comparisons from scratch. This result assumes independent lines and does not measure elapsed speedup.
+
+Next, can a new example also reveal a blind spot before we introduce a defect? Compare the distinguishing power of generated inputs against small, controlled changes in reference equality and pair ordering.

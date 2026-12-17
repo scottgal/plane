@@ -1,6 +1,7 @@
 """Recheck only the components and import paths affected by a revision."""
 import argparse
 import json
+import re
 from pathlib import Path
 
 import cost
@@ -54,12 +55,24 @@ def parsed(line):
     return 'invalid' if '' in fields else f'{len(fields)}:{line}'
 
 
-def tasks(kind):
+def tasks(kind,extra):
     clients = preference.candidates()
     project = {'References.csproj':cursor.project()}
     parser = (cost.HERE/'ParseLine.cs.txt').read_text()
     formatter = (cost.HERE/(FORMATS[kind]+'.cs.txt')).read_text()
     examples = list(hybrid.cases())
+    if not isinstance(extra,dict):
+        raise ValueError('Expected a mapping of input lines to expected answers')
+    known = dict(examples)
+    for line,result in sorted(extra.items()):
+        if (not isinstance(line,str) or any(c in line for c in '\r\n') or
+                not isinstance(result,str) or not re.fullmatch(r'invalid|unique|[0-9]+,[0-9]+',result)):
+            raise ValueError('Invalid additional case')
+        if line in known:
+            if known[line]!=result:
+                raise ValueError('Conflicting baseline answer')
+            continue
+        examples.append((line,result))
     outcomes = sorted({result for _,result in examples}|{'99,100','0,2147483647'})
     yield 'parse',{**project,'ParseLine.cs':parser,'Program.cs':PARSER_TEST},[
         (line,parsed(line)) for line,_ in examples],{}
@@ -75,36 +88,61 @@ def tasks(kind):
         yield name,files,cases,{}
 
 
-def evaluate(kind,prior=None,*,run=False):
-    cached = {}
+def graph(kind,extra):
+    entries = {}
+    for name,files,cases,deps in tasks(kind,extra):
+        children = ('parse','format','search:'+name) if name in import_line.METHODS else ()
+        deps.update({key:rooms.stamp(entries[key]) for key in children})
+        entries[name] = dict(sourceHash=rooms.stamp(files),casesHash=rooms.stamp(cases),
+                             comparisons=len(cases),dependencies=deps)
+        yield name,files,cases,children,entries[name]
+
+
+def evaluate(kind,prior=None,*,run=False,extra=None):
+    cached,previous = {},{}
     if prior is not None:
         data = dict(prior)
         digest = data.pop('digest')
         if digest!=rooms.stamp(data):
             raise ValueError('Changed check record')
         cached = data['checks']
+        previous = data.get('extra',{})
+    additions = dict(previous)
+    if extra is not None:
+        if not isinstance(extra,dict):
+            raise ValueError('Expected a mapping of input lines to expected answers')
+        additions.update(extra)
+
+    # Reconstruct the prior suite against today's sources and obligations. Only an
+    # exact match can justify skipping earlier examples for this stateless client.
+    old = {}
+    if additions!=previous:
+        for name,_,cases,children,entry in graph(kind,previous):
+            if cached.get(name)==entry and all(child in old for child in children):
+                old[name] = set(cases)
     checks,actions,clients = {},{},{}
-    for name,files,cases,deps in tasks(kind):
-        children = ('parse','format','search:'+name) if name in import_line.METHODS else ()
-        deps.update({key:rooms.stamp(checks[key]) for key in children})
-        entry = dict(sourceHash=rooms.stamp(files),casesHash=rooms.stamp(cases),
-                     comparisons=len(cases),dependencies=deps)
+    for name,files,cases,children,entry in graph(kind,additions):
         checks[name] = entry
-        # A new leaf obligation invalidates its callers even if their files are identical.
-        reusable = cached.get(name)==entry and all(actions[key]=='reuse' for key in children)
-        actions[name] = 'reuse' if reusable else 'check'
-        if not reusable:
+        if cached.get(name)==entry and all(actions[key]=='reuse' for key in children):
+            actions[name] = 'reuse'
+        else:
+            pending = cases
+            if name in old:
+                pending = [case for case in cases if case not in old[name]]
+            actions[name] = 'extend' if len(pending)<len(cases) else 'check'
             if not run:
                 continue
-            failure = cursor.compare(files,cases)
-            if failure:
-                raise ValueError((name,failure))
+            if pending:
+                failure = cursor.compare(files,pending)
+                if failure:
+                    raise ValueError((name,dict(failure,line=pending[failure['case']][0])))
         if children:
             clients[name] = files
-    if not run and 'check' in actions.values():
-        # Never issue a complete record for pending checks. A clean sibling can still emit.
+    if not run and any(action!='reuse' for action in actions.values()):
         return actions,None,clients or None
     record = dict(format=kind,checks=checks)
+    if additions:
+        record['extra'] = additions
     return actions,dict(record,digest=rooms.stamp(record)),clients
 
 
@@ -131,12 +169,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('format',choices=FORMATS)
     parser.add_argument('--prior',type=Path)
+    parser.add_argument('--examples',type=Path,help='JSON map of extra TSV lines to compact expected answers')
     parser.add_argument('--check',action='store_true',help='Run outstanding checks and print the resulting record')
     parser.add_argument('--emit',type=Path)
     parser.add_argument('--implementation',choices=import_line.METHODS,default='dictionary')
     args = parser.parse_args()
     prior = json.loads(args.prior.read_text()) if args.prior else None
-    actions,record,clients = evaluate(args.format,prior,run=args.check)
+    extra = json.loads(args.examples.read_text()) if args.examples else {}
+    if not isinstance(extra,dict):
+        parser.error('Expected a JSON object of examples')
+    actions,record,clients = evaluate(args.format,prior,run=args.check,extra=extra)
     if args.emit:
         if not clients or args.implementation not in clients:
             parser.error('Outstanding checks. Run with --check or supply matching evidence.')

@@ -1002,3 +1002,25 @@ While a revision is pending, an unchanged sibling can still be emitted from its 
 python3 -m unittest verify_siblings verify_recheck
 python3 recheck.py jsonl --prior performance/jsonl-checks.json
 ```
+
+## What happens when someone finds a missing test?
+
+Every reference in the original 4,144 import examples was at most three characters long. A deliberately faulty dictionary that compared only the first three characters passed them all. Give it `INV-001`, `INV-002`, through `INV-020`, then `INV-001` again. It reports positions `0,1`. The correct answer is `0,20`.
+
+[The regression test](verify_examples.py) first runs the original suite against the altered C# source. It then adds [one example](performance/invoice-cases.json) without changing that source. The new search check catches the error before either complete client runs.
+
+With the correct implementation, the same example adds one comparison for the parser, one for each search, one for the previously unseen formatter answer and one for each assembled client. **Six comparisons** extended the [baseline](performance/jsonl-checks.json) from 20,914 to 20,920 checks across the six components. A clean run produced a byte-identical [extended record](performance/invoice-checks.json). Both paths still compile and start six programs, so the comparison count alone says little about elapsed time.
+
+```sh
+folder=$(mktemp -d)
+python3 recheck.py jsonl --prior performance/jsonl-checks.json --examples performance/invoice-cases.json
+python3 recheck.py jsonl --prior performance/jsonl-checks.json --examples performance/invoice-cases.json --check > "$folder/extended.json"
+python3 recheck.py jsonl --examples performance/invoice-cases.json --check > "$folder/full.json"
+diff "$folder/extended.json" "$folder/full.json"
+python3 recheck.py jsonl --prior "$folder/extended.json" --emit "$folder/app"
+python3 -m unittest verify_examples
+```
+
+The examples file maps TSV input lines to compact expected answers for either output format. The record retains additions for later runs. The checker reconstructs the previous cases using today's source, harness and dependencies. If their hashes still match, it compares only new input and expected-answer pairs. Correcting an added answer triggers a fresh check. Changing source requires the full affected suite. The original baseline answers cannot be overridden by additions.
+
+This optimisation assumes each input line is independent. Stateful policies that learn across imports would need evidence for the sequence and initial state. The standard resolver still uses its original fixtures. Use the extended record with `recheck.py --prior` to retain the invoice example.
