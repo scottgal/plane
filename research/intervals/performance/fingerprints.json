@@ -1,0 +1,140 @@
+{
+  "parent": "9c5d5c69207dbdffecd88e93e5de9773a41093032654d15babfc90dbc4150dbc",
+  "contract": {
+    "capability": "firstDuplicate",
+    "order": "lexicographic",
+    "indexBase": 0,
+    "invalid": "rejectEmptyField",
+    "pair": {
+      "capability": "equalText",
+      "comparison": "ordinal"
+    }
+  },
+  "sources": {
+    "cursor": "d9520c7dd93c7a2414abc5ed90cfcaaee6af2c38e2ffd3113205e663a53f4954",
+    "prefix1": "4067e3a64daf6351d7b74037f6784c38baaa1dced0d4045d4781e40faa60f155",
+    "prefix9": "4433a630c83270535fbd69a53f69622fdc8051c3aaf0ddfa442354bd44c1d3f3",
+    "slice": "f2fa03e8fbd06727e2c24a0ec6ed7d4ff6be5d6df1c677d756634d24ecb11b02",
+    "foldCase": "e506d99ad882c2aed51ae1537b02d3794b884164dd58f0ac4c8eb0a2546401fc",
+    "culture": "e977c9851b1207107545ce2abf2238c01036535de057bb57cd52ae0504c83269",
+    "trim": "625c2ef194b6fe572b104dcfdb7b43c360279a257a42f037bf9861f257b64934",
+    "stripZeros": "971de2d2ce8e936362a23a12f9bdc59b044efbc91776ebe27825baff656c9869",
+    "shortKey": "5d05331a322bc00d01ce2108911f095410e7277f93b6af2f56f3ddbf2c0ab5e9",
+    "skipEmpty": "8f4ba322d794aa46a08e5d4850228456fe8593ba0bd3d6d2c08a37f07e0edc17"
+  },
+  "probes": 9,
+  "probeHash": "028c25d396e3ebec03ada26fddadea742583d15727320e2bad16afa3ac537461",
+  "outputs": {
+    "cursor": [
+      "unique",
+      "unique",
+      "unique",
+      "0,3",
+      "1,2",
+      "0,20",
+      "unique",
+      "unique",
+      "256,257"
+    ],
+    "prefix1": [
+      "unique",
+      "unique",
+      "unique",
+      "0,3",
+      "1,2",
+      "0,20",
+      "unique",
+      "unique",
+      "256,257"
+    ],
+    "prefix9": [
+      "unique",
+      "unique",
+      "unique",
+      "0,3",
+      "1,2",
+      "0,20",
+      "unique",
+      "unique",
+      "256,257"
+    ],
+    "slice": [
+      "unique",
+      "unique",
+      "unique",
+      "1,2",
+      "1,2",
+      "0,20",
+      "unique",
+      "unique",
+      "256,257"
+    ],
+    "foldCase": [
+      "0,1",
+      "unique",
+      "unique",
+      "0,3",
+      "0,1",
+      "0,20",
+      "unique",
+      "unique",
+      "256,257"
+    ],
+    "culture": [
+      "unique",
+      "unique",
+      "0,1",
+      "0,3",
+      "1,2",
+      "0,20",
+      "unique",
+      "unique",
+      "256,257"
+    ],
+    "trim": [
+      "unique",
+      "0,1",
+      "unique",
+      "0,3",
+      "1,2",
+      "0,20",
+      "unique",
+      "0,1",
+      "256,257"
+    ],
+    "stripZeros": [
+      "unique",
+      "unique",
+      "unique",
+      "0,3",
+      "1,2",
+      "0,20",
+      "unique",
+      "unique",
+      "256,257"
+    ],
+    "shortKey": [
+      "unique",
+      "unique",
+      "unique",
+      "0,3",
+      "1,2",
+      "0,20",
+      "0,1",
+      "unique",
+      "256,257"
+    ],
+    "skipEmpty": [
+      "unique",
+      "unique",
+      "unique",
+      "0,3",
+      "1,2",
+      "0,20",
+      "unique",
+      "unique",
+      "256,257"
+    ]
+  },
+  "digest": "16dd8b977c1d8d8a228f53e9bd6aad2087699c18e56539166df563ea667166fa"
+}

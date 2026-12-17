@@ -1,0 +1,55 @@
+{
+  "index": "16dd8b977c1d8d8a228f53e9bd6aad2087699c18e56539166df563ea667166fa",
+  "suiteHash": "ad18e2d7c1e6ec1d48b9b6939043ef635b9257322709266d78b3421582daae03",
+  "examples": 7502,
+  "failures": {
+    "slice": {
+      "case": 4,
+      "expected": "0,3",
+      "actual": "1,2",
+      "line": "A\tB\tB\tA"
+    },
+    "foldCase": {
+      "case": 0,
+      "expected": "unique",
+      "actual": "0,1",
+      "line": "A\ta"
+    },
+    "culture": {
+      "case": 2,
+      "expected": "unique",
+      "actual": "0,1",
+      "line": "\u00e9\te\u0301"
+    },
+    "trim": {
+      "case": 1,
+      "expected": "unique",
+      "actual": "0,1",
+      "line": "A\tA "
+    },
+    "stripZeros": {
+      "case": 3,
+      "expected": "unique",
+      "actual": "0,1",
+      "line": "001\t1"
+    },
+    "shortKey": {
+      "case": 7460,
+      "expected": "unique",
+      "actual": "0,1",
+      "line": "xxxxxxxxxxxxxxx0\txxxxxxxxxxxxxxx1"
+    },
+    "skipEmpty": {
+      "case": 5,
+      "expected": "invalid",
+      "actual": "0,1",
+      "line": "A\tA\t"
+    }
+  },
+  "missed": [
+    "skipEmpty",
+    "stripZeros"
+  ],
+  "falseRejections": [],
+  "digest": "b7408fcdf66cd63904d79989fcbd3fd45e2366879744d28ed3bff8d9577446d6"
+}

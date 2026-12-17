@@ -1054,3 +1054,31 @@ python3 -m unittest verify_mutations
 ```
 
 The export command reads the checked-in experiment and checks the source and examples against their saved hashes. Repeating the experiment compiles each variant locally.
+
+## Can nine examples shortlist a search implementation?
+
+The [mutation experiment](#which-faults-can-the-examples-actually-detect) left us with examples that separate plausible implementations. Could we run just those when indexing new source and reserve a full check for promising candidates?
+
+[The indexer](fingerprint.py) freezes six distinct inputs that exposed faults in the baseline or invoice suite, plus the three generated witnesses. It compiles ten other C# clients and stores their [nine answers each](performance/fingerprints.json). A fingerprint hashes the ordered probe set and answers. A lookup checks the source hashes and compares the requested fingerprint against those observations offline.
+
+The ten clients have different source hashes from the training variants. Several share code or implement similar mistakes. This is a small controlled test of one exact-text contract.
+
+| Stage | Result |
+| --- | --- |
+| Nine probes | Rejected five candidates for pair ordering, case folding, culture-sensitive equality, trimming or key truncation |
+| Full suite on the five survivors | Rejected two more. The cursor and both prefix searches passed |
+| Independent run of the full suite on all ten | Same three passed. No passing client was filtered out |
+
+Two collisions show where the fingerprint lacks detail. One candidate strips leading zeroes, so it treats `001` and `1` as equal. Another drops empty fields, so it accepts `A<TAB>A<TAB>` and returns a pair. Both gave the expected answers on all nine probes. The [audit](performance/fingerprint-audit.json) retains the first disagreement for each failing client.
+
+Since the probes belong to the full suite, a deterministic client passing every case must pass the probes. The interesting measurement is how many failing clients we can discard early. Here the filter caught five of seven. It took 90 observations to build the index and 37,510 comparisons to verify the shortlist, versus 75,020 comparisons for the full audit. Building the index also required compiling and launching every client. These counts establish no elapsed-time saving.
+
+```sh
+python3 fingerprint.py             # Offline shortlist from the saved index
+python3 fingerprint.py --verify    # Run 7,502 examples per survivor
+python3 fingerprint.py --audit     # Run all ten clients, including rejections
+python3 fingerprint.py --index     # Rebuild the observations on stdout
+python3 -m unittest verify_fingerprint
+```
+
+The experiment uses local source variants. It leaves the ordinary recipe selector and its behavioural qualifications unchanged.

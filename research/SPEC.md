@@ -629,3 +629,9 @@ Next, can a new example also reveal a blind spot before we introduce a defect? C
 [Mutation testing](intervals/README.md#which-faults-can-the-examples-actually-detect) found four of 11 deliberate faults still passed the existing import and invoice tests. Three generated inputs exposed all four. They added 16 comparisons and produced the same evidence as a full run of 20,936. The allocation control remained indistinguishable on the tested inputs. This measures sensitivity to the selected changes only.
 
 Next, can the distinguishing examples help retrieval? Query candidates with the small probe set before replaying the full contract. Measure how many incorrect candidates survive and whether the filter discards a valid alternative.
+
+## Can distinguishing examples reduce the retrieval shortlist?
+
+[Nine frozen probes](intervals/README.md#can-nine-examples-shortlist-a-search-implementation) rejected five of seven failing clients across ten held-out source variants. The five survivors included two that mishandled leading zeroes or empty fields. Full verification found both, leaving the same three passing sources as the independent audit. This counts comparisons only. The experiment still builds each client at index time.
+
+Next, can the index learn from collisions without repeating every observation? Add the two missed examples, reuse the other nine answers for unchanged sources and evaluate the extended fingerprint on fresh candidates.
