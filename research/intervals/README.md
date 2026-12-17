@@ -1140,3 +1140,37 @@ python3 -m unittest verify_probe_family
 ```
 
 The existing record already covers the leading-field failure and invalid output. Adding the family runs four new cases on each of five affected components. It leaves the ordinary selector unchanged.
+
+## Can we keep the fingerprint at sixteen probes?
+
+Take the sixteen positional probes and add the three failures from the last audit. One line contains a single space. Another has two empty fields. The third has an empty field after a duplicate pair. Which three older probes can we afford to drop?
+
+[The optimiser](budget_probes.py) collected all nineteen answers from [39 previous clients](performance/budget-replay.json). It tried all 969 subsets of size sixteen. Each had to preserve every pair of clients the original fingerprint distinguished, including different wrong answers. We included the expected answers as one more row. Of 55 feasible sets, we preferred those rejecting the most wrong clients, then distinguishing the most pairs, then making fewer changes and using shorter inputs.
+
+The [frozen choice](performance/budget-plan.json) preserved all 691 original distinctions and matched the 724 available from all nineteen probes. It dropped `A<TAB>a` and the two lines with a duplicate pair followed by an empty field. The historical clients gave us other ways to tell those behaviours apart.
+
+We then built [nine fresh clients](performance/budget-challenge.json), deliberately including special cases for the dropped probes. Every client also ran the 8,865-example audit. The table counts faulty clients that slipped through each filter.
+
+| Filter | Earlier 39 | Fresh 9 |
+| --- | ---: | ---: |
+| Original 16 | 3 | 2 |
+| Extended 19 | 0 | 0 |
+| Replacement 16 | 0 | 2 |
+
+The replacement caught the two fresh faults involving spaces and multiple empty fields. It missed a case-insensitive comparison used only for two-field inputs and a client that overlooked a final empty field after a match. Both had been caught by the original sixteen. Every filter retained all clients that passed the audit.
+
+**What does the budget need to buy?** After the challenge we used all 48 clients to find the smallest subsets within these nineteen probes. Separating every failing client from the expected answers took 14. Preserving all observable differences between clients took 17. These are hindsight results for this pool. The challenge deliberately targets weaknesses, so the counts cannot estimate a general failure rate. The experiment leaves the active fingerprint unchanged.
+
+```sh
+python3 budget_probes.py                  # Offline comparison and hindsight minima
+python3 -m unittest verify_budget_probes
+folder=$(mktemp -d)
+python3 budget_probes.py --replay > "$folder/replay.json"
+diff performance/budget-replay.json "$folder/replay.json"
+python3 budget_probes.py --freeze > "$folder/plan.json"
+diff performance/budget-plan.json "$folder/plan.json"
+python3 budget_probes.py --challenge > "$folder/challenge.json"
+diff performance/budget-challenge.json "$folder/challenge.json"
+```
+
+Each stage checks the saved inputs from the preceding stage. The budget counts observations. Probe runtime and input length can vary substantially.

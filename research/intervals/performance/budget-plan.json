@@ -1,0 +1,28 @@
+{
+  "replay": "7ea24d2e4c79d1206b3b44b677f570292e29b7ec62e61aa26f7814013461c9be",
+  "indices": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12,
+    13,
+    14,
+    16,
+    17,
+    18
+  ],
+  "examined": 969,
+  "feasible": 55,
+  "priorPairs": 691,
+  "retainedPairs": 724,
+  "rejected": 30,
+  "allPairs": 724,
+  "digest": "4c4ee04964ff0d1571da7a6a950cbb0794207412d344558ef0bb4796dfd8bb37"
+}

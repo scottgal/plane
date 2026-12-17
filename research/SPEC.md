@@ -647,3 +647,9 @@ Next, can a single counterexample suggest a family of probes? Compare moving an 
 [Empty-field probes](intervals/README.md#can-one-counterexample-suggest-a-family-of-probes) use the contract to move an empty field around a known input. At equal probe counts the positional group exposed two more faulty clients than the renamed group. Both retained the two clients that passed 8,865 audit examples. Three faults remained, involving length, multiple empty fields and whitespace.
 
 Next, can we use the surviving disagreements to select a small set of probes under a fixed budget? Compare adding more examples to replacing redundant ones, then check for regressions on earlier candidates.
+
+## Which distinctions should a fixed budget preserve?
+
+[Exhaustive replacement](intervals/README.md#can-we-keep-the-fingerprint-at-sixteen-probes) preserved every historical distinction with sixteen probes. On nine deliberately challenging new clients the replacement caught two previously missed faults and lost two old checks. After seeing all 48 clients, the minimum within this pool was 14 probes to separate faulty clients from the expected answers and 17 to preserve every observed pairwise distinction. Keep the original index unchanged.
+
+Next, can we protect explicit contract boundaries while optimising the remaining budget? Compare a few required examples for case sensitivity, exact text and invalid fields with a selection based only on prior client answers.
