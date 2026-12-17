@@ -1,0 +1,28 @@
+{
+  "index": "7861c6619372158b448dde1c4b1f2340196321751f8db27a7aa0a62ccd80a864",
+  "audit": "17e4329a3ff12f8d466f78e93ab9e87c0fb6c760364c32d2cb327de3faed6626",
+  "baseHash": "ee3546fd1eced3fa662a590f67e9190f71e3e0e2a86a339006a0631e50a2cfe0",
+  "groups": {
+    "original": [],
+    "literal": [
+      "\tB"
+    ],
+    "renamed": [
+      "\tB",
+      "\tR1",
+      "\tR2",
+      "\tR3",
+      "\tR4"
+    ],
+    "positions": [
+      "\tB",
+      "B\t",
+      "\tB\tB",
+      "B\t\tB",
+      "B\tB\t"
+    ]
+  },
+  "examples": 8865,
+  "suiteHash": "4eb4d6c6ea1e18fd140f3710fca8bbcde2debb31c95d65ad21c44ad291cec845",
+  "digest": "9a47dc136f67093532e892891f6185c7164d652289fb3f558ad4259a7c94e3bc"
+}

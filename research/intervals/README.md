@@ -1109,3 +1109,34 @@ python3 -m unittest verify_evolve
 ```
 
 This is one learning step for independent input lines. It leaves the original index and normal recipe resolution untouched.
+
+## Can one counterexample suggest a family of probes?
+
+The last audit caught a client accepting `<TAB>B`. Our contract says an empty field anywhere invalidates the whole line, even when two other fields match. That rule lets us move the empty field and predict the answer. The single failure alone could never establish that rule.
+
+[The experiment](probe_family.py) freezes four groups in a [plan](performance/family-plan.json) before exercising nine fresh source variants. Each group starts with the same eleven probes. The literal group appends the observed failure. The renamed group adds four more examples with different text after the leading tab. The positional group instead puts one empty field in every position among one or two copies of B.
+
+| Group | Probes | Candidates retained | Faulty clients retained |
+| --- | ---: | ---: | ---: |
+| Original | 11 | 8 | 6 |
+| Replay the failure | 12 | 7 | 5 |
+| Vary the text | 16 | 7 | 5 |
+| Move the empty field | 16 | 5 | 3 |
+
+The original 7,502 examples had no interior empty field. We expanded the audit to 8,865 examples by enumerating up to five fields drawn from X, Y, a space and the empty string. The new alphabet tests whether the same mistakes occur on different inputs. The [recorded answers](performance/family-results.json) show that all groups retained both clients that passed this audit.
+
+Consider a client that checks only the first and last fields. It correctly rejects every renamed example. Given `B<TAB><TAB>B`, it reports a duplicate at `0,2`. Moving the empty field exposes that error. The separate audit reproduced it with X.
+
+Three faulty clients still matched the positional fingerprint. One skipped an interior field in longer lines, one rejected only a single empty field, and one treated a space as empty. These are deliberately related variants. This comparison tests a particular transformation of one known failure.
+
+```sh
+folder=$(mktemp -d)
+python3 probe_family.py                         # Compare saved groups offline
+python3 probe_family.py --run > "$folder/run.json"
+diff performance/family-results.json "$folder/run.json"
+python3 probe_family.py --examples > "$folder/cases.json"
+python3 recheck.py jsonl --prior performance/mutation-checks.json --examples "$folder/cases.json" --check > "$folder/checks.json"
+python3 -m unittest verify_probe_family
+```
+
+The existing record already covers the leading-field failure and invalid output. Adding the family runs four new cases on each of five affected components. It leaves the ordinary selector unchanged.

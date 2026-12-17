@@ -641,3 +641,9 @@ Next, can the index learn from collisions without repeating every observation? A
 [Extending the fingerprint](intervals/README.md#can-the-fingerprint-learn-from-a-failed-shortlist) reused 90 answers across ten unchanged clients. Adding two probes and seven clients took 97 new observations. All 187 answers matched a clean rebuild. The new probes cut the fresh shortlist from five to three and kept both passing clients. One candidate still mishandled leading empty fields.
 
 Next, can a single counterexample suggest a family of probes? Compare moving an empty field to different positions with simply replaying the observed failure. Keep a fresh set of implementations out of probe selection.
+
+## Does varying the position of a failure help?
+
+[Empty-field probes](intervals/README.md#can-one-counterexample-suggest-a-family-of-probes) use the contract to move an empty field around a known input. At equal probe counts the positional group exposed two more faulty clients than the renamed group. Both retained the two clients that passed 8,865 audit examples. Three faults remained, involving length, multiple empty fields and whitespace.
+
+Next, can we use the surviving disagreements to select a small set of probes under a fixed budget? Compare adding more examples to replacing redundant ones, then check for regressions on earlier candidates.
